@@ -1501,6 +1501,7 @@ def picchetto(prec):
 # ---------------------------------------------------------------- punti di riferimento: PRU e impianti
 PUNTI_CFG = BASE / "config" / "punti.json"
 PRU_STATO = BASE / "archivio" / "stato" / "pru.json"
+PRU_TI_STATO = BASE / "archivio" / "stato" / "pru_ti.json"
 
 
 def _lv95_wgs84(e, n):
@@ -1564,6 +1565,42 @@ def punti_riferimento():
     return out
 
 
+def pru_cantone():
+    """PRU di tutto il Cantone per la carta della pagina «Ticino» (riferimento per gli impieghi fuori comprensorio).
+    Stessa fonte dei PRU regionali (geodati federali dell'UFPP), senza filtro sui Comuni; riletti una volta al giorno.
+    Il risultato sta in archivio/stato/pru_ti.json: la pagina lo legge da lì solo quando si accende il pulsante PRU,
+    così cantone.json non si appesantisce. Se la fonte non risponde resta valido il file dell'ultima lettura."""
+    try:
+        c = (json.loads(PUNTI_CFG.read_text(encoding="utf-8")).get("pru") or {}) if PUNTI_CFG.exists() else {}
+        if not c.get("url"):
+            return
+        stato = _leggi_json(PRU_TI_STATO) if PRU_TI_STATO.exists() else None
+        if stato and _riusa(stato, c.get("intervallo_minuti", 1440)):
+            return
+        js = scarica(c["url"], "json", timeout=60)
+        punti = []
+        for f in js.get("features") or []:
+            pr = f.get("properties") or {}
+            if pr.get("kanton") != "TI":
+                continue
+            try:
+                lat, lon = _lv95_wgs84(float(pr["xkoord"]), float(pr["ykoord"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+            via = " ".join(str(x) for x in (pr.get("strasse"), pr.get("nummer")) if x not in (None, "", "null"))
+            punti.append({"id": pr.get("ntp-id"), "nome": pr.get("gebbezeichnung"), "indirizzo": via, "localita": pr.get("ort"),
+                          "comune": pr.get("gemeinde"), "lat": lat, "lon": lon, "nota": pr.get("bemerkungen") or ""})
+        if not punti:
+            raise ValueError("nessun punto del Ticino nel file")
+        punti.sort(key=lambda x: (str(x["comune"]), str(x["localita"])))
+        PRU_TI_STATO.parent.mkdir(parents=True, exist_ok=True)
+        PRU_TI_STATO.write_text(json.dumps({"disponibile": True, "letto": ADESSO.isoformat(timespec="seconds"), "fonte": "UFPP, geodati federali",
+                                            "punti": punti}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        log(f"Quadro cantonale: {len(punti)} PRU del Ticino letti dai geodati federali")
+    except Exception as e:
+        log(f"Quadro cantonale: PRU del Ticino non letti ({str(e)[:100]})")
+
+
 # ---------------------------------------------------------------- quadro cantonale
 def cantone(dati_regione, ms=None):
     """Produce sito/cantone.json riusando le stesse funzioni, con la configurazione cantonale."""
@@ -1598,6 +1635,7 @@ def cantone(dati_regione, ms=None):
         log(f"Picchetto: errore {str(e)[:120]}")
         d["picchetto"] = None
     log("Quadro cantonale: fonti del picchetto lette")
+    pru_cantone()
     if "oasi" in C and not OASI_BLOCCATO["stato"]:
         d["oasi"] = [oasi(st) for st in C["oasi"]["stazioni"]]
         log("Quadro cantonale: rete OASI letta")
