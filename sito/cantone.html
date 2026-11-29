@@ -153,7 +153,7 @@
   <section class="pannello" id="mappa">
     <h2>Allerte MeteoSvizzera per regione · pegel UFAM</h2>
     <div class="corpo"><div id="mappa-l"></div><div id="carta" hidden></div></div>
-    <div class="legenda"><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span>○ pegel, numero = grado</span><span>contorno nero = comprensorio</span><span>sfondo © swisstopo</span><span>tratteggio = distretti</span><span><b style="color:var(--pci)">▬ blu</b> = regioni PCi (R1 Tre Valli · R2 Bellinzonese · R3 Locarno e Vallemaggia · R4 Lugano Campagna · R5 Lugano Città · R6 Mendrisiotto)</span><span><b style="color:var(--ev)">▲ viola</b> = variazione rapida (cornice = critica), soglie di prova</span></div>
+    <div class="legenda"><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span>○ pegel, numero = grado</span><span>contorno nero = comprensorio</span><span>sfondo © swisstopo</span><span>tratteggio = distretti</span><span><b style="color:var(--pci)">▬ blu</b> = regioni PCi (R1 Tre Valli · R2 Bellinzonese · R3 Locarno e Vallemaggia · R4 Lugano Campagna · R5 Lugano Città · R6 Mendrisiotto)</span><span><b>●</b> = PRU, punti di raccolta d'urgenza (UFPP)<span id="pru-stato"></span></span><span><b style="color:var(--ev)">▲ viola</b> = variazione rapida (cornice = critica), soglie di prova</span></div>
   </section>
 
   <div id="destra">
@@ -208,7 +208,7 @@
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${sl}<path d="${d}"/></svg>`;
   }
 
-  let mappa = null, strato = null, stratoPunti = null, geo = null, regLabel = null, distretti = null, stratoDistretti = null, stratoOasi = null, regioniPci = null, stratoRegioni = null;
+  let mappa = null, strato = null, stratoPunti = null, geo = null, regLabel = null, distretti = null, stratoDistretti = null, stratoOasi = null, regioniPci = null, stratoRegioni = null, pruTi = null, stratoPru = null, pruRichiesto = false;
   function oasiAttivo() { try { return localStorage.getItem("ansit-oasi") !== "off"; } catch (e) { return true; } }
   function distrettiAttivi() { try { return localStorage.getItem("ansit-distretti") === "on"; } catch (e) { return false; } }
   function applicaDistretti() {
@@ -236,6 +236,47 @@
       L.marker(f.properties.etichetta, {interactive: false, icon: L.divIcon({className: "nome-regione-pci", html: "<span>" + (f.properties.sigla || f.properties.nome) + "</span>", iconSize: [0, 0]})}).addTo(stratoRegioni);
     }
   }
+  // PRU (punti di raccolta d'urgenza) di tutto il Cantone: riferimento per gli impieghi fuori comprensorio; si accendono a richiesta
+  const escP = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  function pruAttivi() { try { return localStorage.getItem("ansit-pru-ti") === "on"; } catch (e) { return false; } }
+  function inAnelloP(lon, lat, an) { let d = false; for (let i = 0, j = an.length - 1; i < an.length; j = i++) { const [xi, yi] = an[i], [xj, yj] = an[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) d = !d; } return d; }
+  function regioneDi(lat, lon) {
+    for (const f of (regioniPci || {}).features || []) {
+      const g = f.geometry, pol = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+      for (const p of pol) if (inAnelloP(lon, lat, p[0])) return f.properties;
+    }
+    return null;
+  }
+  async function caricaPru() {
+    if (pruRichiesto) return;
+    pruRichiesto = true;
+    try {
+      const r = await fetch("https://raw.githubusercontent.com/R5-SMR/ansit-pci-lugano/main/archivio/stato/pru_ti.json", {cache: "no-cache"});
+      if (r.ok) pruTi = await r.json();
+    } catch (e) { pruTi = null; }
+    if (!pruTi) setTimeout(() => { pruRichiesto = false; }, 60000);   // elenco non raggiungibile: si riprova alla prossima accensione, non prima di un minuto
+    applicaPru();
+  }
+  function applicaPru() {
+    if (!mappa) return;
+    const on = pruAttivi(), pt = (pruTi || {}).punti || [];
+    document.querySelectorAll(".ctrl-carta a[data-pru]").forEach(a => a.classList.toggle("on", on));
+    const st = $("pru-stato");
+    if (st) st.textContent = !on ? "" : pruTi ? ` (${pt.length})` : pruRichiesto ? " (elenco non disponibile)" : "";
+    if (stratoPru) { mappa.removeLayer(stratoPru); stratoPru = null; }
+    if (!on) return;
+    if (!pruTi) { caricaPru(); return; }
+    const vicino = mappa.getZoom() >= 12;
+    stratoPru = L.layerGroup().addTo(mappa);
+    for (const p of pt) {
+      if (typeof p.lat !== "number" || typeof p.lon !== "number") continue;
+      const reg = regioneDi(p.lat, p.lon);
+      L.circleMarker([p.lat, p.lon], {pane: "pru", radius: vicino ? 7 : 3.5, color: css("--carta"), weight: vicino ? 1.5 : 1, fillColor: css("--testo"), fillOpacity: 1})
+        .bindTooltip(`PRU ${escP(p.nome)}${p.localita ? ", " + escP(p.localita) : ""}`)
+        .bindPopup(`<b>Punto di raccolta d'urgenza</b><br>${escP(p.nome)}<br>${escP(p.indirizzo)}${p.localita ? ", " + escP(p.localita) : ""}${p.comune ? "<br>Comune di " + escP(p.comune) : ""}${reg ? "<br>Regione PCi: " + escP((reg.sigla ? reg.sigla + " " : "") + reg.nome) : ""}${p.nota ? "<br><small>" + escP(p.nota) + "</small>" : ""}`)
+        .addTo(stratoPru);
+    }
+  }
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fisso = window.matchMedia("(min-width: 1000px) and (orientation: landscape)").matches;   // schermo da parete: inquadratura fissa
 
@@ -252,6 +293,9 @@
     // i Comuni del comprensorio sopra gli altri, per avere il contorno nero visibile
     strato.eachLayer(l => { if (l.feature.properties.comprensorio) l.bringToFront(); });
     stratoPunti = L.layerGroup().addTo(mappa);
+    mappa.createPane("pru").style.zIndex = 450;   // sopra i confini, sotto stazioni e pegel
+    let zoomVicino = null;
+    mappa.on("zoomend", () => { const v = mappa.getZoom() >= 12; if (v !== zoomVicino) { zoomVicino = v; if (stratoPru) applicaPru(); } });
     regLabel = L.layerGroup().addTo(mappa);
     const inquadra = () => { mappa.invalidateSize(); mappa.fitBounds(strato.getBounds(), {padding: [4, 4]}); };
     inquadra(); setTimeout(inquadra, 300); setTimeout(inquadra, 1500); window.addEventListener("load", inquadra);
@@ -259,6 +303,7 @@
     controlloCarta(mappa, inquadra, $("mappa-l"));
     applicaDistretti();
     applicaRegioni();
+    applicaPru();
   }
   // controllo personalizzato: + / − / inquadra / sfondo
   let tileLayer = null;
@@ -274,7 +319,7 @@
   function controlloCarta(m, inquadra, cont) {
     const C = L.Control.extend({options: {position: "topleft"}, onAdd: function () {
       const d = L.DomUtil.create("div", "ctrl-carta");
-      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-distretti title="Mostra i distretti">DISTR.</a><a href="#" class="testo" data-regioni title="Mostra le regioni di protezione civile">PCi</a><a href="#" class="testo" data-oasi title="Stazioni cantonali OASI">OASI</a>';
+      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-distretti title="Mostra i distretti">DISTR.</a><a href="#" class="testo" data-regioni title="Mostra le regioni di protezione civile">PCi</a><a href="#" class="testo" data-pru title="Punti di raccolta di urgenza di tutto il Cantone">PRU</a><a href="#" class="testo" data-oasi title="Stazioni cantonali OASI">OASI</a>';
       const a = d.querySelectorAll("a");
       L.DomEvent.on(a[0], "click", e => { L.DomEvent.preventDefault(e); m.zoomIn(); });
       L.DomEvent.on(a[1], "click", e => { L.DomEvent.preventDefault(e); m.zoomOut(); });
@@ -282,7 +327,8 @@
       L.DomEvent.on(a[3], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-sfondo", sfondoAttivo() ? "bianco" : "carta"); } catch (x) {} applicaSfondo(m, cont); });
       L.DomEvent.on(a[4], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-distretti", distrettiAttivi() ? "off" : "on"); } catch (x) {} applicaDistretti(); });
       L.DomEvent.on(a[5], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-regioni-pci", regioniAttive() ? "off" : "on"); } catch (x) {} applicaRegioni(); });
-      L.DomEvent.on(a[6], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-oasi", oasiAttivo() ? "off" : "on"); } catch (x) {} if (dati) disegnaCarta(false); });
+      L.DomEvent.on(a[6], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-pru-ti", pruAttivi() ? "off" : "on"); } catch (x) {} applicaPru(); });
+      L.DomEvent.on(a[7], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-oasi", oasiAttivo() ? "off" : "on"); } catch (x) {} if (dati) disegnaCarta(false); });
       L.DomEvent.disableClickPropagation(d);
       return d;
     }});
