@@ -13,7 +13,7 @@
     --l1: #e4e8e5; --l2: #f5d442; --l3: #f08a1f; --l4: #d8322c; --l5: #7a1b3a;
     --nd: repeating-linear-gradient(135deg,#dfe3e0 0 6px,#cfd4d0 6px 12px);
     --ok: #2e7d4f; --allarme: #b3261e; --evidenza: #fff3c4;
-    --ev: #7b2cbf; --ev-chiaro: #ead9f7;   /* variazioni rapide: viola, fuori dalla scala dei gradi 1–5 */
+    --ev: #7b2cbf; --ev-chiaro: #ead9f7; --pci: #1d5fa8;   /* variazioni rapide: viola, fuori dalla scala dei gradi 1–5 */
     --base: clamp(13px, 1.05vw, 20px);
     box-sizing: border-box;
   }
@@ -21,7 +21,7 @@
     color-scheme: dark;
     --sfondo: #141715; --carta: #1e2320; --testo: #ecefed; --muto: #a2aaa5; --linea: #38403b;
     --l1: #2c332f; --evidenza: #4a3f12; --nd: repeating-linear-gradient(135deg,#2c332f 0 6px,#363d39 6px 12px);
-    --ev: #c77dff; --ev-chiaro: #3d2952;
+    --ev: #c77dff; --ev-chiaro: #3d2952; --pci: #7db8ff;
   }}
   * { box-sizing: inherit; }
   html, body { margin: 0; height: 100%; background: var(--sfondo); color: var(--testo); }
@@ -91,6 +91,8 @@
   .etichetta-oasi { background: var(--carta); border: 1.5px solid var(--muto); border-radius: 3px; font-size: 11px; font-weight: 600; padding: 1px 4px; white-space: nowrap; color: var(--testo); }
   .etichetta-oasi.p1 { border-color: var(--l2); background: var(--l2); } .etichetta-oasi.p2 { border-color: var(--l3); background: var(--l3); } .etichetta-oasi.p3 { border-color: var(--l4); background: var(--l4); color: #fff; }
   .nome-distretto { background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muto); text-shadow: 0 0 3px var(--carta), 0 0 4px var(--carta); white-space: nowrap; }
+  .nome-regione-pci { background: none; border: 0; box-shadow: none; font-size: 17px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--pci); text-shadow: 0 0 3px var(--carta), 0 0 4px var(--carta), 0 0 5px var(--carta); white-space: nowrap; width: auto !important; height: auto !important; transform-origin: center; }
+  .nome-regione-pci span { display: inline-block; transform: translate(-50%, -50%); }
   @media (prefers-color-scheme: dark) { #mappa-l .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.85); } #mappa-l { background: #1e2320; } }
   #carta path.com { stroke: var(--carta); stroke-width: .5; }
   #carta path.com.l1 { fill: var(--l1); } #carta path.com.l2 { fill: var(--l2); } #carta path.com.l3 { fill: var(--l3); }
@@ -151,7 +153,7 @@
   <section class="pannello" id="mappa">
     <h2>Allerte MeteoSvizzera per regione · pegel UFAM</h2>
     <div class="corpo"><div id="mappa-l"></div><div id="carta" hidden></div></div>
-    <div class="legenda"><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span>○ pegel, numero = grado</span><span>contorno nero = comprensorio</span><span>sfondo © swisstopo</span><span>tratteggio = distretti</span><span><b style="color:var(--ev)">▲ viola</b> = variazione rapida (cornice = critica), soglie di prova</span></div>
+    <div class="legenda"><span><i class="l1"></i>1</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span>○ pegel, numero = grado</span><span>contorno nero = comprensorio</span><span>sfondo © swisstopo</span><span>tratteggio = distretti</span><span><b style="color:var(--pci)">▬ blu</b> = regioni PCi (R1 Tre Valli · R2 Bellinzonese · R3 Locarno e Vallemaggia · R4 Lugano Campagna · R5 Lugano Città · R6 Mendrisiotto)</span><span><b style="color:var(--ev)">▲ viola</b> = variazione rapida (cornice = critica), soglie di prova</span></div>
   </section>
 
   <div id="destra">
@@ -206,7 +208,7 @@
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${sl}<path d="${d}"/></svg>`;
   }
 
-  let mappa = null, strato = null, stratoPunti = null, geo = null, regLabel = null, distretti = null, stratoDistretti = null, stratoOasi = null;
+  let mappa = null, strato = null, stratoPunti = null, geo = null, regLabel = null, distretti = null, stratoDistretti = null, stratoOasi = null, regioniPci = null, stratoRegioni = null;
   function oasiAttivo() { try { return localStorage.getItem("ansit-oasi") !== "off"; } catch (e) { return true; } }
   function distrettiAttivi() { try { return localStorage.getItem("ansit-distretti") === "on"; } catch (e) { return false; } }
   function applicaDistretti() {
@@ -221,6 +223,19 @@
       L.marker(b, {interactive: false, icon: L.divIcon({className: "nome-distretto", html: f.properties.nome, iconAnchor: [35, 8]})}).addTo(stratoDistretti);
     }
   }
+  // comprensori delle sei Regioni di protezione civile (art. 3 RPCi): non coincidono con i distretti
+  function regioniAttive() { try { return localStorage.getItem("ansit-regioni-pci") === "on"; } catch (e) { return false; } }
+  function applicaRegioni() {
+    if (!mappa || !regioniPci) return;
+    const on = regioniAttive();
+    document.querySelectorAll(".ctrl-carta a[data-regioni]").forEach(a => a.classList.toggle("on", on));
+    if (stratoRegioni) { mappa.removeLayer(stratoRegioni); stratoRegioni = null; }
+    if (!on) return;
+    stratoRegioni = L.geoJSON(regioniPci, {interactive: false, style: () => ({color: css("--pci"), weight: 3.4, fill: false, lineJoin: "round"})}).addTo(mappa);
+    for (const f of regioniPci.features) {
+      L.marker(f.properties.etichetta, {interactive: false, icon: L.divIcon({className: "nome-regione-pci", html: "<span>" + (f.properties.sigla || f.properties.nome) + "</span>", iconSize: [0, 0]})}).addTo(stratoRegioni);
+    }
+  }
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fisso = window.matchMedia("(min-width: 1000px) and (orientation: landscape)").matches;   // schermo da parete: inquadratura fissa
 
@@ -232,6 +247,7 @@
     tileLayer = L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
       {attribution: "© swisstopo", maxZoom: 16, minZoom: 8});
     try { const r = await fetch("distretti.geojson", {cache: "force-cache"}); if (r.ok) distretti = await r.json(); } catch (e) { distretti = null; }
+    try { const r = await fetch("regioni_pci.geojson", {cache: "force-cache"}); if (r.ok) regioniPci = await r.json(); } catch (e) { regioniPci = null; }
     strato = L.geoJSON(geo, {style: f => ({color: f.properties.comprensorio ? css("--testo") : css("--carta"), weight: f.properties.comprensorio ? 2.2 : .6, fillOpacity: .45})}).addTo(mappa);
     // i Comuni del comprensorio sopra gli altri, per avere il contorno nero visibile
     strato.eachLayer(l => { if (l.feature.properties.comprensorio) l.bringToFront(); });
@@ -242,6 +258,7 @@
     window.addEventListener("resize", inquadra);
     controlloCarta(mappa, inquadra, $("mappa-l"));
     applicaDistretti();
+    applicaRegioni();
   }
   // controllo personalizzato: + / − / inquadra / sfondo
   let tileLayer = null;
@@ -257,14 +274,15 @@
   function controlloCarta(m, inquadra, cont) {
     const C = L.Control.extend({options: {position: "topleft"}, onAdd: function () {
       const d = L.DomUtil.create("div", "ctrl-carta");
-      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-distretti title="Mostra i distretti">DISTR.</a><a href="#" class="testo" data-oasi title="Stazioni cantonali OASI">OASI</a>';
+      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-distretti title="Mostra i distretti">DISTR.</a><a href="#" class="testo" data-regioni title="Mostra le regioni di protezione civile">PCi</a><a href="#" class="testo" data-oasi title="Stazioni cantonali OASI">OASI</a>';
       const a = d.querySelectorAll("a");
       L.DomEvent.on(a[0], "click", e => { L.DomEvent.preventDefault(e); m.zoomIn(); });
       L.DomEvent.on(a[1], "click", e => { L.DomEvent.preventDefault(e); m.zoomOut(); });
       L.DomEvent.on(a[2], "click", e => { L.DomEvent.preventDefault(e); inquadra(); });
       L.DomEvent.on(a[3], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-sfondo", sfondoAttivo() ? "bianco" : "carta"); } catch (x) {} applicaSfondo(m, cont); });
       L.DomEvent.on(a[4], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-distretti", distrettiAttivi() ? "off" : "on"); } catch (x) {} applicaDistretti(); });
-      L.DomEvent.on(a[5], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-oasi", oasiAttivo() ? "off" : "on"); } catch (x) {} if (dati) disegnaCarta(false); });
+      L.DomEvent.on(a[5], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-regioni-pci", regioniAttive() ? "off" : "on"); } catch (x) {} applicaRegioni(); });
+      L.DomEvent.on(a[6], "click", e => { L.DomEvent.preventDefault(e); try { localStorage.setItem("ansit-oasi", oasiAttivo() ? "off" : "on"); } catch (x) {} if (dati) disegnaCarta(false); });
       L.DomEvent.disableClickPropagation(d);
       return d;
     }});
