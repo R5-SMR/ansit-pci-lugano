@@ -49,7 +49,7 @@
   .liv.l1 { background: var(--l1); color: var(--muto); } .liv.l2 { background: var(--l2); } .liv.l3 { background: var(--l3); }
   .liv.l4 { background: var(--l4); color: #fff; } .liv.l5 { background: var(--l5); color: #fff; }
   .liv.nd { background: var(--nd); color: var(--muto); font-size: 12px; }
-  #sintesi { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  #sintesi { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   #sintesi a { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 4px 6px; min-height: 72px; text-decoration: none; color: var(--testo); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; text-align: center; }
   #sintesi a b { font-size: 17px; font-weight: 700; height: 30px; display: flex; align-items: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #sintesi a span.et { font-size: 12px; color: var(--muto); line-height: 1.2; }
@@ -73,6 +73,13 @@
   ul.lista li small { color: var(--muto); display: block; }
   ul.lista li.artificiale { opacity: .7; }
   .nota { color: var(--muto); font-size: 13px; margin-top: 6px; }
+  section h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; } section h3 small { font-weight: 400; color: var(--muto); margin-left: 8px; font-size: 13px; }
+  .strada { flex: none; min-width: 38px; text-align: center; font-weight: 700; font-size: 13px; padding: 3px 6px; border-radius: 4px; background: #1b6b3a; color: #fff; }
+  .strada.h { background: #1f5fa8; } .strada.x { background: var(--nd); color: var(--muto); }
+  ul.lista li.risolto { opacity: .6; } ul.lista li.colonna { border-left-color: var(--l3); }
+  .etich { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border: 1px solid var(--linea); border-radius: 9px; padding: 0 6px; margin-left: 6px; color: var(--muto); vertical-align: 1px; }
+  .etich.qui { border-color: var(--allarme); color: var(--allarme); }
+  details.via { margin-top: 8px; } details.via > summary { cursor: pointer; font-size: 14px; color: var(--muto); padding: 4px 0; } details.via[open] > summary { margin-bottom: 6px; }
   .coll { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
   .coll a { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 9px 12px; text-decoration: none; color: var(--testo); font-weight: 600; min-height: 44px; }
   .coll a small { display: block; font-weight: 400; color: var(--muto); }
@@ -96,6 +103,7 @@
     section { scroll-margin-top: 56px; }
     section h2 small { display: block; margin: 1px 0 0; font-size: 12.5px; }
     #sintesi { grid-template-columns: repeat(3, 1fr); }
+    #sintesi a:last-child:nth-child(3n+1) { grid-column: 1 / -1; min-height: 0; }
     .tabella th, .tabella td { padding: 7px 6px; font-size: 13.5px; }
     .tabella td small { display: block; margin-left: 0; }
   }
@@ -123,10 +131,25 @@
     <ul class="lista" id="ev-lista"></ul>
   </section>
 
+  <section id="sez-viabilita">
+    <h2>Viabilità<small id="via-sub">autostrade e strade principali</small></h2>
+    <div id="viabilita"></div>
+    <p class="nota">Fonte: USTRA, centrale nazionale di gestione del traffico e polizie cantonali (opentransportdata.swiss). Sono le notizie di traffico ufficiali per autostrade e strade principali del Ticino e dei suoi accessi; le strade comunali e il traffico urbano non sono coperti.</p>
+    <h3>Passi alpini<small id="pas-sub">previsione delle prossime 24 ore</small></h3>
+    <div id="passi"></div>
+    <p class="nota">Fonte: MeteoSvizzera, previsione locale per i punti di montagna. È la previsione meteo sul passo, non lo stato di apertura della strada: per quello consultare le informazioni sul traffico. Raffica: massimo previsto / scenario alto (superato in un caso su dieci). «Con gelo»: precipitazione nelle ore con temperatura prevista fino a 1 °C.</p>
+  </section>
+
   <section id="sez-incendio">
     <h2>Incendio di bosco<small id="inc-sub">misure in vigore</small></h2>
     <div id="incendio"></div>
     <p class="nota">Fonte: UFAM e Cantoni (waldbrandgefahr.ch). La scala indica le misure decise dalle autorità, da 1 (nessuna) a 5 (divieto assoluto di accendere fuochi all'aperto): non è il grado di pericolo, che va letto sul Portale pericoli naturali.</p>
+  </section>
+
+  <section id="sez-siccita">
+    <h2>Siccità<small id="sic-sub"></small></h2>
+    <div id="siccita"></div>
+    <p class="nota">Fonte: UFAM, piattaforma nazionale siccità. Indice combinato da 1 (non secco) a 5, aggiornato ogni settimana; allerta ai livelli 1, 2 e 4.</p>
   </section>
 
   <section id="sez-terremoti">
@@ -139,18 +162,6 @@
     <h2>Radioattività<small id="rad-sub"></small></h2>
     <div id="radio"></div>
     <p class="nota">Fonte: CENAL, rete NADAM, intensità di dose ambientale (media oraria). L'intervallo naturale dipende dal suolo e dalla quota; durante le precipitazioni il valore sale per qualche ora per cause naturali. L'allarme automatico della CENAL scatta a <span id="rad-soglia">1000</span> nSv/h. Lettura da una pagina pubblica del sito, non da un servizio ufficiale: in caso di dubbio fa fede naz.ch.</p>
-  </section>
-
-  <section id="sez-passi">
-    <h2>Passi alpini<small id="pas-sub">previsione delle prossime 24 ore</small></h2>
-    <div id="passi"></div>
-    <p class="nota">Fonte: MeteoSvizzera, previsione locale per i punti di montagna. È la previsione meteo sul passo, non lo stato di apertura della strada: per quello consultare le informazioni sul traffico. Raffica: massimo previsto / scenario alto (superato in un caso su dieci). «Con gelo»: precipitazione nelle ore con temperatura prevista fino a 1 °C.</p>
-  </section>
-
-  <section id="sez-siccita">
-    <h2>Siccità<small id="sic-sub"></small></h2>
-    <div id="siccita"></div>
-    <p class="nota">Fonte: UFAM, piattaforma nazionale siccità. Indice combinato da 1 (non secco) a 5, aggiornato ogni settimana; allerta ai livelli 1, 2 e 4.</p>
   </section>
 
   <section id="sez-collegamenti">
@@ -201,7 +212,7 @@
     intestazione(eta, stantio);
     $("minuti-stantio").textContent = dati.dati_stantii_minuti;
     const p = dati.picchetto || {};
-    const inc = p.incendio, sic = p.siccita, ter = p.terremoti;
+    const inc = p.incendio, sic = p.siccita, ter = p.terremoti, via = p.viabilita;
     const ok = x => x && x.disponibile && !stantio;
     const assente = (x, nome) => `<div class="nd-box">${nome}: ${!x ? "non ancora letto dal collettore" : stantio ? "dati non aggiornati" : "fonte non disponibile (" + esc(x.motivo || "") + ")"}. Consultare la fonte diretta in fondo alla pagina.</div>`;
 
@@ -217,13 +228,35 @@
       casella("cantone.html", livHtml(al, al === null), "Allerte meteo<br>Ticino", al >= 3, evid.some(e => e.ambito === "vento")) +
       casella("cantone.html", livHtml(pg, pg === null), "Corsi d'acqua<br>e laghi", pg >= 3, evid.some(e => e.ambito === "ufam")) +
       casella("cantone.html", !va || !va.disponibile || stantio || (va.in_vigore && vaScaduto) ? livHtml(null, true) : va.in_vigore ? livHtml(va.grado_max) : "—", "Valanghe" + (va && va.disponibile && !va.in_vigore ? "<br>nessun bollettino" : ""), va && va.in_vigore && va.grado_max >= 3 && !vaScaduto) +
+      casella("#sez-viabilita", ok(via) ? `<span class="liv ${via.eventi.some(e => e.stato === "in corso" && e.gravita === "chiusura") ? "l4" : via.eventi.some(e => e.stato === "in corso") ? "l3" : "l1"}">${via.eventi.filter(e => e.stato === "in corso").length}</span>` : livHtml(null, true), "Viabilità<br>eventi in corso", ok(via) && via.eventi.some(e => e.stato === "in corso" && e.gravita === "chiusura")) +
       casella("#sez-incendio", ok(inc) ? livHtml(inc.livello_max) : livHtml(null, true), "Incendio di bosco<br>misura più elevata", ok(inc) && inc.livello_max >= 4) +
-      casella("#sez-terremoti", ok(ter) ? (ter.magnitudo_max != null ? livHtml(livMag(ter.magnitudo_max), false, "M " + ter.magnitudo_max) : "—") : livHtml(null, true), `Terremoti<br>più forte in ${ter && ter.giorni ? ter.giorni : 7} giorni`, ok(ter) && ter.magnitudo_max >= 4) +
-      casella("#sez-siccita", ok(sic) && !sic.datato ? livHtml(sic.indice_max) : livHtml(null, true), "Siccità<br>indice più elevato", ok(sic) && !sic.datato && sic.indice_max >= 4);
+      casella("#sez-siccita", ok(sic) && !sic.datato ? livHtml(sic.indice_max) : livHtml(null, true), "Siccità<br>indice più elevato", ok(sic) && !sic.datato && sic.indice_max >= 4) +
+      casella("#sez-terremoti", ok(ter) ? (ter.magnitudo_max != null ? livHtml(livMag(ter.magnitudo_max), false, "M " + ter.magnitudo_max) : "—") : livHtml(null, true), `Terremoti<br>più forte in ${ter && ter.giorni ? ter.giorni : 7} giorni`, ok(ter) && ter.magnitudo_max >= 4);
 
     // ---- variazioni rapide (viola) riprese dal quadro cantonale
     $("sez-evidenze").hidden = !evid.length;
     $("ev-lista").innerHTML = evid.map(e => `<li class="ev ${e.livello}"><div><b style="color:var(--ev)">▲ ${e.livello === "critica" ? "CRITICA" : "Rapida"}</b> · ${esc(e.testo)}<small>${e.attiva ? "in corso dalle " + oraMin(e.dal) : "alle " + oraMin(e.dal)}</small></div></li>`).join("");
+
+    // ---- viabilità: notizie di traffico ufficiali
+    if (!ok(via)) { $("via-sub").textContent = "autostrade e strade principali"; $("viabilita").innerHTML = assente(via, "Notizie di traffico"); }
+    else {
+      const oggi = new Date().toDateString();
+      const quando = iso => { if (!iso) return ""; const d = new Date(iso); return (d.toDateString() === oggi ? "" : d.toLocaleDateString("it-CH", {weekday: "short"}) + " " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + ". ") + oraMin(iso); };
+      const tempo = v => v.stato === "risolto" ? `risolto${v.aggiornato ? " alle " + oraMin(v.aggiornato) : ""}`
+        : v.da && v.a ? `${v.stato === "previsto" ? "previsto " : ""}${quando(v.da)} – ${quando(v.a)}${v.fascia ? " (di " + v.fascia + ")" : ""}`
+        : v.a ? `fino a ${quando(v.a)}` : v.dal ? `da ${quando(v.dal)}` : "";
+      const riga = v => `<li class="${v.stato === "risolto" ? "risolto" : v.gravita === "chiusura" ? "forte" : v.gravita === "colonna" ? "colonna" : ""}">` +
+        `<span class="strada ${!v.strada ? "x" : v.strada[0] === "H" ? "h" : ""}">${esc(v.strada || "–")}</span><div><b>${esc(v.situazione || "segnalazione")}</b> · ${esc(v.luogo)}` +
+        `${v.comprensorio ? '<span class="etich qui">Luganese</span>' : `<span class="etich">${esc(v.zona || "")}</span>`}` +
+        `<small>${[v.direzione, v.causa, v.limitazione, ...(v.aggiunte || []), tempo(v), v.raccomandazione].filter(Boolean).map(esc).join(" · ")}</small></div></li>`;
+      const gruppo = (titolo, voci, aperto) => voci.length ? `<details class="via"${aperto ? " open" : ""}><summary>${titolo} (${voci.length})</summary><ul class="lista">${voci.map(riga).join("")}</ul></details>` : "";
+      const corso = via.eventi.filter(e => e.stato === "in corso").length;
+      $("via-sub").textContent = `autostrade e strade principali · ${letto(via)}`;
+      $("viabilita").innerHTML = (via.eventi.length ? `<ul class="lista">${via.eventi.map(riga).join("")}</ul>` : "") +
+        (corso ? "" : `<div class="ok-box"${via.eventi.length ? ' style="margin-top:6px"' : ""}>Nessun evento in corso segnalato in Ticino e sugli accessi.</div>`) +
+        gruppo(`Cantieri in corso e nelle prossime ${via.orizzonte_ore || 24} ore`, via.cantieri, via.cantieri.some(c => c.comprensorio && c.gravita === "chiusura")) +
+        gruppo("Restrizioni di lunga durata", via.lunga_durata, false);
+    }
 
     // ---- incendio di bosco
     if (!ok(inc)) { $("inc-sub").textContent = "misure in vigore"; $("incendio").innerHTML = assente(inc, "Misure contro gli incendi di bosco"); }
