@@ -284,13 +284,13 @@
   <section>
     <h2>Carta del comprensorio<small id="carta-sub">colore = livello di allerta massimo; toccare un Comune per il dettaglio</small></h2>
     <div class="carta-box"><div id="mappa"></div><div id="carta" hidden></div>
-      <div class="legenda"><span><i class="l1"></i>1 nessun pericolo</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span><b class="rifl cant"></b>cantiere</span><span><b class="rifl imp"></b>impianto</span><span><b class="rifl pru"></b>PRU</span></div>
+      <div class="legenda"><span><i class="l1"></i>1 nessun pericolo</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span><b class="rifl cant"></b>piazza di lavoro</span><span><b class="rifl imp"></b>impianto</span><span><b class="rifl pru"></b>PRU</span></div>
     </div>
-    <p class="nota">Sfondo: carta nazionale grigia © swisstopo. Confini comunali: swissBOUNDARIES3D © swisstopo, semplificati. Punti di raccolta d'urgenza: UFPP, geodati federali<span id="pru-stato"></span>. I pulsanti CANT, IMP e PRU sulla carta mostrano o nascondono i punti di riferimento.</p>
+    <p class="nota">Sfondo: carta nazionale grigia © swisstopo. Confini comunali: swissBOUNDARIES3D © swisstopo, semplificati. Punti di raccolta d'urgenza: UFPP, geodati federali<span id="pru-stato"></span>. I pulsanti PdL, IMP e PRU sulla carta mostrano o nascondono i punti di riferimento.</p>
   </section>
 
   <section id="sez-cantieri">
-    <h2>Cantieri di lavoro<small id="cantieri-sub"></small><a class="scrivi-c" href="https://179-237-106-60.sslip.io/cantieri/" target="_blank" rel="noopener" aria-label="Cantieri: inserire, prorogare o eliminare" title="Cantieri: inserire, prorogare o eliminare (utenza AiC). Spariscono da soli dopo la data di fine. Grado = livello di allerta del Comune; raffica e pioggia = previsione ufficiale MeteoSvizzera per il Comune nelle prossime 12 ore."><span aria-hidden="true">✎</span> Cantieri</a></h2>
+    <h2>Piazze di lavoro<small id="cantieri-sub"></small><a class="scrivi-c" href="https://179-237-106-60.sslip.io/cantieri/" target="_blank" rel="noopener" aria-label="Piazze di lavoro: inserire, prorogare o eliminare" title="Piazze di lavoro: inserire, prorogare o eliminare (utenza AiC). Spariscono da soli dopo la data di fine. Grado = livello di allerta del Comune; raffica e pioggia = previsione ufficiale MeteoSvizzera per il Comune nelle prossime 12 ore."><span aria-hidden="true">✎</span> Piazze di lavoro</a></h2>
     <ul class="lista" id="cantieri"></ul>
   </section>
 
@@ -412,7 +412,7 @@
   function controlloCarta(m, inquadra, cont) {
     const C = L.Control.extend({options: {position: "topleft"}, onAdd: function () {
       const d = L.DomUtil.create("div", "ctrl-carta");
-      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-rif="cant" title="Cantieri di lavoro">CANT</a><a href="#" class="testo" data-rif="imp" title="Impianti e infrastruttura">IMP</a><a href="#" class="testo" data-rif="pru" title="Punti di raccolta d\'urgenza">PRU</a>';
+      d.innerHTML = '<a href="#" title="Ingrandisci" aria-label="Ingrandisci">+</a><a href="#" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</a><a href="#" title="Inquadra tutto" aria-label="Inquadra tutto">⌂</a><a href="#" class="testo" data-sfondo title="Sfondo bianco / carta swisstopo">BIANCO</a><a href="#" class="testo" data-rif="cant" title="Piazze di lavoro">PdL</a><a href="#" class="testo" data-rif="imp" title="Impianti e infrastruttura">IMP</a><a href="#" class="testo" data-rif="pru" title="Punti di raccolta d\'urgenza">PRU</a>';
       const a = d.querySelectorAll("a");
       L.DomEvent.on(a[0], "click", e => { L.DomEvent.preventDefault(e); m.zoomIn(); });
       L.DomEvent.on(a[1], "click", e => { L.DomEvent.preventDefault(e); m.zoomOut(); });
@@ -468,16 +468,16 @@
     if (rifAttivo("imp")) for (const p of (pt.impianti || []))
       L.marker([p.lat, p.lon], {pane: "rif", icon: icona("imp", esc((p.sigla || p.tipo || "I").slice(0, 1).toUpperCase()), 20)}).bindTooltip(esc(p.nome)).bindPopup(`<b>${esc(p.nome)}</b><br>${esc(p.tipo || "")}${p.comune ? " · " + esc(p.comune) : ""}${p.nota ? "<br><small>" + esc(p.nota) + "</small>" : ""}`).addTo(stratoRif);
     if (rifAttivo("cant")) cantieriAttivi().forEach((c, i) =>
-      L.marker([c.lat, c.lon], {pane: "rif", icon: icona("cant", i + 1, 24), zIndexOffset: 500}).bindTooltip(`Cantiere ${i + 1}: ${esc(c.nome)}`).bindPopup(`<b>Cantiere ${i + 1}: ${esc(c.nome)}</b><br>fino a ${giornoBreve(String(c.fino))}${c.nota ? "<br><small>" + esc(c.nota) + "</small>" : ""}`).addTo(stratoRif));
+      L.marker([c.lat, c.lon], {pane: "rif", icon: icona("cant", i + 1, 24), zIndexOffset: 500}).bindTooltip(`Piazza di lavoro ${i + 1}: ${esc(c.nome)}`).bindPopup(`<b>Piazza di lavoro ${i + 1}: ${esc(c.nome)}</b><br>fino a ${giornoBreve(String(c.fino))}${c.nota ? "<br><small>" + esc(c.nota) + "</small>" : ""}`).addTo(stratoRif));
     const st = document.getElementById("pru-stato"), pr = pt.pru;
     if (st) st.textContent = !pr ? "" : pr.punti && pr.punti.length ? ` (${pr.punti.length} punti${pr.nota ? "; " + pr.nota : ""})` : " (n/d: elenco non disponibile)";
   }
   function disegnaCantieri() {
     const el = document.getElementById("cantieri"), sub = document.getElementById("cantieri-sub");
     if (!el) return;
-    if (cantieri === null) { sub.textContent = "n/d"; el.innerHTML = '<li class="cant"><b>Elenco dei cantieri non raggiungibile (n/d)</b><small>Il server dei cantieri non risponde: l\'assenza di cantieri sulla carta non significa che non ce ne siano.</small></li>'; return; }
+    if (cantieri === null) { sub.textContent = "n/d"; el.innerHTML = '<li class="cant"><b>Elenco delle piazze di lavoro non raggiungibile (n/d)</b><small>Il server delle piazze di lavoro non risponde: l\'assenza di piazze di lavoro sulla carta non significa che non ce ne siano.</small></li>'; return; }
     const att = cantieriAttivi();
-    sub.textContent = att.length ? att.length + (att.length === 1 ? " attivo" : " attivi") : "nessuno attivo";
+    sub.textContent = att.length ? att.length + (att.length === 1 ? " attiva" : " attive") : "nessuna attiva";
     if (!att.length) { el.innerHTML = ""; return; }
     const vecchio = !dati || (Date.now() - new Date(dati.generato).getTime()) / 60000 > dati.dati_stantii_minuti;
     const prev = (dati && dati.previsione_comuni && dati.previsione_comuni.punti) || {};
