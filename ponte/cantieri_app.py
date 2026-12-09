@@ -19,7 +19,7 @@ DURATA_MASSIMA = 60               # giorni
 LIMITI = (45.7, 46.7, 8.3, 9.4)   # lat min, lat max, lon min, lon max: Ticino e dintorni
 
 PAGINA = """<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ANSIT – Cantieri</title>
+<title>ANSIT – Piazze di lavoro</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
 <style>
@@ -41,27 +41,27 @@ small{color:#5c645f}.pos{font-variant-numeric:tabular-nums}
 .pin{background:#1565c0;color:#fff;border:2px solid #fff;border-radius:50%;width:26px;height:26px;line-height:22px;text-align:center;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .pin.nuovo{background:#b3261e}
 </style></head><body>
-<h1>Quadro della situazione – cantieri</h1>
-<p><small>I cantieri compaiono sulla carta della pagina «Regione Lugano Città» entro un minuto e spariscono da soli il giorno dopo la data di fine.</small></p>
+<h1>Quadro della situazione – piazze di lavoro</h1>
+<p><small>Le piazze di lavoro compaiono sulla carta della pagina «Regione Lugano Città» entro un minuto e spariscono da sole il giorno dopo la data di fine.</small></p>
 %MESSAGGIO%
-<h2>Nuovo cantiere</h2>
+<h2>Nuova piazza di lavoro</h2>
 <form method="post" id="nuovo">
 <input type="hidden" name="azione" value="aggiungi"><input type="hidden" name="gettone" value="%GETTONE%">
 <input type="hidden" name="lat" id="lat"><input type="hidden" name="lon" id="lon">
-<label>1. Posizione: toccare la carta nel punto del cantiere</label>
+<label>1. Posizione: toccare la carta nel punto della piazza di lavoro</label>
 <div id="mappa"></div>
 <div class="rapidi"><button type="button" class="sec" id="qui">Usa la mia posizione</button></div>
 <small class="pos" id="pos">Nessuna posizione scelta.</small>
-<label for="nome">2. Nome del cantiere</label>
+<label for="nome">2. Nome della piazza di lavoro</label>
 <input type="text" id="nome" name="nome" maxlength="60" required placeholder="Es.: Sentiero Brè – Monte Boglia">
 <label for="nota">3. Nota (compagnia, lavoro, effettivo, responsabile)</label>
-<textarea id="nota" name="nota" maxlength="200" rows="2" placeholder="Es.: cp 51, sez pionieri, 12 militi, capo cantiere sgt Rossi"></textarea>
+<textarea id="nota" name="nota" maxlength="200" rows="2" placeholder="Es.: cp 51, sez pionieri, 12 militi, responsabile sgt Rossi"></textarea>
 <label for="fino">4. Valido fino al (compreso)</label>
 <input type="date" id="fino" name="fino" required min="%OGGI%" max="%MAX%" value="%OGGI%">
 <div class="rapidi"><button type="button" class="sec" data-g="0">Solo oggi</button><button type="button" class="sec" data-g="1">Domani</button><button type="button" class="sec" data-g="4">5 giorni</button><button type="button" class="sec" data-g="9">10 giorni</button></div>
-<p><button type="submit">Salva il cantiere</button></p>
+<p><button type="submit">Salva la piazza di lavoro</button></p>
 </form>
-<h2>Cantieri attivi (%NUMERO%)</h2>
+<h2>Piazze di lavoro attive (%NUMERO%)</h2>
 %ELENCO%
 <p><small>Aggiornato %ORA%. Utenza condivisa: ogni modifica vale per tutti.</small></p>
 <script>
@@ -70,7 +70,7 @@ small{color:#5c645f}.pos{font-variant-numeric:tabular-nums}
   var m = L.map("mappa", {zoomControl: true, scrollWheelZoom: false}).setView([46.005, 8.95], 12);
   L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg", {attribution: "© swisstopo", maxZoom: 19, minZoom: 9}).addTo(m);
   var icona = function(c, t){ return L.divIcon({className: "", html: '<div class="pin ' + c + '">' + t + '</div>', iconSize: [26, 26], iconAnchor: [13, 13]}); };
-  cantieri.forEach(function(c){ L.marker([c.lat, c.lon], {icon: icona("", "C")}).bindTooltip(String(c.nome).replace(/&/g, "&amp;").replace(/</g, "&lt;")).addTo(m); });
+  cantieri.forEach(function(c){ L.marker([c.lat, c.lon], {icon: icona("", "L")}).bindTooltip(String(c.nome).replace(/&/g, "&amp;").replace(/</g, "&lt;")).addTo(m); });
   if (cantieri.length) m.fitBounds(L.latLngBounds(cantieri.map(function(c){ return [c.lat, c.lon]; })).pad(.4), {maxZoom: 14});
   var nuovo = null;
   function scegli(lat, lon, centra){
@@ -92,7 +92,7 @@ small{color:#5c645f}.pos{font-variant-numeric:tabular-nums}
     document.getElementById("fino").value = d.toISOString().slice(0, 10);
   }); });
   document.getElementById("nuovo").addEventListener("submit", function(e){
-    if (!document.getElementById("lat").value) { e.preventDefault(); document.getElementById("pos").textContent = "Manca la posizione: toccare la carta nel punto del cantiere."; document.getElementById("mappa").scrollIntoView({behavior: "smooth"}); }
+    if (!document.getElementById("lat").value) { e.preventDefault(); document.getElementById("pos").textContent = "Manca la posizione: toccare la carta nel punto della piazza di lavoro."; document.getElementById("mappa").scrollIntoView({behavior: "smooth"}); }
   });
   document.querySelectorAll("form[data-conferma]").forEach(function(f){ f.addEventListener("submit", function(e){ if (!window.confirm(f.dataset.conferma)) e.preventDefault(); }); });
 })();
@@ -153,33 +153,33 @@ def applica(dati):
         try:
             lat, lon = float(dati.get("lat", [""])[0]), float(dati.get("lon", [""])[0])
         except ValueError:
-            return "avviso", "Cantiere non salvato: manca la posizione sulla carta."
+            return "avviso", "Piazza di lavoro non salvata: manca la posizione sulla carta."
         if not nome:
-            return "avviso", "Cantiere non salvato: manca il nome."
+            return "avviso", "Piazza di lavoro non salvata: manca il nome."
         if fino is None:
-            return "avviso", f"Cantiere non salvato: la data di fine deve stare tra oggi e {DURATA_MASSIMA} giorni."
+            return "avviso", f"Piazza di lavoro non salvata: la data di fine deve stare tra oggi e {DURATA_MASSIMA} giorni."
         if not (LIMITI[0] <= lat <= LIMITI[1] and LIMITI[2] <= lon <= LIMITI[3]):
-            return "avviso", "Cantiere non salvato: la posizione è fuori dal Ticino."
+            return "avviso", "Piazza di lavoro non salvata: la posizione è fuori dal Ticino."
         if len(cantieri) >= MASSIMO:
-            return "avviso", f"Cantiere non salvato: ci sono già {MASSIMO} cantieri attivi, eliminarne qualcuno."
+            return "avviso", f"Piazza di lavoro non salvata: ce ne sono già {MASSIMO} attive, eliminarne qualcuna."
         cantieri.append({"id": secrets.token_hex(4), "nome": nome, "nota": nota, "lat": round(lat, 6), "lon": round(lon, 6),
                          "dal": oggi().isoformat(), "fino": fino.isoformat(), "inserito": datetime.now(TZ).isoformat(timespec="seconds")})
         scrivi(cantieri)
-        return "ok", f"Cantiere «{nome}» salvato, valido fino a {giorno(fino.isoformat())}"
+        return "ok", f"Piazza di lavoro «{nome}» salvata, valida fino a {giorno(fino.isoformat())}"
     ident = dati.get("id", [""])[0]
     trovato = next((c for c in cantieri if c.get("id") == ident), None)
     if trovato is None:
-        return "avviso", "Cantiere non trovato: forse è già stato eliminato da un altro utente."
+        return "avviso", "Piazza di lavoro non trovata: forse è già stata eliminata da un altro utente."
     if azione == "elimina":
         scrivi([c for c in cantieri if c.get("id") != ident])
-        return "ok", f"Cantiere «{trovato['nome']}» eliminato."
+        return "ok", f"Piazza di lavoro «{trovato['nome']}» eliminata."
     if azione == "proroga":
         fino = data_valida(dati.get("fino", [""])[0])
         if fino is None:
             return "avviso", f"Data non valida: deve stare tra oggi e {DURATA_MASSIMA} giorni."
         trovato["fino"] = fino.isoformat()
         scrivi(cantieri)
-        return "ok", f"Cantiere «{trovato['nome']}» ora valido fino a {giorno(fino.isoformat())}"
+        return "ok", f"Piazza di lavoro «{trovato['nome']}» ora valida fino a {giorno(fino.isoformat())}"
     return "avviso", "Richiesta non riconosciuta."
 
 
@@ -195,11 +195,11 @@ def pagina(messaggio=""):
             f'<form method="post"><input type="hidden" name="gettone" value="{GETTONE}"><input type="hidden" name="azione" value="proroga">'
             f'<input type="hidden" name="id" value="{e(c["id"])}"><input type="date" name="fino" value="{e(c.get("fino", ""))}" min="{oggi().isoformat()}" max="{massimo}" aria-label="Nuova data di fine">'
             f'<button type="submit" class="sec">Cambia data</button></form>'
-            f'<form method="post" data-conferma="Eliminare il cantiere «{e(c["nome"])}»?"><input type="hidden" name="gettone" value="{GETTONE}"><input type="hidden" name="azione" value="elimina">'
+            f'<form method="post" data-conferma="Eliminare la piazza di lavoro «{e(c["nome"])}»?"><input type="hidden" name="gettone" value="{GETTONE}"><input type="hidden" name="azione" value="elimina">'
             f'<input type="hidden" name="id" value="{e(c["id"])}"><button type="submit" class="rosso">Elimina</button></form></div>')
     pubblici = [{"nome": c["nome"], "lat": c["lat"], "lon": c["lon"]} for c in cantieri]
     return (PAGINA.replace("%MESSAGGIO%", messaggio).replace("%GETTONE%", GETTONE).replace("%OGGI%", oggi().isoformat()).replace("%MAX%", massimo)
-            .replace("%NUMERO%", str(len(cantieri))).replace("%ELENCO%", "".join(righe) or "<p><small>Nessun cantiere attivo.</small></p>")
+            .replace("%NUMERO%", str(len(cantieri))).replace("%ELENCO%", "".join(righe) or "<p><small>Nessuna piazza di lavoro attiva.</small></p>")
             .replace("%ORA%", datetime.now(TZ).strftime("%d.%m.%Y %H:%M"))
             .replace("%DATI%", json.dumps(pubblici, ensure_ascii=False).replace("</", "<\\/")))
 
