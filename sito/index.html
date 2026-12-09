@@ -35,9 +35,12 @@
   .scelta a.attiva { background: var(--testo); color: var(--carta); }
   .scelta a:hover:not(.attiva) { background: var(--sfondo); }
   header .stato { font-size: 13px; color: var(--muto); font-variant-numeric: tabular-nums; }
-  #messaggio { display: none; padding: 10px 16px; font-size: 16px; border-left: 6px solid var(--muto); background: var(--carta); border-bottom: 1px solid var(--linea); }
-  #messaggio.on { display: block; } #messaggio.attenzione { border-left-color: var(--l3); background: #fff3c4; color: #1b1f1d; }
-  #messaggio.urgente { border-left-color: var(--l4); background: var(--l4); color: #fff; font-weight: 600; }
+  h1 small .scrivi-t { white-space: nowrap; margin-left: 14px; color: inherit; text-decoration: none; opacity: .85; }
+  h1 small .scrivi-t:hover, h1 small .scrivi-t:focus { text-decoration: underline; opacity: 1; }
+  .scrivi { display: none; }
+  #messaggio { display: none; } #messaggio .msg { padding: 10px 16px; font-size: 16px; border-left: 6px solid var(--muto); background: var(--carta); border-bottom: 1px solid var(--linea); }
+  #messaggio.on { display: block; } #messaggio .msg.attenzione { border-left-color: var(--l3); background: #fff3c4; color: #1b1f1d; }
+  #messaggio .msg.urgente { border-left-color: var(--l4); background: var(--l4); color: #fff; font-weight: 600; }
   #messaggio small { opacity: .8; margin-left: 10px; font-size: 13px; }
   header .stato.vecchio { color: var(--allarme); font-weight: 600; }
   main { max-width: 1100px; margin: 0 auto; padding: 14px 16px 60px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -163,8 +166,9 @@
     header h1 small, header h1 .sott { display: none; }
     .scelta a { padding: 9px 9px; font-size: 13px; }
     header .stato { flex: 1; font-size: 12.5px; line-height: 1.25; }
+    .scrivi { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; font-size: 20px; color: var(--muto); text-decoration: none; }
     #aggiorna { margin-left: 0 !important; min-width: 44px; min-height: 40px; border: 0; background: none; font-size: 22px; line-height: 1; padding: 0; }
-    #messaggio { padding: 10px 12px; font-size: 15px; }
+    #messaggio .msg { padding: 10px 12px; font-size: 15px; }
     #messaggio small { display: block; margin: 2px 0 0; }
 
     main { padding: 10px 12px 40px; gap: 18px; }
@@ -242,11 +246,12 @@
 <body>
 <header>
   <div class="riga1">
-    <h1><small>Protezione civile Regione Lugano Città</small>Quadro della situazione <span class="sott">Meteo e pericoli naturali</span></h1>
+    <h1><small>Protezione civile Regione Lugano Città<a class="scrivi-t" href="https://179-237-106-60.sslip.io/messaggio/" target="_blank" rel="noopener" aria-label="Messaggi in evidenza: scrivere, modificare o rimuovere" title="Messaggi in evidenza: scrivere, modificare o rimuovere (utenza AiC)"><span aria-hidden="true">✎</span> Messaggi</a></small>Quadro della situazione <span class="sott">Meteo e pericoli naturali</span></h1>
     <nav class="scelta" aria-label="Area"><a class="attiva" href="index.html" aria-current="page"><span class="no-m">Regione Lugano Città</span><span class="solo-m">Regione</span></a><a href="cantone.html">Ticino</a><a href="picchetto.html">Picchetto</a></nav>
   </div>
   <div class="riga2">
     <div class="stato" id="stato">Caricamento dei dati…</div>
+    <a class="scrivi" href="https://179-237-106-60.sslip.io/messaggio/" target="_blank" rel="noopener" aria-label="Messaggi in evidenza: scrivere, modificare o rimuovere" title="Messaggi in evidenza: scrivere, modificare o rimuovere (utenza AiC)"><span aria-hidden="true">✎</span></a>
     <button id="aggiorna" type="button" style="margin-left:auto" aria-label="Aggiorna i dati" title="Aggiorna i dati"><span class="no-m">Aggiorna</span><span class="solo-m" aria-hidden="true">↻</span></button>
   </div>
 </header>
@@ -783,10 +788,14 @@
     if (!m && dati && dati.messaggio) m = dati.messaggio;
     const el = document.getElementById("messaggio");
     if (!el) return;
-    if (m && m.testo) {
-      el.className = "on " + (m.livello || "info");
-      el.innerHTML = `<b>${m.testo.replace(/</g, "&lt;")}</b><small>${(m.autore || "").replace(/</g, "&lt;")} · ${m.aggiornato_locale || ""}</small>`;
-    } else { el.className = ""; el.innerHTML = ""; }
+    // più messaggi, ciascuno con scadenza; è accettato anche il formato precedente con un solo messaggio
+    const pulito = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const ora = Date.now();
+    const lista = (m && Array.isArray(m.messaggi) ? m.messaggi : (m && m.testo ? [m] : []))
+      .filter(x => x && x.testo && !(x.scade && Date.parse(x.scade) <= ora));
+    el.className = lista.length ? "on" : "";
+    el.innerHTML = lista.map(x => `<div class="msg ${["attenzione", "urgente"].includes(x.livello) ? x.livello : "info"}"><b>${pulito(x.testo)}</b>` +
+      `<small>${pulito(x.autore)} · ${pulito(x.aggiornato_locale)}${x.scade_locale ? " · fino a " + pulito(x.scade_locale) : ""}</small></div>`).join("");
   }
   // sezioni secondarie: chiuse all'avvio su schermo stretto, sempre aperte su schermo largo
   const richiudibili = document.querySelectorAll("details.richiudibile");
