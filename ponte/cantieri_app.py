@@ -5,7 +5,7 @@ I militi (utenza condivisa, protetta da nginx) inseriscono i cantieri toccando l
 Scrive /var/www/html/cantieri.json, che la pagina «Regione Lugano Città» del cockpit legge e mostra sulla carta.
 Un cantiere scaduto non viene più pubblicato. Nessuna dipendenza oltre Python 3.
 """
-import json, html, os, secrets
+import fcntl, json, html, os, secrets
 from datetime import datetime, date, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
@@ -63,7 +63,7 @@ small{color:#5c645f}.pos{font-variant-numeric:tabular-nums}
 </form>
 <h2>Piazze di lavoro attive (%NUMERO%)</h2>
 %ELENCO%
-<p><small>Aggiornato %ORA%. Utenza condivisa: ogni modifica vale per tutti.</small></p>
+<p><small>Aggiornato %ORA%. Utenza condivisa: ogni modifica vale per tutti. Ogni operazione resta nell'<a href="../archivio/">archivio</a> per 12 mesi.</small></p>
 <script>
 (function(){
   var cantieri = %DATI%;
@@ -98,6 +98,43 @@ small{color:#5c645f}.pos{font-variant-numeric:tabular-nums}
 })();
 </script>
 </body></html>"""
+
+TIPO = "cantiere"
+GIORNALE = os.environ.get("ANSIT_GIORNALE", "/var/lib/ansit/giornale.jsonl")   # archivio, fuori dalla cartella pubblica
+
+
+def registra(evento, dati, t=None, **altro):
+    """Annota l'operazione nel giornale dell'archivio (una riga per evento, mai sovrascritta).
+    Un errore qui non deve mai impedire la pubblicazione."""
+    try:
+        riga = json.dumps({"t": t or datetime.now(TZ).isoformat(timespec="seconds"), "tipo": TIPO, "evento": evento,
+                           "id": dati.get("id"), "dati": dati, **altro}, ensure_ascii=False)
+        with open(GIORNALE + ".lock", "a") as blocco:
+            fcntl.flock(blocco, fcntl.LOCK_EX)
+            with open(GIORNALE, "a", encoding="utf-8") as f:
+                f.write(riga + "\n")
+    except Exception:
+        pass
+
+
+def riprendi(attivi, quando):
+    """All'avvio: mette nel giornale ciò che è attivo e non vi compare ancora (elementi precedenti all'archivio)."""
+    try:
+        noti = set()
+        if os.path.exists(GIORNALE):
+            for riga in open(GIORNALE, encoding="utf-8"):
+                try:
+                    v = json.loads(riga)
+                except ValueError:
+                    continue
+                if v.get("tipo") == TIPO:
+                    noti.add(v.get("id"))
+        for x in attivi:
+            if x.get("id") and x["id"] not in noti:
+                registra("pubblicato", x, t=x.get(quando) or None, ripreso=True)
+    except Exception:
+        pass
+
 
 GETTONE = secrets.token_hex(16)   # impedisce che un'altra pagina invii il modulo all'insaputa dell'utente
 
@@ -165,6 +202,7 @@ def applica(dati):
         cantieri.append({"id": secrets.token_hex(4), "nome": nome, "nota": nota, "lat": round(lat, 6), "lon": round(lon, 6),
                          "dal": oggi().isoformat(), "fino": fino.isoformat(), "inserito": datetime.now(TZ).isoformat(timespec="seconds")})
         scrivi(cantieri)
+        registra("pubblicato", cantieri[-1])
         return "ok", f"Piazza di lavoro «{nome}» salvata, valida fino a {giorno(fino.isoformat())}"
     ident = dati.get("id", [""])[0]
     trovato = next((c for c in cantieri if c.get("id") == ident), None)
@@ -172,6 +210,7 @@ def applica(dati):
         return "avviso", "Piazza di lavoro non trovata: forse è già stata eliminata da un altro utente."
     if azione == "elimina":
         scrivi([c for c in cantieri if c.get("id") != ident])
+        registra("rimosso", trovato)
         return "ok", f"Piazza di lavoro «{trovato['nome']}» eliminata."
     if azione == "proroga":
         fino = data_valida(dati.get("fino", [""])[0])
@@ -179,6 +218,7 @@ def applica(dati):
             return "avviso", f"Data non valida: deve stare tra oggi e {DURATA_MASSIMA} giorni."
         trovato["fino"] = fino.isoformat()
         scrivi(cantieri)
+        registra("prorogato", trovato)
         return "ok", f"Piazza di lavoro «{trovato['nome']}» ora valida fino a {giorno(fino.isoformat())}"
     return "avviso", "Richiesta non riconosciuta."
 
@@ -236,4 +276,5 @@ if __name__ == "__main__":
             scrivi([])
         except OSError:
             pass
+    riprendi(leggi(), "inserito")
     HTTPServer(("127.0.0.1", PORTA), H).serve_forever()

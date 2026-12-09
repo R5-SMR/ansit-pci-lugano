@@ -4,7 +4,8 @@ Messaggi in evidenza dello stato maggiore – piccolo servizio web sul server an
 Mostra un modulo (protetto da nginx con password condivisa) e scrive /var/www/html/messaggio.json,
 che le pagine del cockpit leggono e mostrano in evidenza.
 Più messaggi attivi contemporaneamente (al massimo MASSIMO), ciascuno con scadenza obbligatoria:
-un messaggio scaduto non viene più pubblicato. Nessuna dipendenza oltre Python 3.
+un messaggio scaduto non viene più pubblicato. Ogni operazione è annotata nel giornale dell'archivio
+(vedi archivio_app.py). Nessuna dipendenza oltre Python 3.
 
 Formato del file:
   {"aggiornato": ..., "aggiornato_locale": ..., "messaggi": [{"id", "testo", "autore", "livello",
@@ -13,7 +14,7 @@ Formato del file:
 I campi "testo", "autore" e "livello" al primo livello ripetono il messaggio più rilevante: servono alle
 pagine rimaste aperte con la versione precedente, che conosce un solo messaggio.
 """
-import json, html, os, secrets, threading, time
+import fcntl, json, html, os, secrets, threading, time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -71,7 +72,7 @@ small{color:#5c645f}
 <div class="rapidi"><button type="button" class="sec" data-ore="2">2 ore</button><button type="button" class="sec" data-ore="6">6 ore</button><button type="button" class="sec" data-ore="12">12 ore</button><button type="button" class="sec" data-ore="24">24 ore</button><button type="button" class="sec" data-ore="72">3 giorni</button><button type="button" class="sec" data-ore="168">7 giorni</button></div>
 <p><button type="submit" %DISATTIVO%>%PULSANTE%</button> %ANNULLA%</p>
 </form>
-<p><small>Aggiornato %ORA%. Utenza condivisa: ogni modifica vale per tutti.</small></p>
+<p><small>Aggiornato %ORA%. Utenza condivisa: ogni modifica vale per tutti. Ogni operazione resta nell'<a href="../archivio/">archivio</a> per 12 mesi.</small></p>
 <script>
 (function(){
   var due = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -84,6 +85,43 @@ small{color:#5c645f}
 })();
 </script>
 </body></html>"""
+
+TIPO = "messaggio"
+GIORNALE = os.environ.get("ANSIT_GIORNALE", "/var/lib/ansit/giornale.jsonl")   # archivio, fuori dalla cartella pubblica
+
+
+def registra(evento, dati, t=None, **altro):
+    """Annota l'operazione nel giornale dell'archivio (una riga per evento, mai sovrascritta).
+    Un errore qui non deve mai impedire la pubblicazione."""
+    try:
+        riga = json.dumps({"t": t or datetime.now(TZ).isoformat(timespec="seconds"), "tipo": TIPO, "evento": evento,
+                           "id": dati.get("id"), "dati": dati, **altro}, ensure_ascii=False)
+        with open(GIORNALE + ".lock", "a") as blocco:
+            fcntl.flock(blocco, fcntl.LOCK_EX)
+            with open(GIORNALE, "a", encoding="utf-8") as f:
+                f.write(riga + "\n")
+    except Exception:
+        pass
+
+
+def riprendi(attivi, quando):
+    """All'avvio: mette nel giornale ciò che è attivo e non vi compare ancora (elementi precedenti all'archivio)."""
+    try:
+        noti = set()
+        if os.path.exists(GIORNALE):
+            for riga in open(GIORNALE, encoding="utf-8"):
+                try:
+                    v = json.loads(riga)
+                except ValueError:
+                    continue
+                if v.get("tipo") == TIPO:
+                    noti.add(v.get("id"))
+        for x in attivi:
+            if x.get("id") and x["id"] not in noti:
+                registra("pubblicato", x, t=x.get(quando) or None, ripreso=True)
+    except Exception:
+        pass
+
 
 GETTONE = secrets.token_hex(16)   # impedisce che un'altra pagina invii il modulo all'insaputa dell'utente
 BLOCCO = threading.Lock()         # il modulo e la pulizia periodica non scrivono insieme
@@ -215,6 +253,7 @@ def applica(dati):
                 return "avviso", f"Messaggio non salvato: ci sono già {MASSIMO} messaggi attivi, rimuoverne uno."
             nuovo["id"] = secrets.token_hex(4)
             scrivi(messaggi + [nuovo])
+            registra("pubblicato", nuovo)
             return "ok", f"Messaggio salvato, valido fino a {nuovo['scade_locale']}."
         ident = dati.get("id", [""])[0]
         trovato = next((m for m in messaggi if m.get("id") == ident), None)
@@ -222,6 +261,7 @@ def applica(dati):
             return "avviso", "Messaggio non trovato: forse è scaduto o è già stato rimosso da un altro utente."
         if azione == "elimina":
             scrivi([m for m in messaggi if m.get("id") != ident])
+            registra("rimosso", trovato)
             return "ok", "Messaggio rimosso."
         if azione == "modifica":
             nuovo, errore = campi(dati)
@@ -229,6 +269,7 @@ def applica(dati):
                 return "avviso", "Modifica non salvata: " + errore
             trovato.update(nuovo)
             scrivi(messaggi)
+            registra("modificato", trovato)
             return "ok", f"Messaggio aggiornato, valido fino a {nuovo['scade_locale']}."
     return "avviso", "Richiesta non riconosciuta."
 
@@ -310,5 +351,6 @@ if __name__ == "__main__":
         pulisci()
     except Exception:
         pass
+    riprendi(leggi(), "aggiornato")
     threading.Thread(target=pulizia_periodica, daemon=True).start()
     HTTPServer(("127.0.0.1", PORTA), H).serve_forever()
