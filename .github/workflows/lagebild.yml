@@ -35,6 +35,8 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Esegui il collettore
+        env:
+          OTD_TRAFFICO: ${{ secrets.OTD_TRAFFICO }}   # chiave delle notizie di traffico (opentransportdata.swiss)
         run: python collettore/collettore.py
 
       - name: Salva archivio e dati nel repository
