@@ -1480,6 +1480,185 @@ def radioattivita(cfg, prec):
             "stato": "allarme" if any(x["stato"] == "allarme" for x in buone) else "sopra" if any(x["stato"] == "sopra" for x in buone) else "normale"}
 
 
+# ---------------------------------------------------------------- viabilità: notizie di traffico (USTRA / VMZ-CH)
+_VIA_NS = {"d": "http://datex2.eu/schema/2/2_0"}
+_VIA_TIPO = "{http://www.w3.org/2001/XMLSchema-instance}type"
+_VIA_RICHIESTA = ('<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>'
+                  '<d2LogicalModel xmlns="http://datex2.eu/schema/2/2_0" modelBaseVersion="2"><exchange>'
+                  '<supplierIdentification><country>ch</country><nationalIdentifier>FEDRO</nationalIdentifier></supplierIdentification>'
+                  '<subscription><operatingMode>operatingMode1</operatingMode><subscriptionStartTime>%s</subscriptionStartTime>'
+                  '<subscriptionState>active</subscriptionState><updateMethod>singleElementUpdate</updateMethod>'
+                  '<target><address></address><protocol>http</protocol></target></subscription>'
+                  '</exchange></d2LogicalModel></soap:Body></soap:Envelope>')
+_VIA_LUOGO = r"tra |Svincolo|Semisvincolo|Raccordo|Galleria|Parcheggio|Luogo|Area|Ponte|Viadotto|Passo|Dogana|Incrocio"
+_VIA_CAMPI = ("Situazione", "Causa", "Limitazione del traffico", "Aggiunta 1", "Aggiunta 2", "Aggiunta 3", "Aggiunta 4",
+              "Durata", "Raccomandazione", "Deviazione raccomandata")
+_VIA_DATA = re.compile(r"(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})")
+
+
+def _via_testo(sit):
+    """Testo destinato al pubblico, in italiano (in mancanza: tedesco)."""
+    trovati = {}
+    for v in sit.findall(".//d:generalPublicComment//d:value", _VIA_NS):
+        trovati.setdefault((v.get("lang") or "")[:2].lower(), " ".join((v.text or "").split()))
+    return trovati.get("it") or trovati.get("de") or ""
+
+
+def _via_scomponi(testo):
+    """Scompone «Approvato: A2 X -> Y tra … Situazione: … Causa: … Durata: …» nelle sue parti."""
+    m = re.match(r"(\w+): (.*)$", testo)
+    stato, resto = (m.group(1), m.group(2)) if m else ("", testo)
+    etichette = "|".join(re.escape(c) for c in _VIA_CAMPI)
+    pezzi = re.split(rf" ?\b({etichette}): ", " " + resto)
+    testa = pezzi[0].strip()
+    campi = {}
+    for nome, valore in zip(pezzi[1::2], pezzi[2::2]):
+        campi.setdefault(nome, valore.strip())
+    strada = da = a = None
+    luogo = testa
+    f = re.match(r"(.+?) (<->|->) (.+)$", testa)
+    if f:
+        prima, freccia, dopo = f.group(1), f.group(2), f.group(3)
+        p = prima.split(" ", 1)
+        if re.fullmatch(r"[AH]?\d+\w?", p[0]):
+            strada, da = p[0], (p[1] if len(p) > 1 else "")
+        else:
+            da = prima
+        d = re.split(rf" (?={_VIA_LUOGO})", dopo, maxsplit=1)
+        a, luogo = (d[0], d[1]) if len(d) > 1 else (dopo, "")
+        direzione = f"{da} {'↔' if freccia == '<->' else '→'} {a}".strip()
+    else:
+        direzione = ""
+        luogo = re.sub(r" in tutte le direzioni$", "", testa)
+    return stato, strada, direzione, luogo, campi, (f.group(3) if f else testa)
+
+
+def _via_pulisci(luogo):
+    for vecchio, nuovo in ((" E ", " e "), ("Svincolo autostradale ", "svincolo "), ("Raccordo autostradale Diramazione ", "diramazione "),
+                           ("Raccordo autostradale ", "raccordo "), ("Galleria Galleria ", "galleria "), ("Passo Passo ", "Passo "),
+                           ("Luogo ", ""), ("Parcheggio ", "")):
+        luogo = luogo.replace(vecchio, nuovo)
+    return luogo.strip()
+
+
+def _via_aggiunta(testo):
+    """«limite temporaneo larghezza Larghezza carreggiata [m] 3.0» → «larghezza carreggiata 3,0 m»."""
+    t = re.sub(r"^limite temporaneo (?:\w+ )+?(?=[A-Z])", "", testo).replace(" No. ", " ")
+    t = re.sub(r" \[(\w+)\] ([\d.]+)", lambda m: " " + m.group(2).replace(".", ",") + " " + m.group(1), t)
+    return t[:1].lower() + t[1:]
+
+
+def _via_finestra(durata, ora):
+    """Dalla «Durata» ricava (inizio, fine, fascia): la prossima fascia in cui la limitazione vale davvero.
+    «durante la notte 09.12. 21:30 fino 12.12. 05:00» significa ogni notte dalle 21:30 alle 05:00 in quel periodo."""
+    date = [datetime(int(a), int(m), int(g), int(h), int(mi), tzinfo=TZ) for g, m, a, h, mi in _VIA_DATA.findall(durata or "")]
+    if not date:
+        return None, None, None
+    if len(date) == 1:
+        return date[0], None, None
+    inizio, fine = date[0], date[1]
+    fascia = "notte" if "durante la notte" in durata else "giorno" if "durante il giorno" in durata else None
+    if not fascia or (fine - inizio) <= timedelta(hours=24):
+        return inizio, fine, fascia
+    for giorni in range(-1, 3):   # da ieri (una notte può essere ancora in corso) a dopodomani
+        g = (ora + timedelta(days=giorni)).date()
+        da = datetime(g.year, g.month, g.day, inizio.hour, inizio.minute, tzinfo=TZ)
+        a = datetime(g.year, g.month, g.day, fine.hour, fine.minute, tzinfo=TZ)
+        if a <= da:
+            a += timedelta(days=1)
+        if a > ora and da >= inizio - timedelta(minutes=1) and a <= fine + timedelta(minutes=1):
+            return da, a, fascia
+    return (inizio, fine, fascia) if inizio > ora else (None, fine, fascia)
+
+
+def viabilita(cfg, prec):
+    """Notizie di traffico ufficiali (centrale nazionale VMZ-CH, polizie cantonali, unità territoriali) per il Ticino e i suoi accessi.
+    I messaggi non hanno coordinate: la zona si riconosce dai nomi di luogo elencati in config (picchetto.viabilita.zone).
+    La chiave d'accesso sta nella variabile d'ambiente indicata da «chiave_env» (segreto del repository), mai nei file."""
+    chiave = os.environ.get(cfg.get("chiave_env", "OTD_TRAFFICO"), "").strip()
+    if not chiave:
+        return non_disp("chiave d'accesso non configurata")
+    ora = ADESSO.astimezone(TZ)
+    try:
+        r = requests.post(cfg["url"], data=(_VIA_RICHIESTA % ADESSO.strftime("%Y-%m-%dT%H:%M:%S.00+00:00")).encode("utf-8"), timeout=60,
+                          headers={**HEADERS, "Authorization": "Bearer " + chiave, "Content-Type": "text/xml; charset=utf-8", "SOAPAction": cfg["soap_action"]})
+        r.raise_for_status()
+        radice = ET.fromstring(r.content)
+    except Exception as e:
+        motivo = re.sub(r"Bearer \S+", "Bearer …", str(e))[:160]
+        try:   # un ciclo fallito non svuota il riquadro: vale l'ultima lettura, se recente
+            if prec and prec.get("disponibile") and (ADESSO - _tempo(prec["letto"])).total_seconds() < cfg.get("riuso_minuti", 30) * 60:
+                return prec
+        except Exception:
+            pass
+        return non_disp(motivo)
+    zone = cfg.get("zone") or []
+    modelli = [(z, re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in z["luoghi"]) + r")(?![\w-])", re.I)) for z in zone if z.get("luoghi")]
+    eventi, cantieri, lunghi, totale = [], [], [], 0
+    for sit in radice.findall(".//d:situation", _VIA_NS):
+        totale += 1
+        testo = _via_testo(sit)
+        if not testo:
+            continue
+        stato, strada, direzione, luogo, campi, dove = _via_scomponi(testo)
+        zona = next((z for z, m in modelli if m.search(luogo or dove)), None)
+        if zona is None:
+            continue
+        tipi = {x.get(_VIA_TIPO, "").split(":")[-1] for x in sit.findall("d:situationRecord", _VIA_NS)}
+        versioni = [_tempo(x.findtext("d:situationRecordVersionTime", None, _VIA_NS)) for x in sit.findall("d:situationRecord", _VIA_NS)]
+        inizi = [_tempo(x.text) for x in sit.findall(".//d:overallStartTime", _VIA_NS)]
+        versioni, inizi = [v for v in versioni if v], [v for v in inizi if v]
+        situazione = campi.get("Situazione", "").replace("dêmergenza", "d'emergenza")
+        situazione = re.sub(r"lunghezza \[km\] ([\d.]+)", lambda m: m.group(1).replace(".", ",") + " km", situazione)
+        situazione = re.sub(r"^problemi di traffico (nell'area del )?cantiere", "cantiere", situazione)
+        causa = campi.get("Causa", "")
+        durata = campi.get("Durata", "")
+        chiuso = bool(re.search(r"chius[ao]|bloccat|divieto di transito", situazione))
+        colonna = bool(re.search(r"colonna|fortemente rallentato", situazione))
+        da, a, fascia = _via_finestra(durata, ora)
+        voce = {"id": sit.get("id"), "strada": strada, "direzione": direzione, "luogo": _via_pulisci(luogo or dove), "situazione": situazione,
+                "causa": causa, "limitazione": campi.get("Limitazione del traffico", ""), "durata": durata,
+                "raccomandazione": " · ".join(x for x in (campi.get("Raccomandazione"), campi.get("Deviazione raccomandata")) if x),
+                "aggiunte": list(dict.fromkeys(_via_aggiunta(campi[k]) for k in ("Aggiunta 1", "Aggiunta 2", "Aggiunta 3", "Aggiunta 4") if campi.get(k))),
+                "gravita": "chiusura" if chiuso else "colonna" if colonna else "disturbo", "zona": zona.get("nome"), "comprensorio": bool(zona.get("comprensorio")),
+                "dal": min(inizi).isoformat(timespec="seconds") if inizi else None,
+                "aggiornato": max(versioni).isoformat(timespec="seconds") if versioni else None,
+                "da": da.isoformat(timespec="minutes") if da else None, "a": a.isoformat(timespec="minutes") if a else None, "fascia": fascia}
+        lavori = bool(tipi & {"MaintenanceWorks", "ConstructionWorks"}) or "cantiere" in situazione or bool(re.search(r"lavori|chiusura invernale", causa))
+        if stato == "Revocato":
+            voce["stato"] = "risolto"
+            if not lavori:
+                eventi.append(voce)
+            continue
+        if not lavori:
+            voce["stato"] = "previsto" if da and da > ora else "in corso"
+            if a and a < ora:
+                continue
+            eventi.append(voce)
+            continue
+        if a and a < ora:
+            continue
+        voce["stato"] = "in corso" if (da is None or da <= ora) else "previsto"
+        if not fascia and da and a and (a - da) > timedelta(days=cfg.get("lunga_durata_giorni", 30)) or (not fascia and a is None and not chiuso):
+            lunghi.append(voce)
+        elif da is None or da <= ora + timedelta(hours=cfg.get("orizzonte_ore", 24)):
+            cantieri.append(voce)
+    def _unici(voci):   # la fonte pubblica a volte due messaggi per lo stesso tratto e lo stesso orario
+        visti, out = set(), []
+        for v in voci:
+            k = (v["strada"], v["direzione"], v["luogo"], v["situazione"], v["da"], v["a"], v["stato"])
+            if k not in visti:
+                visti.add(k); out.append(v)
+        return out
+    eventi, cantieri, lunghi = _unici(eventi), _unici(cantieri), _unici(lunghi)
+    peso = {"chiusura": 0, "colonna": 1, "disturbo": 2}
+    ordine = lambda v: (v["stato"] == "risolto", v["stato"] == "previsto", not v["comprensorio"], peso[v["gravita"]], v.get("da") or "", v.get("luogo") or "")
+    eventi.sort(key=ordine); cantieri.sort(key=ordine); lunghi.sort(key=lambda v: (not v["comprensorio"], v.get("strada") or "", v.get("luogo") or ""))
+    log(f"Viabilità: {totale} messaggi in Svizzera, {len(eventi)} eventi e {len(cantieri)} cantieri nella zona")
+    return {"disponibile": True, "letto": ADESSO.isoformat(timespec="seconds"), "eventi": eventi, "cantieri": cantieri, "lunga_durata": lunghi,
+            "totale_svizzera": totale, "orizzonte_ore": cfg.get("orizzonte_ore", 24), "fonte": "USTRA / VMZ-CH, opentransportdata.swiss"}
+
+
 def picchetto(prec):
     """Dati della pagina «Picchetto». Ogni fonte è indipendente: l'errore di una non tocca le altre."""
     cfg = CFG.get("picchetto")
@@ -1487,7 +1666,7 @@ def picchetto(prec):
         return None
     prec = prec or {}
     out = {"collegamenti": cfg.get("collegamenti") or []}
-    for chiave, funzione in (("incendio", incendio_bosco), ("siccita", siccita), ("terremoti", terremoti), ("radioattivita", radioattivita)):
+    for chiave, funzione in (("viabilita", viabilita), ("incendio", incendio_bosco), ("siccita", siccita), ("terremoti", terremoti), ("radioattivita", radioattivita)):
         if chiave not in cfg:
             continue
         try:
