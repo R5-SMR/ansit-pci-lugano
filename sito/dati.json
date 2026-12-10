@@ -1,6 +1,6 @@
 {
- "generato": "2026-12-10T18:50:16+00:00",
- "generato_locale": "10.12.2026 19:50",
+ "generato": "2026-12-10T18:53:56+00:00",
+ "generato_locale": "10.12.2026 19:53",
  "regione": "Consorzio Protezione Civile Regione Lugano Città (R5)",
  "dati_stantii_minuti": 30,
  "comuni": [
@@ -26,7 +26,7 @@
    "stazione": "LUG",
    "nome": "Lugano",
    "rilevamento": "10.12.2026 18:40",
-   "eta_minuti": 10,
+   "eta_minuti": 13,
    "temperatura": 8.2,
    "umidita": 76.4,
    "pioggia_10min": 0.0,
@@ -295,7 +295,7 @@
    "stazione": "GEN",
    "nome": "Monte Generoso",
    "rilevamento": "10.12.2026 18:40",
-   "eta_minuti": 10,
+   "eta_minuti": 13,
    "temperatura": 3.9,
    "umidita": 44.6,
    "pioggia_10min": null,
@@ -775,7 +775,7 @@
  "alertswiss": {
   "disponibile": true,
   "fonte": "https://www.alert.swiss/content/alertswiss-internet/it/home/_jcr_content/polyalert.alertswiss_alerts.actual.json",
-  "totale_svizzera": 5,
+  "totale_svizzera": 4,
   "notifiche": []
  },
  "pegel": [
@@ -789,15 +789,15 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 30,
-    "delta_1h": 0.225,
+    "eta_minuti": 23,
+    "delta_1h": 0.436,
     "in_salita": true,
     "grado_successivo": 2,
     "soglia_successiva": 40.0,
     "scala": 40.0,
-    "ore_alla_soglia": 172.96
+    "ore_alla_soglia": 88.68
    },
-   "valore": 1.08,
+   "valore": 1.33,
    "livello": 1,
    "soglie": {
     "2": 40,
@@ -809,8 +809,6 @@
    "lon": 8.9625,
    "trend_8h": "in aumento",
    "serie_8h": [
-    0.87,
-    0.85,
     0.85,
     0.9,
     0.91,
@@ -856,7 +854,9 @@
     0.92,
     0.97,
     1.0,
-    1.08
+    1.08,
+    1.22,
+    1.33
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
@@ -870,14 +870,15 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 30,
-    "delta_1h": -0.164,
-    "in_salita": false,
+    "eta_minuti": 23,
+    "delta_1h": 0.137,
+    "in_salita": true,
     "grado_successivo": 2,
     "soglia_successiva": 55.0,
-    "scala": 55.0
+    "scala": 55.0,
+    "ore_alla_soglia": 390.78
    },
-   "valore": 1.31,
+   "valore": 1.46,
    "livello": 1,
    "soglie": {
     "2": 55,
@@ -889,8 +890,6 @@
    "lon": 8.9102,
    "trend_8h": "in aumento",
    "serie_8h": [
-    1.29,
-    1.22,
     1.24,
     1.24,
     1.25,
@@ -936,7 +935,9 @@
     1.55,
     1.41,
     1.33,
-    1.31
+    1.31,
+    1.33,
+    1.46
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
@@ -1009,13 +1010,12 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 20,
-    "delta_1h": 0.002,
-    "in_salita": true,
+    "eta_minuti": 13,
+    "delta_1h": 0.0,
+    "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 270.9,
-    "scala": 0.2,
-    "ore_alla_soglia": 278.5
+    "scala": 0.2
    },
    "valore": 270.34,
    "livello": 1,
@@ -1091,7 +1091,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 19:05",
-   "eta_minuti": 45,
+   "eta_minuti": 48,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.1321,
@@ -1158,7 +1158,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 19:05",
-   "eta_minuti": 45,
+   "eta_minuti": 48,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.998,
@@ -1225,7 +1225,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 19:05",
-   "eta_minuti": 45,
+   "eta_minuti": 48,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9522,
@@ -1292,7 +1292,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "10.12. 19:05",
-   "eta_minuti": 45,
+   "eta_minuti": 48,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9959,
@@ -1359,7 +1359,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "10.12. 19:05",
-   "eta_minuti": 45,
+   "eta_minuti": 48,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9245,
@@ -1426,7 +1426,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 18:55",
-   "eta_minuti": 55,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0975,
@@ -1472,7 +1472,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 18:55",
-   "eta_minuti": 55,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0597,
@@ -1518,7 +1518,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 19:35",
-   "eta_minuti": 15,
+   "eta_minuti": 18,
    "provvisorio": true,
    "proprietario": "UMAm",
    "lat": 46.1038,
@@ -1564,7 +1564,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 18:55",
-   "eta_minuti": 55,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9763,
@@ -1610,7 +1610,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 18:55",
-   "eta_minuti": 55,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.008,
@@ -1653,7 +1653,7 @@
   "corsa": "202612101800",
   "corsa_locale": "10.12. 19:00",
   "letto": "2026-12-10T18:02:57+00:00",
-  "controllato": "2026-12-10T18:50:16+00:00",
+  "controllato": "2026-12-10T18:53:56+00:00",
   "fonte": "MeteoSvizzera, previsione locale",
   "numero_punti": 26
  },
@@ -1898,7 +1898,7 @@
     "crepuscolo_sera": "17:10"
    }
   ],
-  "letta": "2026-12-10T18:50:16+00:00",
+  "letta": "2026-12-10T18:53:56+00:00",
   "riutilizzata": false,
   "_serie": {
    "hourly": {
