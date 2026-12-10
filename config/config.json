@@ -283,6 +283,51 @@
     }
   },
   "picchetto": {
+    "viabilita": {
+      "_nota": "Notizie di traffico ufficiali (USTRA, centrale nazionale VMZ-CH, polizie cantonali) da opentransportdata.swiss. La chiave d'accesso NON va in questo file: sta nel segreto del repository indicato da chiave_env. I messaggi non hanno coordinate: la zona si riconosce dai nomi di luogo qui sotto, cercati nella sola indicazione del luogo (non nella direzione di marcia). L'ordine conta: vale la prima zona che corrisponde. comprensorio=true mette l'evento in testa e lo evidenzia. orizzonte_ore: quanto in anticipo mostrare i cantieri; lunga_durata_giorni: oltre questa durata un cantiere senza fascia oraria finisce tra le restrizioni di lunga durata.",
+      "url": "https://api.opentransportdata.swiss/TDP/Soap_Datex2/TrafficSituations/Pull",
+      "soap_action": "http://opentransportdata.swiss/TDP/Soap_Datex2/Pull/v1/pullTrafficMessages",
+      "chiave_env": "OTD_TRAFFICO",
+      "orizzonte_ore": 24,
+      "lunga_durata_giorni": 30,
+      "riuso_minuti": 30,
+      "zone": [
+        {
+          "nome": "Luganese",
+          "comprensorio": true,
+          "luoghi": ["Lugano", "Lugano Nord", "Lugano Sud", "Melide", "Bissone", "Grancia", "Paradiso", "Gentilino", "Noranco", "Pambio", "Pazzallo", "Massagno", "Vezia", "Manno", "Bioggio", "Agno", "Magliaso", "Caslano", "Ponte Tresa", "Lamone", "Cadempino", "Taverne", "Torricella", "Gandria", "Castagnola", "Cassarate", "Pregassona", "Viganello", "Canobbio", "Tesserete", "Cadro", "Sonvico", "Morcote", "Carona", "Collina d'Oro", "Monte Brè"]
+        },
+        {
+          "nome": "Ceneri e Vedeggio",
+          "luoghi": ["Monte Ceneri", "Ceneri", "Rivera", "Bironico", "Sigirino", "Mezzovico", "Camignolo", "Isone"]
+        },
+        {
+          "nome": "Mendrisiotto",
+          "luoghi": ["Maroggia", "Melano", "Capolago", "Riva San Vitale", "Mendrisio", "Coldrerio", "Balerna", "Novazzano", "Chiasso", "Chiasso-Dogana commerciale", "Brogeda", "Stabio", "Gaggiolo", "Morbio", "Vacallo", "Arzo"]
+        },
+        {
+          "nome": "Bellinzonese e Riviera",
+          "luoghi": ["Bellinzona", "Bellinzona Nord", "Bellinzona Sud", "Camorino", "Giubiasco", "Sementina", "Arbedo", "Castione", "Gorduno", "Claro", "Cresciano", "Osogna", "Lodrino", "Biasca", "Cadenazzo", "Sant'Antonino", "Gudo"]
+        },
+        {
+          "nome": "Locarnese e valli",
+          "luoghi": ["Locarno", "Mappo-Morettina", "Gordola", "Tenero", "Minusio", "Muralto", "Ascona", "Losone", "Brissago", "Magadino", "Quartino", "Riazzino", "Vira", "Gambarogno", "Centovalli", "Intragna", "Camedo", "Maggia", "Cevio", "Bignasco", "Verzasca", "Onsernone"]
+        },
+        {
+          "nome": "Leventina e Blenio",
+          "luoghi": ["Pollegio", "Bodio", "Bodio/Personico", "Personico", "Giornico", "Lavorgo", "Chiggiogna", "Faido", "Rodi", "Quinto", "Varenzo", "Ambrì", "Piotta", "Stalvedro", "Malvaglia", "Acquarossa", "Olivone", "Lucomagno", "Passo del Lucomagno", "Novena", "Passo della Novena", "Bedretto"]
+        },
+        {
+          "nome": "San Gottardo",
+          "luoghi": ["Airolo", "Galleria del S. Gottardo", "San Gottardo", "S. Gottardo", "Passo del San Gottardo", "Göschenen", "Wassen", "Hospental", "Andermatt"]
+        },
+        {
+          "nome": "Mesolcina e San Bernardino",
+          "luoghi": ["Lumino", "San Vittore", "Roveredo", "Grono", "Cama", "Lostallo", "Soazza", "Mesocco", "Pian San Giacomo", "San Bernardino", "Passo del San Bernardino", "Galleria del San Bernardino", "Hinterrhein"]
+        }
+      ]
+    },
+    "_nota": "Fonti della pagina «Picchetto» (altri fattori di rischio). I dati finiscono in sito/cantone.json, chiave «picchetto». intervallo_minuti: ogni quanto si rilegge la fonte; nel frattempo vale l'ultima lettura riuscita.",
     "_nota": "Fonti della pagina «Picchetto» (altri fattori di rischio). I dati finiscono in sito/cantone.json, chiave «picchetto». intervallo_minuti: ogni quanto si rilegge la fonte; nel frattempo vale l'ultima lettura riuscita.",
     "incendio": {
       "_nota": "Misure di prevenzione degli incendi di bosco in vigore (UFAM e Cantoni, waldbrandgefahr.ch). Scala delle misure da 1 (nessuna) a 5 (divieto assoluto di accendere fuochi all'aperto): non è il grado di pericolo. Regioni: 2102 Sottoceneri, 2101 Ticino centrale, 2100 Alto Ticino, 1010 Moesano, 1009 San Bernardino (verificate il 14.11.2026).",
