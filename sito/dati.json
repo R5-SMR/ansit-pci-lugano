@@ -1,6 +1,6 @@
 {
- "generato": "2026-12-10T06:12:33+00:00",
- "generato_locale": "10.12.2026 07:12",
+ "generato": "2026-12-10T06:22:13+00:00",
+ "generato_locale": "10.12.2026 07:22",
  "regione": "Consorzio Protezione Civile Regione Lugano Città (R5)",
  "dati_stantii_minuti": 30,
  "comuni": [
@@ -25,16 +25,16 @@
    "disponibile": true,
    "stazione": "LUG",
    "nome": "Lugano",
-   "rilevamento": "10.12.2026 06:00",
+   "rilevamento": "10.12.2026 06:10",
    "eta_minuti": 12,
-   "temperatura": 3.2,
-   "umidita": 85.3,
+   "temperatura": 3.3,
+   "umidita": 83.8,
    "pioggia_10min": 0.0,
    "pioggia_1h": 0.0,
    "pioggia_24h": 0.0,
-   "vento_kmh": 1.1,
-   "raffica_kmh": 1.5,
-   "direzione": 336.0,
+   "vento_kmh": 1.0,
+   "raffica_kmh": 2.3,
+   "direzione": 350.0,
    "pressione": 979.6,
    "serie_24h": {
     "temperatura": [
@@ -74,7 +74,8 @@
      3.0,
      3.3,
      3.3,
-     3.2
+     3.2,
+     3.3
     ],
     "raffica_kmh": [
      2.3,
@@ -113,7 +114,8 @@
      2.6,
      1.9,
      1.8,
-     1.5
+     1.5,
+     2.3
     ],
     "pioggia_oraria": [
      0.0,
@@ -130,16 +132,16 @@
    "disponibile": true,
    "stazione": "GEN",
    "nome": "Monte Generoso",
-   "rilevamento": "10.12.2026 06:00",
+   "rilevamento": "10.12.2026 06:10",
    "eta_minuti": 12,
-   "temperatura": 3.6,
-   "umidita": 51.3,
+   "temperatura": 3.7,
+   "umidita": 51.1,
    "pioggia_10min": null,
    "pioggia_1h": 0.0,
    "pioggia_24h": 0.0,
-   "vento_kmh": 3.7,
-   "raffica_kmh": 6.4,
-   "direzione": 307.0,
+   "vento_kmh": 4.6,
+   "raffica_kmh": 7.8,
+   "direzione": 311.0,
    "pressione": 836.9,
    "serie_24h": {
     "temperatura": [
@@ -179,7 +181,8 @@
      3.7,
      3.8,
      3.9,
-     3.6
+     3.6,
+     3.7
     ],
     "raffica_kmh": [
      15.3,
@@ -218,7 +221,8 @@
      7.7,
      7.3,
      6.7,
-     6.4
+     6.4,
+     7.8
     ],
     "pioggia_oraria": [
      0.0,
@@ -227,7 +231,7 @@
      0.0,
      0.0,
      0.0,
-     0
+     0.0
     ]
    }
   }
@@ -461,15 +465,14 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 32,
-    "delta_1h": 0.124,
+    "eta_minuti": 22,
+    "delta_1h": -0.105,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 40.0,
-    "scala": 40.0,
-    "ore_alla_soglia": 315.1
+    "scala": 40.0
    },
-   "valore": 0.93,
+   "valore": 0.85,
    "livello": 1,
    "soglie": {
     "2": 40,
@@ -481,10 +484,6 @@
    "lon": 8.9625,
    "trend_8h": "in aumento",
    "serie_8h": [
-    0.62,
-    0.65,
-    0.7,
-    0.72,
     0.65,
     0.59,
     0.59,
@@ -528,7 +527,11 @@
     0.81,
     0.89,
     0.91,
-    0.93
+    0.93,
+    1.0,
+    1.0,
+    0.93,
+    0.85
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
@@ -543,13 +546,13 @@
    "previsione": null,
    "ritmo": {
     "eta_minuti": 32,
-    "delta_1h": -0.012,
+    "delta_1h": 0.0,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 55.0,
     "scala": 55.0
    },
-   "valore": 1.15,
+   "valore": 0.99,
    "livello": 1,
    "soglie": {
     "2": 55,
@@ -559,10 +562,8 @@
    },
    "lat": 46.0014,
    "lon": 8.9102,
-   "trend_8h": "in aumento",
+   "trend_8h": "in calo",
    "serie_8h": [
-    1.09,
-    1.04,
     1.05,
     1.05,
     1.08,
@@ -608,7 +609,9 @@
     1.05,
     1.01,
     1.08,
-    1.15
+    1.15,
+    1.07,
+    0.99
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
@@ -681,8 +684,8 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 32,
-    "delta_1h": 0.0,
+    "eta_minuti": 22,
+    "delta_1h": -0.003,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 270.9,
@@ -698,10 +701,8 @@
    },
    "lat": 45.9559,
    "lon": 8.9554,
-   "trend_8h": "stabile",
+   "trend_8h": "in calo",
    "serie_8h": [
-    270.34,
-    270.34,
     270.35,
     270.35,
     270.34,
@@ -744,6 +745,8 @@
     270.34,
     270.34,
     270.35,
+    270.34,
+    270.34,
     270.34,
     270.34,
     270.34,
@@ -762,7 +765,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 06:05",
-   "eta_minuti": 67,
+   "eta_minuti": 77,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.1321,
@@ -829,7 +832,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 06:05",
-   "eta_minuti": 67,
+   "eta_minuti": 77,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.998,
@@ -896,7 +899,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "10.12. 06:05",
-   "eta_minuti": 67,
+   "eta_minuti": 77,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9522,
@@ -963,7 +966,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "10.12. 06:05",
-   "eta_minuti": 67,
+   "eta_minuti": 77,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9959,
@@ -1030,7 +1033,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "10.12. 06:05",
-   "eta_minuti": 67,
+   "eta_minuti": 77,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9245,
@@ -1097,7 +1100,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 06:25",
-   "eta_minuti": 47,
+   "eta_minuti": 57,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0975,
@@ -1143,7 +1146,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 06:25",
-   "eta_minuti": 47,
+   "eta_minuti": 57,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0597,
@@ -1188,7 +1191,7 @@
    "bacino": "Vedeggio (alto)",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "10.12. 06:55",
+   "rilevamento": "10.12. 07:05",
    "eta_minuti": 17,
    "provvisorio": true,
    "proprietario": "UMAm",
@@ -1235,7 +1238,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 06:25",
-   "eta_minuti": 47,
+   "eta_minuti": 57,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9763,
@@ -1281,7 +1284,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "10.12. 06:25",
-   "eta_minuti": 47,
+   "eta_minuti": 57,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.008,
@@ -1569,7 +1572,7 @@
     "crepuscolo_sera": "17:10"
    }
   ],
-  "letta": "2026-12-10T06:12:33+00:00",
+  "letta": "2026-12-10T06:22:13+00:00",
   "riutilizzata": false,
   "_serie": {
    "hourly": {
@@ -2940,5 +2943,5 @@
  "evidenze": [],
  "cronologia": [],
  "evidenza_durata_minuti": 60,
- "precedente": "2026-12-10T06:02:42+00:00"
+ "precedente": "2026-12-10T06:12:33+00:00"
 }
