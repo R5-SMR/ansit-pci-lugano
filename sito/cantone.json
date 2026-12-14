@@ -1,6 +1,6 @@
 {
- "generato": "2026-12-14T10:28:55+00:00",
- "generato_locale": "14.12.2026 11:28",
+ "generato": "2026-12-14T10:33:55+00:00",
+ "generato_locale": "14.12.2026 11:33",
  "titolo": "Quadro di situazione cantonale – Ticino",
  "dati_stantii_minuti": 30,
  "comprensorio": [
@@ -411,15 +411,15 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 28,
-    "delta_1h": 27.534,
+    "eta_minuti": 13,
+    "delta_1h": 10.377,
     "in_salita": true,
     "grado_successivo": 2,
     "soglia_successiva": 700.0,
     "scala": 700.0,
-    "ore_alla_soglia": 23.19
+    "ore_alla_soglia": 61.49
    },
-   "valore": 61.42,
+   "valore": 61.97,
    "livello": 1,
    "soglie": {
     "2": 700,
@@ -431,10 +431,6 @@
    "lon": 9.0094,
    "trend_8h": "in aumento",
    "serie_8h": [
-    12.9,
-    13.19,
-    13.36,
-    13.48,
     13.53,
     13.53,
     13.48,
@@ -478,7 +474,11 @@
     59.29,
     60.14,
     61.1,
-    61.42
+    61.42,
+    61.86,
+    61.97,
+    62.18,
+    61.97
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2020_p_q_7days_it.json"
   },
@@ -551,14 +551,15 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 28,
-    "delta_1h": -0.239,
+    "eta_minuti": 13,
+    "delta_1h": 0.368,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 250.0,
-    "scala": 250.0
+    "scala": 250.0,
+    "ore_alla_soglia": 656.83
    },
-   "valore": 10.25,
+   "valore": 8.29,
    "livello": 1,
    "soglie": {
     "2": 250,
@@ -570,10 +571,6 @@
    "lon": 8.9457,
    "trend_8h": "in aumento",
    "serie_8h": [
-    0.74,
-    0.74,
-    1.74,
-    7.31,
     7.56,
     6.58,
     6.3,
@@ -617,7 +614,11 @@
     8.34,
     8.66,
     9.67,
-    10.25
+    10.25,
+    9.67,
+    8.72,
+    8.07,
+    8.29
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2494_p_q_7days_it.json"
   },
@@ -631,14 +632,14 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.01,
+    "eta_minuti": 13,
+    "delta_1h": 0.0,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 190.0,
     "scala": 190.0
    },
-   "valore": 1.12,
+   "valore": 1.13,
    "livello": 1,
    "soglie": {
     "2": 190,
@@ -648,10 +649,8 @@
    },
    "lat": 46.3765,
    "lon": 8.9695,
-   "trend_8h": "in calo",
+   "trend_8h": "in aumento",
    "serie_8h": [
-    1.13,
-    1.13,
     1.12,
     1.13,
     1.13,
@@ -697,7 +696,9 @@
     1.12,
     1.13,
     1.12,
-    1.12
+    1.12,
+    1.13,
+    1.13
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2086_p_q_7days_it.json"
   },
@@ -711,19 +712,17 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.073,
+    "eta_minuti": 13,
+    "delta_1h": -0.827,
     "in_salita": false
    },
-   "valore": 10.89,
+   "valore": 10.14,
    "livello": null,
    "soglie": null,
    "lat": 46.2317,
    "lon": 9.0474,
    "trend_8h": "in aumento",
    "serie_8h": [
-    3.11,
-    3.09,
     3.09,
     3.07,
     3.07,
@@ -769,7 +768,9 @@
     11.04,
     11.04,
     11.04,
-    10.89
+    10.89,
+    10.56,
+    10.14
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2420_p_q_7days_it.json"
   },
@@ -783,12 +784,13 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": 0.0,
+    "eta_minuti": 13,
+    "delta_1h": 0.008,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 380.0,
-    "scala": 380.0
+    "scala": 380.0,
+    "ore_alla_soglia": 47311.88
    },
    "valore": 1.5,
    "livello": 1,
@@ -802,8 +804,6 @@
    "lon": 8.8446,
    "trend_8h": "in calo",
    "serie_8h": [
-    1.51,
-    1.52,
     1.52,
     1.52,
     1.52,
@@ -849,6 +849,8 @@
     1.5,
     1.5,
     1.51,
+    1.5,
+    1.5,
     1.5
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2605_p_q_7days_it.json"
@@ -863,14 +865,15 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.019,
-    "in_salita": false,
+    "eta_minuti": 13,
+    "delta_1h": 0.019,
+    "in_salita": true,
     "grado_successivo": 2,
     "soglia_successiva": 310.0,
-    "scala": 310.0
+    "scala": 310.0,
+    "ore_alla_soglia": 16244.84
    },
-   "valore": 1.33,
+   "valore": 1.35,
    "livello": 1,
    "soglie": {
     "2": 310,
@@ -880,11 +883,9 @@
    },
    "lat": 46.3378,
    "lon": 8.6089,
-   "trend_8h": "in calo",
+   "trend_8h": "stabile",
    "serie_8h": [
     1.35,
-    1.35,
-    1.35,
     1.33,
     1.33,
     1.33,
@@ -929,7 +930,9 @@
     1.35,
     1.34,
     1.34,
-    1.33
+    1.33,
+    1.35,
+    1.35
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2475_p_q_7days_it.json"
   },
@@ -1002,8 +1005,8 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.039,
+    "eta_minuti": 13,
+    "delta_1h": -0.059,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 800.0,
@@ -1023,8 +1026,6 @@
    "serie_8h": [
     2.58,
     2.58,
-    2.58,
-    2.58,
     2.6,
     2.6,
     2.62,
@@ -1067,6 +1068,8 @@
     2.6,
     2.58,
     2.58,
+    2.56,
+    2.56,
     2.56,
     2.56
    ],
@@ -1141,13 +1144,13 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": 0.003,
+    "eta_minuti": 13,
+    "delta_1h": 0.001,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 194.5,
     "scala": 1.0,
-    "ore_alla_soglia": 657.33
+    "ore_alla_soglia": 1971.0
    },
    "valore": 192.53,
    "livello": 1,
@@ -1159,7 +1162,7 @@
    },
    "lat": 46.1636,
    "lon": 8.8043,
-   "trend_8h": "in calo",
+   "trend_8h": "in aumento",
    "serie_8h": [
     192.53,
     192.53,
@@ -1183,7 +1186,6 @@
     192.53,
     192.53,
     192.53,
-    192.53,
     192.52,
     192.53,
     192.53,
@@ -1200,6 +1202,7 @@
     192.53,
     192.53,
     192.52,
+    192.53,
     192.53,
     192.53,
     192.53,
@@ -1222,14 +1225,14 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.323,
+    "eta_minuti": 13,
+    "delta_1h": -0.302,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 40.0,
     "scala": 40.0
    },
-   "valore": 0.65,
+   "valore": 0.61,
    "livello": 1,
    "soglie": {
     "2": 40,
@@ -1241,8 +1244,6 @@
    "lon": 8.9625,
    "trend_8h": "in calo",
    "serie_8h": [
-    0.74,
-    0.71,
     0.78,
     0.89,
     0.91,
@@ -1288,7 +1289,9 @@
     0.62,
     0.65,
     0.66,
-    0.65
+    0.65,
+    0.66,
+    0.61
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
@@ -1302,14 +1305,14 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 28,
-    "delta_1h": -0.053,
+    "eta_minuti": 13,
+    "delta_1h": -0.135,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 55.0,
     "scala": 55.0
    },
-   "valore": 1.27,
+   "valore": 1.31,
    "livello": 1,
    "soglie": {
     "2": 55,
@@ -1321,10 +1324,6 @@
    "lon": 8.9102,
    "trend_8h": "in aumento",
    "serie_8h": [
-    1.09,
-    1.04,
-    1.04,
-    1.06,
     1.0,
     0.97,
     0.94,
@@ -1368,7 +1367,11 @@
     1.34,
     1.48,
     1.36,
-    1.27
+    1.27,
+    1.3,
+    1.48,
+    1.38,
+    1.31
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
@@ -1441,8 +1444,8 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": -0.003,
+    "eta_minuti": 13,
+    "delta_1h": 0.0,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 270.9,
@@ -1521,8 +1524,8 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 18,
-    "delta_1h": 0.0,
+    "eta_minuti": 13,
+    "delta_1h": -0.001,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 50.0,
@@ -1538,10 +1541,8 @@
    },
    "lat": 45.8456,
    "lon": 9.0131,
-   "trend_8h": "in aumento",
+   "trend_8h": "stabile",
    "serie_8h": [
-    0.05,
-    0.05,
     0.05,
     0.05,
     0.05,
@@ -1587,6 +1588,8 @@
     0.05,
     0.05,
     0.05,
+    0.05,
+    0.05,
     0.05
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2349_p_q_7days_it.json"
@@ -1598,7 +1601,7 @@
    "stazione": "LUG",
    "nome": "Lugano",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 6.6,
    "umidita": 69.8,
    "pioggia_10min": 0.0,
@@ -1759,7 +1762,7 @@
    "stazione": "OTL",
    "nome": "Locarno-Monti",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 9.7,
    "umidita": 54.5,
    "pioggia_10min": 0.0,
@@ -1920,7 +1923,7 @@
    "stazione": "MAG",
    "nome": "Magadino-Cadenazzo",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 3.9,
    "umidita": 64.2,
    "pioggia_10min": 0.0,
@@ -2081,7 +2084,7 @@
    "stazione": "SBO",
    "nome": "Stabio",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 7.3,
    "umidita": 57.0,
    "pioggia_10min": 0.0,
@@ -2242,7 +2245,7 @@
    "stazione": "COM",
    "nome": "Acquarossa-Comprovasco",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 15.1,
    "umidita": 23.5,
    "pioggia_10min": 0.0,
@@ -2403,7 +2406,7 @@
    "stazione": "PIO",
    "nome": "Piotta",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 7.3,
    "umidita": 43.1,
    "pioggia_10min": 0.0,
@@ -2564,7 +2567,7 @@
    "stazione": "CEV",
    "nome": "Cevio",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 8.4,
    "umidita": 44.5,
    "pioggia_10min": null,
@@ -2725,7 +2728,7 @@
    "stazione": "ROE",
    "nome": "Robiei (1'900 m)",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 3.3,
    "umidita": 37.7,
    "pioggia_10min": 0.0,
@@ -2886,7 +2889,7 @@
    "stazione": "CIM",
    "nome": "Cimetta (1'660 m)",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 7.1,
    "umidita": 33.8,
    "pioggia_10min": 0.0,
@@ -3047,7 +3050,7 @@
    "stazione": "GEN",
    "nome": "Monte Generoso (1'600 m)",
    "rilevamento": "14.12.2026 10:20",
-   "eta_minuti": 8,
+   "eta_minuti": 13,
    "temperatura": 5.0,
    "umidita": 35.7,
    "pioggia_10min": null,
@@ -3395,7 +3398,7 @@
   ],
   "viabilita": {
    "disponibile": true,
-   "letto": "2026-12-14T10:28:55+00:00",
+   "letto": "2026-12-14T10:33:55+00:00",
    "eventi": [
     {
      "id": "situation.674790.1",
@@ -3773,7 +3776,7 @@
   },
   "incendio": {
    "disponibile": true,
-   "letto": "2026-12-14T10:28:55+00:00",
+   "letto": "2026-12-14T10:33:55+00:00",
    "regioni": [
     {
      "id": 2102,
@@ -3881,7 +3884,7 @@
   },
   "terremoti": {
    "disponibile": true,
-   "letto": "2026-12-14T10:28:55+00:00",
+   "letto": "2026-12-14T10:33:55+00:00",
    "fonte": "Servizio sismico svizzero (SED)",
    "giorni": 7,
    "eventi": [
@@ -3916,7 +3919,7 @@
   },
   "radioattivita": {
    "disponibile": true,
-   "letto": "2026-12-14T10:28:55+00:00",
+   "letto": "2026-12-14T10:33:55+00:00",
    "fonte": "CENAL, rete NADAM (medie orarie)",
    "soglia_allarme": 1000,
    "stazioni": [
@@ -4307,7 +4310,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.4975,
@@ -4374,7 +4377,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.518,
@@ -4441,7 +4444,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:35",
-   "eta_minuti": 53,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.4569,
@@ -4508,7 +4511,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 00:05",
-   "eta_minuti": 683,
+   "eta_minuti": 688,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2616,
@@ -4575,7 +4578,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2515,
@@ -4642,7 +4645,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1632,
@@ -4709,7 +4712,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2335,
@@ -4776,7 +4779,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1694,
@@ -4843,7 +4846,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1602,
@@ -4910,7 +4913,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1321,
@@ -4977,7 +4980,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9522,
@@ -5044,7 +5047,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9349,
@@ -5111,7 +5114,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9937,
@@ -5178,7 +5181,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:35",
-   "eta_minuti": 53,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.8794,
@@ -5245,7 +5248,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.8323,
@@ -5312,7 +5315,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.0425,
@@ -5379,7 +5382,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9007,
@@ -5446,7 +5449,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "14.12. 10:05",
-   "eta_minuti": 83,
+   "eta_minuti": 88,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9245,
@@ -5513,7 +5516,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.5054,
@@ -5558,8 +5561,8 @@
    "bacino": "",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "14.12. 11:05",
-   "eta_minuti": 23,
+   "rilevamento": "14.12. 11:15",
+   "eta_minuti": 18,
    "provvisorio": true,
    "proprietario": "UMAm",
    "lat": 46.528,
@@ -5576,8 +5579,8 @@
     0.0,
     0.1,
     0.5,
-    0.2,
     0.3,
+    0.2,
     0.0,
     0.0,
     0.0,
@@ -5605,7 +5608,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.5469,
@@ -5651,7 +5654,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.4442,
@@ -5697,7 +5700,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.5284,
@@ -5743,7 +5746,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.565,
@@ -5789,7 +5792,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:35",
-   "eta_minuti": 53,
+   "eta_minuti": 58,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.4164,
@@ -5835,7 +5838,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.3573,
@@ -5881,7 +5884,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.3807,
@@ -5927,7 +5930,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.343,
@@ -5973,7 +5976,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2441,
@@ -6019,7 +6022,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1544,
@@ -6065,7 +6068,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.3485,
@@ -6111,7 +6114,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2644,
@@ -6157,7 +6160,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.238,
@@ -6203,7 +6206,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.2425,
@@ -6249,7 +6252,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1675,
@@ -6295,7 +6298,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1741,
@@ -6341,7 +6344,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1105,
@@ -6387,7 +6390,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.1337,
@@ -6433,7 +6436,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 11:15",
-   "eta_minuti": 13,
+   "eta_minuti": 18,
    "provvisorio": true,
    "proprietario": "UMAm",
    "lat": 46.1038,
@@ -6479,7 +6482,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.0975,
@@ -6525,7 +6528,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.0597,
@@ -6571,7 +6574,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.0475,
@@ -6617,7 +6620,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 46.008,
@@ -6663,7 +6666,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.9763,
@@ -6709,7 +6712,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.8964,
@@ -6755,7 +6758,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.8881,
@@ -6801,7 +6804,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "14.12. 10:25",
-   "eta_minuti": 63,
+   "eta_minuti": 68,
    "provvisorio": true,
    "proprietario": "UCA",
    "lat": 45.8352,
@@ -6866,7 +6869,7 @@
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Lugano": {
    "disponibile": true,
@@ -6909,7 +6912,7 @@
     }
    ],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Locarno": {
    "disponibile": true,
@@ -6925,19 +6928,19 @@
     "temperatura": 10.3
    },
    "neve_48h": {
-    "zero_termico_min": 2149,
-    "zero_termico_max": 3487,
-    "zero_termico_ora": 2149,
-    "limite_neve_min": 1850.0,
-    "neve_48h_cm": null,
+    "zero_termico_min": 2170,
+    "zero_termico_max": 3492,
+    "zero_termico_ora": 2170,
+    "limite_neve_min": 1870.0,
+    "neve_48h_cm": 0.0,
     "precipitazione": false,
     "ore_con_precipitazione": 0,
-    "modello": "MeteoSvizzera, previsione locale",
+    "modello": "MeteoSvizzera ICON-CH (via Open-Meteo)",
     "nota": "nessuna precipitazione prevista nelle prossime 48 ore"
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Bellinzona": {
    "disponibile": true,
@@ -6953,19 +6956,19 @@
     "temperatura": 11.2
    },
    "neve_48h": {
-    "zero_termico_min": 2130,
-    "zero_termico_max": 3480,
-    "zero_termico_ora": 2130,
-    "limite_neve_min": 1830.0,
-    "neve_48h_cm": 0.0,
+    "zero_termico_min": 2096,
+    "zero_termico_max": 3472,
+    "zero_termico_ora": 2096,
+    "limite_neve_min": 1800.0,
+    "neve_48h_cm": null,
     "precipitazione": false,
     "ore_con_precipitazione": 0,
-    "modello": "MeteoSvizzera ICON-CH (via Open-Meteo)",
+    "modello": "MeteoSvizzera, previsione locale",
     "nota": "nessuna precipitazione prevista nelle prossime 48 ore"
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Cevio": {
    "disponibile": true,
@@ -6993,7 +6996,7 @@
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Biasca": {
    "disponibile": true,
@@ -7021,7 +7024,7 @@
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Olivone": {
    "disponibile": true,
@@ -7049,7 +7052,7 @@
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   },
   "Airolo": {
    "disponibile": true,
@@ -7083,7 +7086,7 @@
    },
    "luce": [],
    "riutilizzata": false,
-   "letta": "2026-12-14T10:28:55+00:00"
+   "letta": "2026-12-14T10:33:55+00:00"
   }
  },
  "passi": {
