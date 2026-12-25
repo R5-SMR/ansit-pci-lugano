@@ -13,7 +13,7 @@ Regola di base: una fonte che non risponde produce "disponibile": false,
 mai un valore di default rassicurante.
 """
 import csv, gzip, io, json, os, re, sys, xml.etree.ElementTree as ET
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -32,11 +32,38 @@ def log(msg):
     print(f"[{datetime.now(TZ):%H:%M:%S}] {msg}", flush=True)
 
 
+# Protezione contro le fonti che non rispondono: senza, un sito irraggiungibile (p. es. hydrodaten.admin.ch il 25.12.2026)
+# fa attendere ogni singola richiesta fino allo scadere, il ciclo supera i 15 minuti e viene interrotto senza pubblicare nulla.
+# Regola: al massimo 8 secondi per stabilire la connessione; dopo MAX_GUASTI richieste consecutive fallite verso lo stesso
+# sito, le altre richieste a quel sito vengono saltate per il resto del ciclo (le sue voci risultano «non disponibili»).
+CONNESSIONE_S = 8
+MAX_GUASTI = 2
+_GUASTI = {}
+
+
+def richiesta(metodo, url, **kw):
+    sito = urlsplit(url).netloc
+    if _GUASTI.get(sito, 0) >= MAX_GUASTI:
+        raise RuntimeError(f"{sito} non raggiungibile, richiesta saltata per il resto del ciclo")
+    t = kw.get("timeout")
+    if isinstance(t, (int, float)):
+        kw["timeout"] = (min(CONNESSIONE_S, t), t)
+    try:
+        r = requests.request(metodo, url, **kw)
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+        _GUASTI[sito] = _GUASTI.get(sito, 0) + 1
+        if _GUASTI[sito] == MAX_GUASTI:
+            log(f"{sito}: {MAX_GUASTI} richieste fallite di seguito, sito saltato per il resto del ciclo")
+        raise
+    _GUASTI[sito] = 0
+    return r
+
+
 def scarica(url, tipo="text", accept_lang=None, timeout=25):
     h = dict(HEADERS)
     if accept_lang:
         h["Accept-Language"] = accept_lang
-    r = requests.get(url, headers=h, timeout=timeout)
+    r = richiesta("get", url, headers=h, timeout=timeout)
     r.raise_for_status()
     return r.json() if tipo == "json" else r.text
 
@@ -581,7 +608,7 @@ def _ms_leggi_file(url, prefissi):
     prefissi: {b"690000;2;": chiave}. Restituisce {chiave: {AAAAMMGGHHMM: valore}}."""
     out = {k: {} for k in prefissi.values()}
     inizi = tuple(prefissi)
-    with requests.get(url, headers=HEADERS, timeout=(15, 90), stream=True) as r:
+    with richiesta("get", url, headers=HEADERS, timeout=(CONNESSIONE_S, 90), stream=True) as r:
         r.raise_for_status()
         for riga in r.iter_lines():
             if not riga or not riga.startswith(inizi):
@@ -1378,7 +1405,7 @@ def terremoti(cfg, prec):
     testo, fonte, errori = None, None, []
     for c in cfg["url_candidati"]:
         try:
-            r = requests.get(c["url"] + query, headers=HEADERS, timeout=15)
+            r = richiesta("get", c["url"] + query, headers=HEADERS, timeout=15)
             if r.status_code in (204, 404):       # FDSN: nessun evento nel periodo
                 testo, fonte = "", c["nome"]
                 break
@@ -1440,7 +1467,7 @@ def radioattivita(cfg, prec):
     stazioni, errori = [], []
     for st in cfg["stazioni"]:
         try:
-            r = requests.get(cfg["url"].format(sigla=st["sigla"]), headers=HEADERS, timeout=15)
+            r = richiesta("get", cfg["url"].format(sigla=st["sigla"]), headers=HEADERS, timeout=15)
             r.raise_for_status()
             testo = r.content.decode("iso-8859-1", "replace")
             GREZZI.setdefault("picchetto", {}).setdefault("radioattivita", {})[st["sigla"]] = testo[:6000]
@@ -1580,7 +1607,7 @@ def viabilita(cfg, prec):
         return non_disp("chiave d'accesso non configurata")
     ora = ADESSO.astimezone(TZ)
     try:
-        r = requests.post(cfg["url"], data=(_VIA_RICHIESTA % ADESSO.strftime("%Y-%m-%dT%H:%M:%S.00+00:00")).encode("utf-8"), timeout=60,
+        r = richiesta("post", cfg["url"], data=(_VIA_RICHIESTA % ADESSO.strftime("%Y-%m-%dT%H:%M:%S.00+00:00")).encode("utf-8"), timeout=60,
                           headers={**HEADERS, "Authorization": "Bearer " + chiave, "Content-Type": "text/xml; charset=utf-8", "SOAPAction": cfg["soap_action"]})
         r.raise_for_status()
         radice = ET.fromstring(r.content)
