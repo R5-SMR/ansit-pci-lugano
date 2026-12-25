@@ -844,6 +844,11 @@ def _applica_ms(out, punto, ms):
             continue
         giorni.append({"data": d, "tmax": max(tem), "tmin": min(tem), "pioggia_mm": round(sum(pio), 1) if pio else None,
                        "raffica_max": max(raf) if raf else None, "codice": codici.get(d), "ore": len(idx)})
+    # serie oraria delle prossime 48 ore per il meteogramma della pagina regionale (solo valori ufficiali MeteoSvizzera)
+    serie_48h = [{"t": _ms_tempo(t).astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), "temperatura": g("temperatura", i),
+                  "pioggia_mm": g("pioggia", i), "pioggia_alta_mm": g("pioggia_alta", i), "vento_kmh": g("vento", i),
+                  "raffica_kmh": g("raffica", i), "raffica_alta_kmh": g("raffica_alta", i)} for t, i in futuri[:48]]
+    out["serie_48h"] = serie_48h
     zero = [g("zero_termico", i) for _, i in futuri[:48] if g("zero_termico", i) is not None]
     out.update(orario=orario, giorni=giorni, massimi_12h=massimi, ufficiale=True, corsa=ms.get("corsa_locale"),
                fonte=f"MeteoSvizzera, previsione locale ufficiale (corsa del {ms.get('corsa_locale')})",
