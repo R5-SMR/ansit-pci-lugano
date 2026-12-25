@@ -26,22 +26,26 @@
   * { box-sizing: inherit; }
   html, body { margin: 0; height: 100%; background: var(--sfondo); color: var(--testo); }
   body { font: var(--base)/1.35 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 16px; background: var(--carta); border-bottom: 1px solid var(--linea); font-size: 15px; }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 10px 16px; background: var(--carta); border-bottom: 1px solid var(--linea); font-size: 15px; }
   header h1 { font-size: 22px; margin: 0; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
   header h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--muto); text-transform: uppercase; letter-spacing: .06em; }
-  header h1 .sott { margin-left: 8px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--muto); white-space: nowrap; }
   .scelta { display: inline-flex; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
   .scelta a { padding: 7px 14px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--muto); background: var(--carta); }
   .scelta a + a { border-left: 1px solid var(--linea); }
   .scelta a.attiva { background: var(--testo); color: var(--carta); }
   header .stato { font-size: 13px; color: var(--muto); font-variant-numeric: tabular-nums; }
-  h1 small .scrivi-t { white-space: nowrap; margin-left: 14px; color: inherit; text-decoration: none; opacity: .85; }
-  h1 small .scrivi-t:hover, h1 small .scrivi-t:focus { text-decoration: underline; opacity: 1; }
   #messaggio { display: none; } #messaggio .msg { padding: 10px 16px; font-size: 16px; border-left: 6px solid var(--muto); background: var(--carta); border-bottom: 1px solid var(--linea); }
   #messaggio.on { display: block; } #messaggio .msg.attenzione { border-left-color: var(--l3); background: var(--evidenza, #fff3c4); }
   #messaggio .msg.urgente { border-left-color: var(--l4); background: var(--l4); color: #fff; font-weight: 600; }
   #messaggio small { opacity: .8; margin-left: 10px; font-size: 13px; }
-  header .fonti { margin-left: auto; color: var(--muto); font-size: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  /* Testata: a sinistra ente, titolo e ora di aggiornamento; al centro la scelta della pagina; a destra Messaggi e Archivio */
+  header h1 { grid-column: 1; grid-row: 1; }
+  header .stato { grid-column: 1; grid-row: 2; }
+  header .scelta { grid-column: 2; grid-row: 1 / span 2; justify-self: center; }
+  header .dx { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; display: flex; gap: 16px; }
+  .dx .scrivi-t { white-space: nowrap; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muto); text-decoration: none; }
+  .dx .scrivi-t:hover, .dx .scrivi-t:focus { text-decoration: underline; color: var(--testo); }
+  header .fonti { grid-column: 3; grid-row: 2; justify-self: end; justify-content: flex-end; margin-left: auto; color: var(--muto); font-size: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
   header .fonti span { padding: 1px 8px; border-radius: 1em; border: 1px solid var(--linea); }
   header .fonti span.ko { border-color: var(--allarme); color: var(--allarme); font-weight: 600; }
   #banner { display: none; background: var(--allarme); color: #fff; font-weight: 700; text-align: center; padding: .4em; font-size: 1.15em; }
@@ -139,7 +143,10 @@
   #prev th, #prev td { font-size: .76em; padding: .25em .25em; }
   #misure th, #misure td { font-size: .84em; padding: .2em .35em; }
   @media (max-width: 1000px), (orientation: portrait) {
-    header h1 .sott { display: block; margin-left: 0; }
+    header { display: flex; }
+    header .dx { margin-left: auto; }
+    header .stato { flex-basis: 100%; order: 5; }
+    header .fonti { order: 6; margin-left: 0; }
     body { overflow: auto; height: auto; }
     main { grid-template-columns: 1fr; grid-template-rows: none; }
     #mappa { grid-row: auto; } #mappa .corpo { max-height: 60vh; }
@@ -151,8 +158,12 @@
 </head>
 <body>
 <header>
-  <h1><small>Protezione civile Regione Lugano Città<a class="scrivi-t" href="https://179-237-106-60.sslip.io/messaggio/" target="_blank" rel="noopener" aria-label="Messaggi in evidenza: scrivere, modificare o rimuovere" title="Messaggi in evidenza: scrivere, modificare o rimuovere (utenza AiC)"><span aria-hidden="true">✎</span> Messaggi</a><a class="scrivi-t" href="https://179-237-106-60.sslip.io/archivio/" target="_blank" rel="noopener" aria-label="Archivio dei messaggi e delle piazze di lavoro" title="Archivio dei messaggi e delle piazze di lavoro (utenza AiC)"><span aria-hidden="true">▤</span> Archivio</a></small>Quadro della situazione <span class="sott">Meteo e pericoli naturali</span></h1>
+  <h1><small>Protezione civile Lugano Città</small>Quadro della situazione</h1>
   <nav class="scelta" aria-label="Area"><a href="index.html">Regione Lugano Città</a><a class="attiva" href="cantone.html" aria-current="page">Ticino</a><a href="picchetto.html">Picchetto</a></nav>
+    <div class="dx">
+      <a class="scrivi-t" href="https://179-237-106-60.sslip.io/messaggio/" target="_blank" rel="noopener" aria-label="Messaggi in evidenza: scrivere, modificare o rimuovere" title="Messaggi in evidenza: scrivere, modificare o rimuovere (utenza AiC)"><span aria-hidden="true">✎</span> Messaggi</a>
+      <a class="scrivi-t" href="https://179-237-106-60.sslip.io/archivio/" target="_blank" rel="noopener" aria-label="Archivio dei messaggi e delle piazze di lavoro" title="Archivio dei messaggi e delle piazze di lavoro (utenza AiC)"><span aria-hidden="true">▤</span> Archivio</a>
+    </div>
   <div class="stato" id="stato">Caricamento dei dati…</div>
   <div class="fonti" id="fonti"></div>
 </header>
