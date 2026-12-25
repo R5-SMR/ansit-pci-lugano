@@ -51,6 +51,14 @@
   .riga-comuni { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
   .comune { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
   .comune span { font-weight: 500; }
+  .riga-tipi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tipo-all { background: var(--carta); border: 1px solid var(--linea); border-left: 6px solid var(--linea); border-radius: 6px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; min-height: 46px; }
+  .tipo-all .ic { font-size: 24px; line-height: 1; }
+  .tipo-all b { display: block; }
+  .tipo-all small { color: var(--muto); display: block; }
+  .tipo-all.l2 { border-left-color: var(--l2); } .tipo-all.l3 { border-left-color: var(--l3); } .tipo-all.l4 { border-left-color: var(--l4); } .tipo-all.l5 { border-left-color: var(--l5); }
+  .avviso-zoom { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; background: rgba(0,0,0,.72); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+  .avviso-zoom.on { opacity: 1; }
   .liv { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; border-radius: 15px; font-weight: 700; font-size: 14px; color: #111; }
   .liv.l1 { background: var(--l1); color: var(--muto); } .liv.l2 { background: var(--l2); } .liv.l3 { background: var(--l3); }
   .liv.l4 { background: var(--l4); color: #fff; } .liv.l5 { background: var(--l5); color: #fff; }
@@ -277,12 +285,13 @@
 
   <section id="sez-allerte">
     <h2>Allerte MeteoSvizzera per Comune<small>livello massimo attivo, scala 1–5</small></h2>
+    <div class="riga-tipi" id="tipi"></div>
     <div class="riga-comuni" id="comuni"></div>
     <p class="nota">Fonte: MeteoSvizzera (tramite backend dell'app, non ancora API ufficiale). Le allerte fanno fede nella forma pubblicata su meteosvizzera.admin.ch e nel Portale pericoli naturali.</p>
   </section>
 
   <section>
-    <h2>Carta del comprensorio<small id="carta-sub">colore = livello di allerta massimo; toccare un Comune per il dettaglio</small></h2>
+    <h2>Carta del comprensorio<small id="carta-sub">colore = livello di allerta massimo; toccare un Comune per il dettaglio; Ctrl + rotella per ingrandire</small></h2>
     <div class="carta-box"><div id="mappa"></div><div id="carta" hidden></div>
       <div class="legenda"><span><i class="l1"></i>1 nessun pericolo</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span><b class="rifl cant"></b>piazza di lavoro</span><span><b class="rifl imp"></b>impianto</span><span><b class="rifl pru"></b>PRU</span></div>
     </div>
@@ -307,6 +316,7 @@
   <section id="sez-acque">
     <h2>Corsi d'acqua e lago<small>UFAM, livelli di pericolo rispetto alle soglie configurate</small></h2>
     <div class="scorri"><table class="tabella schede" id="pegel"></table></div>
+    <p class="nota"><b>Come leggere la tabella.</b> Livello 1–5: gradi di pericolo ufficiali UFAM della stazione (soglie in config.json). <b style="color:var(--ev)">▲ viola</b>: variazione rapida, cioè al ritmo dell'ultima ora la soglia del grado successivo verrebbe raggiunta entro 3 ore; con la cornice è critica, entro 1 ora. Il confronto è con la misura di un'ora prima, non con la previsione. L'evidenza resta visibile 60 minuti dopo la fine della condizione. Ordine delle righe: fisso, non per gravità.</p>
   </section>
 
   <section id="sez-oasi">
@@ -368,6 +378,30 @@
   const tattile = window.matchMedia("(pointer: coarse)").matches;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
+  // Zoom con la rotella: con Ctrl (o ⌘) premuto, così la rotella da sola continua a scorrere la pagina;
+  // dove la pagina non scorre (schermo da parete) la rotella ingrandisce direttamente.
+  // Dopo RITORNO_MIN minuti senza toccare la carta si torna all'inquadratura di default.
+  const RITORNO_MIN = 5;
+  function zoomRotella(m, inquadra, cont, libero) {
+    let ultimoTocco = 0, avviso = null;
+    const tocco = () => { ultimoTocco = Date.now(); };
+    const suggerisci = () => {
+      if (!avviso) { avviso = document.createElement("div"); avviso.className = "avviso-zoom"; avviso.textContent = "Ctrl + rotella per ingrandire la carta"; cont.appendChild(avviso); }
+      avviso.classList.add("on"); clearTimeout(avviso._t); avviso._t = setTimeout(() => avviso.classList.remove("on"), 1500);
+    };
+    if (libero) m.scrollWheelZoom.enable();
+    cont.parentNode.addEventListener("wheel", e => {
+      if (!cont.contains(e.target)) return;
+      if (libero) { tocco(); return; }
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); m.scrollWheelZoom.enable(); tocco(); if (avviso) avviso.classList.remove("on"); }
+      else { m.scrollWheelZoom.disable(); suggerisci(); }
+    }, {capture: true, passive: false});
+    ["mousedown", "touchstart", "keydown", "click", "dblclick"].forEach(ev => cont.addEventListener(ev, tocco, {capture: true, passive: true}));
+    setInterval(() => {
+      if (ultimoTocco && Date.now() - ultimoTocco > RITORNO_MIN * 60000 && !cont.querySelector(".leaflet-popup")) { ultimoTocco = 0; inquadra(); }
+    }, 30000);
+  }
+
   async function caricaCarta() {
     try { const r = await fetch("comuni.geojson", {cache: "force-cache"}); if (r.ok) geo = await r.json(); } catch (e) { geo = null; }
     if (!geo || typeof L === "undefined") {   // riserva: carta SVG interna
@@ -392,6 +426,7 @@
     inquadra(); setTimeout(inquadra, 300); setTimeout(inquadra, 1500); window.addEventListener("load", inquadra);
     inquadraCarta = inquadra;
     controlloCarta(mappa, inquadra, $("mappa"));
+    if (!tattile) zoomRotella(mappa, inquadra, $("mappa"), false);
   }
   // controllo personalizzato: + / − / inquadra / sfondo
   let tileLayer = null;
@@ -432,6 +467,8 @@
   }
 
   function colore(l, nd) { return nd || l == null ? css("--muto") : css("--l" + l); }
+  const ICONE = {"Vento": "💨", "Temporali": "⛈️", "Pioggia": "🌧️", "Neve": "❄️", "Strade sdrucciolevoli": "🚗", "Gelo": "🧊", "Caldo": "🌡️", "Valanghe": "🏔️", "Siccità": "🏜️", "Incendio di bosco": "🔥", "Piene": "🌊", "Terremoto": "〰️"};
+  const icona_t = tipo => ICONE[tipo] || "⚠️";
 
   // ---- punti di riferimento: cantieri (dal server, in diretta), impianti e PRU (dal collettore) ----
   const RIF_BASE = {cant: true, imp: true, pru: false};   // i 26 PRU si accendono a richiesta, per non coprire la carta
@@ -657,6 +694,16 @@
     $("cron-tit").hidden = !cron.length;
     $("cron-lista").innerHTML = cron.map(c => `<li class="${c.livello ? "ev " + c.livello : c.tipo}"><small class="ora" style="display:inline">${c.ora_locale}</small>${c.livello ? "<b>▲</b> " : c.tipo === "migliora" ? "▼ " : ""}${c.testo}</li>`).join("");
 
+    // sintesi per tipo di pericolo: livello massimo tra tutti i Comuni e numero di Comuni toccati (solo livello >= 2)
+    const perTipo = {};
+    if (!stantio) for (const c of dati.comuni) { const a = dati.allerte[c] || {}; if (!a.disponibile) continue;
+      for (const w of a.allerte) { if ((w.livello || 0) < 2) continue; const p = perTipo[w.tipo] || (perTipo[w.tipo] = {max: 0, comuni: new Set(), pre: true});
+        p.max = Math.max(p.max, w.livello); p.comuni.add(c); if (!w.preallerta) p.pre = false; } }
+    $("tipi").innerHTML = Object.entries(perTipo).sort((x, y) => y[1].max - x[1].max).map(([tipo, p]) => {
+      const tutti = p.comuni.size === dati.comuni.length;
+      return `<div class="tipo-all l${p.max}" title="${[...p.comuni].join(", ")}"><span class="ic" aria-hidden="true">${icona_t(tipo)}</span><div><b>${tipo}${p.pre ? " (preallerta)" : ""}</b><small>${tutti ? "tutti i Comuni" : p.comuni.size <= 4 ? [...p.comuni].join(", ") : p.comuni.size + " Comuni su " + dati.comuni.length}</small></div>${livHtml(p.max)}</div>`;
+    }).join("");
+
     // comuni
     const calmi = [];
     $("comuni").innerHTML = dati.comuni.map(c => {
@@ -779,7 +826,7 @@
     const a = dati.allerte[c] || {};
     if (!a.disponibile) { $("dettaglio").innerHTML = `<li class="info">Allerte non disponibili per ${c} (${a.motivo || "nessun dato"}).</li>`; return; }
     if (!a.allerte.length) { $("dettaglio").innerHTML = `<li class="info">Nessuna allerta attiva per ${c}.</li>`; return; }
-    $("dettaglio").innerHTML = a.allerte.map(w => `<li class="allerta l${w.livello}"><b>${w.tipo} – livello ${t(w.livello)}${w.preallerta ? " (preallerta)" : ""}</b><small>${t(w.dal)} → ${t(w.al)}</small>${w.testo}</li>`).join("");
+    $("dettaglio").innerHTML = a.allerte.map(w => `<li class="allerta l${w.livello}"><b>${icona_t(w.tipo)} ${w.tipo} – livello ${t(w.livello)}${w.preallerta ? " (preallerta)" : ""}</b><small>${t(w.dal)} → ${t(w.al)}</small>${w.testo}</li>`).join("");
   }
 
 
