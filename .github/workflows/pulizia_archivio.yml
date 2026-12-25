@@ -1,9 +1,12 @@
 name: Pulizia archivio (una tantum)
 
-# Sposta gli snapshot storici (archivio/AAAA/...) dal repository alle Release e li toglie dalla versione corrente.
-# Avvio solo manuale: Actions > «Pulizia archivio (una tantum)» > Run workflow, scrivendo PULISCI nel campo di conferma.
+# Toglie gli snapshot storici (archivio/AAAA/...) dalla versione corrente del repository, dopo aver verificato
+# che ognuno sia conservato nella Release indicata; quelli che mancano vengono aggiunti alla Release in un pacchetto di complemento.
+# Avvio solo manuale: Actions > «Pulizia archivio (una tantum)» > Run workflow (NON «Re-run»), scrivendo PULISCI nel campo di conferma.
 # Non riscrive la cronologia: i file restano recuperabili dai commit precedenti.
-# Da eseguire DOPO aver caricato il nuovo lagebild.yml (che non aggiunge più snapshot al repository).
+#
+# Versione 2 (25.12.2026): la prima versione lavorava sulla versione del repository del momento in cui era stata avviata;
+# se nel frattempo un ciclo aveva scritto, l'invio finale veniva rifiutato. Ora lavora sempre sull'ultima versione di main.
 
 on:
   workflow_dispatch:
@@ -11,6 +14,10 @@ on:
       conferma:
         description: "Scrivere PULISCI per confermare"
         required: true
+      release:
+        description: "Etichetta della Release che contiene i pacchetti"
+        required: true
+        default: "archivio-storico-20261225-1122"
 
 permissions:
   contents: write
@@ -26,65 +33,50 @@ jobs:
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main            # l'ultima versione al momento dell'esecuzione, non quella del momento dell'avvio
 
-      - name: Prepara i pacchetti (uno per mezzo mese)
-        id: pacchetti
+      - name: Confronta il repository con i pacchetti della Release
+        id: confronto
         run: |
           set -euo pipefail
           mkdir -p /tmp/pacchetti
-          n=0
-          for mese in archivio/20[0-9][0-9]/[0-9][0-9]; do
-            [ -d "$mese" ] || continue
-            etichetta=$(echo "$mese" | sed -e 's#^archivio/##' -e 's#/#-#')
-            for parte in a b; do
-              if [ "$parte" = a ]; then giorni=$(ls -d "$mese"/0[0-9] "$mese"/1[0-5] 2>/dev/null || true)
-              else giorni=$(ls -d "$mese"/1[6-9] "$mese"/[23][0-9] 2>/dev/null || true); fi
-              [ -n "$giorni" ] || continue
-              tar -cf "/tmp/pacchetti/ansit-snapshot-$etichetta-$parte.tar" $giorni
-              n=$((n + 1))
-            done
-          done
-          echo "Pacchetti preparati: $n"
-          ls -l /tmp/pacchetti || true
-          # controllo: i pacchetti devono contenere tutti gli snapshot presenti nel repository
-          nel_repo=$(find archivio/20[0-9][0-9] -type f 2>/dev/null | wc -l)
-          nei_tar=0
-          for t in /tmp/pacchetti/*.tar; do [ -f "$t" ] || continue; nei_tar=$((nei_tar + $(tar -tf "$t" | grep -vc '/$'))); done
-          echo "File nel repository: $nel_repo – file nei pacchetti: $nei_tar"
-          [ "$nel_repo" -eq "$nei_tar" ] || { echo "Conteggio diverso: mi fermo senza toccare nulla."; exit 1; }
-          # limite GitHub: 2 GiB per file allegato a una Release
-          for t in /tmp/pacchetti/*.tar; do [ -f "$t" ] || continue
-            [ "$(stat -c %s "$t")" -lt 2000000000 ] || { echo "$t supera 2 GB: mi fermo senza toccare nulla."; exit 1; }
-          done
-          echo "numero=$n" >> "$GITHUB_OUTPUT"
-          echo "file=$nel_repo" >> "$GITHUB_OUTPUT"
+          gh release download "$RELEASE" --pattern '*.tar' --dir /tmp/pacchetti
+          ls -l /tmp/pacchetti
+          # elenco «percorso dimensione» dei file conservati nei pacchetti e di quelli presenti nel repository
+          for t in /tmp/pacchetti/*.tar; do tar -tvf "$t" | awk '$1 !~ /^d/ {print $6, $3}'; done | sort -u > /tmp/nella_release.txt
+          git ls-files -- archivio | grep -E '^archivio/20[0-9]{2}/' | while read -r f; do echo "$f $(stat -c %s "$f")"; done | sort -u > /tmp/nel_repo.txt
+          comm -23 /tmp/nel_repo.txt /tmp/nella_release.txt | cut -d' ' -f1 > /tmp/mancanti.txt
+          echo "Snapshot nel repository: $(wc -l < /tmp/nel_repo.txt) – nei pacchetti: $(wc -l < /tmp/nella_release.txt) – non ancora conservati: $(wc -l < /tmp/mancanti.txt)"
+          cat /tmp/mancanti.txt
+          echo "repo=$(wc -l < /tmp/nel_repo.txt)" >> "$GITHUB_OUTPUT"
+          echo "mancanti=$(wc -l < /tmp/mancanti.txt)" >> "$GITHUB_OUTPUT"
 
-      - name: Pubblica i pacchetti in una Release
-        if: steps.pacchetti.outputs.numero != '0'
+      - name: Aggiungi alla Release gli snapshot non ancora conservati
+        if: steps.confronto.outputs.mancanti != '0'
         run: |
           set -euo pipefail
-          tag="archivio-storico-$(date -u +%Y%m%d-%H%M)"
-          gh release create "$tag" /tmp/pacchetti/*.tar \
-            --title "Archivio storico degli snapshot (fino al $(date -u +%d.%m.%Y))" \
-            --notes "Snapshot di ogni ciclo del collettore (dati grezzi e normalizzati), tolti dal repository il $(date -u +%d.%m.%Y). ${{ steps.pacchetti.outputs.file }} file in ${{ steps.pacchetti.outputs.numero }} pacchetti tar; all'interno la struttura è archivio/AAAA/MM/GG/HHMM.json.gz."
-          # controllo: ogni pacchetto deve risultare caricato con la dimensione esatta
-          gh release view "$tag" --json assets --jq '.assets[] | "\(.name) \(.size)"' | sort > /tmp/caricati.txt
-          (cd /tmp/pacchetti && for t in *.tar; do echo "$t $(stat -c %s "$t")"; done) | sort > /tmp/locali.txt
-          cat /tmp/caricati.txt
-          diff /tmp/locali.txt /tmp/caricati.txt || { echo "La Release non corrisponde ai pacchetti: mi fermo, il repository resta com'è."; exit 1; }
+          c="/tmp/ansit-snapshot-complemento-$(date -u +%Y%m%d-%H%M).tar"
+          tar -cf "$c" -T /tmp/mancanti.txt
+          gh release upload "$RELEASE" "$c"
+          caricato=$(gh release view "$RELEASE" --json assets --jq ".assets[] | select(.name == \"$(basename "$c")\") | .size")
+          echo "Complemento: $(stat -c %s "$c") byte in locale, $caricato byte nella Release"
+          [ "$caricato" = "$(stat -c %s "$c")" ] || { echo "Il complemento non risulta caricato per intero: mi fermo, il repository resta com'è."; exit 1; }
 
       - name: Togli gli snapshot dalla versione corrente del repository
-        if: steps.pacchetti.outputs.numero != '0'
+        if: steps.confronto.outputs.repo != '0'
         run: |
           set -euo pipefail
           git config user.name "collettore"
           git config user.email "collettore@users.noreply.github.com"
           git rm -r -q -- archivio/20[0-9][0-9]
-          git commit -q -m "Archivio: snapshot storici spostati nelle Release (${{ steps.pacchetti.outputs.file }} file)"
-          git push origin HEAD:main
+          git commit -q -m "Archivio: snapshot storici spostati nella Release $RELEASE (${{ steps.confronto.outputs.repo }} file)"
+          # se qualcuno ha scritto nel frattempo, rimetto il commit sopra l'ultima versione e riprovo
+          git push origin HEAD:main || { git pull -q --rebase origin main && git push origin HEAD:main; }
 
       - name: Niente da fare
-        if: steps.pacchetti.outputs.numero == '0'
-        run: echo 'Nessuno snapshot nel repository, nulla da spostare.'
+        if: steps.confronto.outputs.repo == '0'
+        run: echo 'Nessuno snapshot nel repository, nulla da togliere.'
