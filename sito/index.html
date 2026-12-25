@@ -61,6 +61,7 @@
   .riga-comuni { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
   .comune { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
   .comune span { font-weight: 500; }
+  details.piega > summary { cursor: pointer; font-size: 14px; color: var(--muto); padding: 4px 0; min-height: 28px; } details.piega[open] > summary { margin-bottom: 6px; }
   .riga-tipi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .tipo-all { background: var(--carta); border: 1px solid var(--linea); border-left: 6px solid var(--linea); border-radius: 6px; padding: 6px 12px; display: flex; align-items: center; gap: 10px; min-height: 46px; }
   .tipo-all .ic { font-size: 24px; line-height: 1; }
@@ -157,6 +158,49 @@
   svg.spark path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
   svg.spark rect { fill: currentColor; opacity: .55; }
   svg.spark line { stroke: var(--l3); stroke-width: 1; stroke-dasharray: 3 3; }
+
+  /* ---- Impaginazione: su schermo largo tre colonne, così carta, allerte e meteo stanno nella prima schermata ---- */
+  .col { display: contents; }
+  @media (max-width: 1199px) {   /* colonna unica: l'ordine resta quello di sempre */
+    #sintesi { order: 1; } #sez-evidenze { order: 2; } #variazioni { order: 3; } #sez-allerte { order: 4; } #sez-carta { order: 5; }
+    #sez-cantieri { order: 6; } #sez-dettaglio { order: 7; } #sez-alertswiss { order: 8; } #sez-acque { order: 9; } #sez-oasi { order: 10; }
+    #sez-meteo { order: 11; } #sez-12h { order: 12; } #sez-24h { order: 13; } main > footer { order: 99; }
+  }
+  @media (min-width: 1200px) {
+    main { max-width: 1900px; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); gap: 18px 20px; align-items: start; }
+    main > .col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    main > #sintesi, main > section, main > footer { grid-column: 1 / -1; }
+    #mappa { height: max(420px, calc(100vh - 290px)); }
+    .riga-comuni { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; }
+    .comune { min-height: 34px; padding: 3px 8px; font-size: 14px; }
+    .col .misure { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .col .misura { padding: 6px 8px; } .col .misura b { font-size: 18px; }
+    #sez-acque .nota, #sez-allerte .nota { font-size: 12px; }
+    .giorni-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .giorno { padding: 6px 2px; } .giorno small { font-size: 11.5px; }
+  }
+  /* ---- Meteogramma (48 ore) e striscia dei prossimi giorni ---- */
+  :root { --s-temp: #f47230; --s-pioggia: #257de0; --s-pioggia-alta: #84b9f3; --s-raffica: #00b894; }
+  @media (prefers-color-scheme: dark) { :root { --s-temp: #e76624; --s-pioggia: #338ced; --s-pioggia-alta: #1757ac; --s-raffica: #00a888; } }
+  .meteogramma { position: relative; background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 8px 4px; margin-top: 6px; }
+  .meteogramma svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .meteogramma text { font-family: inherit; fill: var(--muto); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .meteogramma text.tit { fill: var(--testo); font-weight: 600; font-size: 11.5px; }
+  .meteogramma text.val { fill: var(--testo); font-weight: 600; }
+  .meteogramma .griglia { stroke: var(--linea); stroke-width: 1; }
+  .meteogramma .mezzanotte { stroke: var(--muto); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+  .meteogramma .notte { fill: var(--testo); opacity: .055; }
+  .meteogramma .mirino { stroke: var(--testo); stroke-width: 1; opacity: .55; }
+  .meteogramma .suggerimento { position: absolute; top: 6px; pointer-events: none; background: var(--carta); color: var(--testo); border: 1px solid var(--muto); border-radius: 6px; padding: 6px 9px; font-size: 12.5px; line-height: 1.45; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); display: none; z-index: 2; font-variant-numeric: tabular-nums; }
+  .meteogramma .suggerimento b { display: block; }
+  .meteogramma .suggerimento i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  @media (max-width: 640px) { .meteogramma { overflow-x: auto; } .meteogramma svg { min-width: 540px; } }
+  .giorni-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 4px; margin-top: 6px; }
+  .giorno { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 4px; text-align: center; font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .giorno b { display: block; font-size: 13px; }
+  .giorno .ic { display: block; font-size: 24px; line-height: 1.25; }
+  .giorno .tt { display: block; font-weight: 600; font-size: 14px; }
+  .giorno small { display: block; color: var(--muto); font-size: 12px; }
   .andamento { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 6px; }
   .andamento .misura svg.spark { width: 100%; height: 48px; margin-top: 4px; }
   footer { color: var(--muto); font-size: 13px; border-top: 1px solid var(--linea); padding-top: 12px; }
@@ -285,26 +329,8 @@
 <main>
   <nav id="sintesi" aria-label="Sintesi della situazione"></nav>
 
-  <section id="sez-evidenze" hidden>
-    <h2>Variazioni rapide<small>viola = fuori dalla scala dei gradi; cornice = critica</small></h2>
-    <ul class="lista" id="ev-lista"></ul>
-  </section>
-
-  <section id="variazioni">
-    <h2>Cosa è cambiato<small id="var-sub"></small></h2>
-    <ul class="lista" id="var-lista"></ul>
-    <h3 class="sotto" id="cron-tit" hidden>Ultimi cambiamenti</h3>
-    <ul class="lista" id="cron-lista"></ul>
-  </section>
-
-  <section id="sez-allerte">
-    <h2>Allerte MeteoSvizzera per Comune<small>livello massimo attivo, scala 1–5</small></h2>
-    <div class="riga-tipi" id="tipi"></div>
-    <div class="riga-comuni" id="comuni"></div>
-    <p class="nota">Fonte: MeteoSvizzera (tramite backend dell'app, non ancora API ufficiale). Le allerte fanno fede nella forma pubblicata su meteosvizzera.admin.ch e nel Portale pericoli naturali.</p>
-  </section>
-
-  <section>
+  <div class="col col-a">
+  <section id="sez-carta">
     <h2>Carta del comprensorio<small id="carta-sub">colore = livello di allerta massimo; toccare un Comune per il dettaglio; Ctrl + rotella per ingrandire</small></h2>
     <div class="carta-box"><div id="mappa"></div><div id="carta" hidden></div>
       <div class="legenda"><span><i class="l1"></i>1 nessun pericolo</span><span><i class="l2"></i>2</span><span><i class="l3"></i>3</span><span><i class="l4"></i>4</span><span><i class="l5"></i>5</span><span><i class="nd"></i>n/d</span><span><b class="rifl cant"></b>piazza di lavoro</span><span><b class="rifl imp"></b>impianto</span><span><b class="rifl pru"></b>PRU</span></div>
@@ -316,21 +342,68 @@
     <h2>Piazze di lavoro<small id="cantieri-sub"></small><a class="scrivi-c" href="https://179-237-106-60.sslip.io/cantieri/" target="_blank" rel="noopener" aria-label="Piazze di lavoro: inserire, prorogare o eliminare" title="Piazze di lavoro: inserire, prorogare o eliminare (utenza AiC). Spariscono da soli dopo la data di fine. Grado = livello di allerta del Comune; raffica e pioggia = previsione ufficiale MeteoSvizzera per il Comune nelle prossime 12 ore."><span aria-hidden="true">✎</span> Piazze di lavoro</a></h2>
     <ul class="lista" id="cantieri"></ul>
   </section>
+  </div>
 
-  <section id="sez-dettaglio">
-    <h2>Dettaglio allerte <select id="scelta-comune"></select></h2>
-    <ul class="lista" id="dettaglio"></ul>
+  <div class="col col-b">
+  <section id="sez-evidenze" hidden>
+    <h2>Variazioni rapide<small>viola = fuori dalla scala dei gradi; cornice = critica</small></h2>
+    <ul class="lista" id="ev-lista"></ul>
   </section>
 
-  <section id="sez-alertswiss">
-    <h2>Alertswiss<small id="aw-sub"></small></h2>
-    <div id="alertswiss"></div>
+  <section id="sez-allerte">
+    <h2>Allerte MeteoSvizzera<small>livello massimo per tipo di pericolo, scala 1–5</small></h2>
+    <div class="riga-tipi" id="tipi"></div>
+    <details class="piega" id="comuni-box"><summary id="comuni-tit">Dettaglio per Comune</summary><div class="riga-comuni" id="comuni"></div></details>
+    <p class="nota">Fonte: MeteoSvizzera (tramite backend dell'app, non ancora API ufficiale). Le allerte fanno fede nella forma pubblicata su meteosvizzera.admin.ch e nel Portale pericoli naturali.</p>
   </section>
 
   <section id="sez-acque">
     <h2>Corsi d'acqua e lago<small>UFAM, livelli di pericolo rispetto alle soglie configurate</small></h2>
     <div class="scorri"><table class="tabella schede" id="pegel"></table></div>
     <p class="nota"><b>Come leggere la tabella.</b> Livello 1–5: gradi di pericolo ufficiali UFAM della stazione (soglie in config.json). <b style="color:var(--ev)">▲ viola</b>: variazione rapida, cioè al ritmo dell'ultima ora la soglia del grado successivo verrebbe raggiunta entro 3 ore; con la cornice è critica, entro 1 ora. Il confronto è con la misura di un'ora prima, non con la previsione. L'evidenza resta visibile 60 minuti dopo la fine della condizione. Ordine delle righe: fisso, non per gravità.</p>
+  </section>
+
+  <section id="variazioni">
+    <h2>Cosa è cambiato<small id="var-sub"></small></h2>
+    <ul class="lista" id="var-lista"></ul>
+    <h3 class="sotto" id="cron-tit" hidden>Ultimi cambiamenti</h3>
+    <ul class="lista" id="cron-lista"></ul>
+  </section>
+
+  <section id="sez-alertswiss">
+    <h2>Alertswiss<small id="aw-sub"></small></h2>
+    <div id="alertswiss"></div>
+  </section>
+  </div>
+
+  <div class="col col-c">
+  <section id="sez-meteo">
+    <h2>Meteo a Lugano<small id="mis-sub"></small></h2>
+    <div class="misure" id="misure"></div>
+    <div class="meteogramma" id="meteogramma"></div>
+    <div class="giorni-strip" id="giorni"></div>
+    <p class="nota" id="meteo-nota"></p>
+  </section>
+
+  <section id="sez-12h">
+    <details class="richiudibile" open>
+    <summary><h2>Prossime 12 ore in dettaglio<small id="prev-sub"></small></h2></summary>
+    <div class="misure" id="massimi" style="margin-bottom:8px"></div>
+    <div class="scorri"><table class="tabella stretta" id="orario"></table></div>
+    </details>
+  </section>
+
+  <section id="sez-24h">
+    <details class="richiudibile" open>
+    <summary><h2>Ultime 24 ore<small>misure a Lugano</small></h2></summary>
+    <div class="andamento" id="andamento"></div>
+    </details>
+  </section>
+  </div>
+
+  <section id="sez-dettaglio">
+    <h2>Dettaglio allerte <select id="scelta-comune"></select></h2>
+    <ul class="lista" id="dettaglio"></ul>
   </section>
 
   <section id="sez-oasi">
@@ -340,29 +413,6 @@
     <h3 style="font-size:14px;margin:12px 0 4px;color:var(--muto)">Portate e livelli a monte</h3>
     <div class="scorri"><table class="tabella schede" id="oasi"></table></div>
     <p class="nota">Fonte: Cantone Ticino, Ufficio dei corsi d'acqua, tramite OASI. Per queste stazioni non esistono gradi di pericolo ufficiali: leggere valore e andamento.</p>
-  </section>
-
-  <section>
-    <details class="richiudibile" open>
-    <summary><h2>Misure attuali<small id="mis-sub"></small></h2></summary>
-    <div class="misure" id="misure"></div>
-    <div class="andamento" id="andamento" style="margin-top:6px"></div>
-    </details>
-  </section>
-
-  <section>
-    <details class="richiudibile" open>
-    <summary><h2>Prossime 12 ore<small id="prev-sub"></small></h2></summary>
-    <div class="misure" id="massimi" style="margin-bottom:8px"></div>
-    <div class="scorri"><table class="tabella stretta" id="orario"></table></div>
-    </details>
-  </section>
-
-  <section>
-    <details class="richiudibile" open>
-    <summary><h2>Prossimi giorni</h2></summary>
-    <div class="scorri"><table class="tabella stretta" id="giorni"></table></div>
-    </details>
   </section>
 
   <footer>
@@ -727,6 +777,17 @@
       if (calmo) calmi.push(c);
       return `<div class="comune${calmo ? " calmo" : ""}"><span>${c}</span>${livHtml(a.livello_max, nd)}</div>`;
     }).join("") + (calmi.length ? `<div class="riassunto-l1"><b>${calmi.length === dati.comuni.length ? "Tutti i " + calmi.length : calmi.length} Comuni a livello 1</b> (nessun pericolo): ${calmi.join(", ")}</div>` : "");
+    // le caselle dei singoli Comuni stanno in un elenco richiudibile: in vista restano solo le caselle per tipo di pericolo.
+    // Se per qualche Comune il dato manca, l'elenco si apre da solo e il titolo lo dice: un dato mancante non deve restare nascosto.
+    const senzaDati = dati.comuni.filter(c => stantio || !(dati.allerte[c] || {}).disponibile).length;
+    const livelli = dati.comuni.map(c => dati.allerte[c] || {}).filter(a => !stantio && a.disponibile && a.livello_max != null).map(a => a.livello_max);
+    const lMin = Math.min(...livelli), lMax = Math.max(...livelli);
+    $("comuni-tit").innerHTML = `Dettaglio per Comune (${dati.comuni.length})` + (senzaDati ? ` · <b style="color:var(--allarme)">${senzaDati === dati.comuni.length ? "dati non disponibili" : senzaDati + " senza dati"}</b>` : livelli.length ? (lMin === lMax ? ` · tutti a livello ${lMax}` : ` · livelli da ${lMin} a ${lMax}`) : "");
+    if (senzaDati && !$("comuni-box").dataset.aperto) { $("comuni-box").open = true; $("comuni-box").dataset.aperto = "1"; }
+    if (!senzaDati) delete $("comuni-box").dataset.aperto;
+    if (!$("tipi").innerHTML) $("tipi").innerHTML = senzaDati === dati.comuni.length
+      ? `<div class="tipo-all"><span class="ic" aria-hidden="true">⚠️</span><div><b>Allerte non disponibili</b><small>nessun dato utilizzabile</small></div>${livHtml(null, true)}</div>`
+      : `<div class="tipo-all"><div><b>Nessuna allerta di livello 2 o superiore</b><small>${senzaDati ? "nei Comuni con dati disponibili" : "tutti i Comuni a livello 1"}</small></div>${livHtml(1, false)}</div>`;
     const sel = $("scelta-comune");
     if (!sel.options.length) {
       sel.innerHTML = dati.comuni.map(c => `<option>${c}</option>`).join("");
@@ -774,7 +835,7 @@
       $("misure").innerHTML = `<div class="nd-box" style="grid-column:1/-1">Misure MeteoSvizzera non disponibili (${m.motivo}).</div>`;
       $("andamento").innerHTML = "";
     } else {
-      $("mis-sub").textContent = `${m.nome}, rilevamento ${t(m.rilevamento)} UTC`;
+      $("mis-sub").textContent = `misure: rilevamento ${t(m.rilevamento)} UTC`;
       const box = (v, u, l, e) => `<div class="misura${e ? e.classe : ""}"><b>${t(v)}${v == null ? "" : u}</b><span>${l}</span>${evTxt(e)}</div>`;
       $("misure").innerHTML = box(m.temperatura, " °C", "Temperatura") + box(m.umidita, " %", "Umidità") +
         box(m.vento_kmh, " km/h", "Vento medio") + box(m.raffica_kmh, " km/h", "Raffica", evDi("vento:" + m.stazione)) +
@@ -791,7 +852,7 @@
     if (!pv.disponibile) {
       $("prev-sub").textContent = "";
       $("massimi").innerHTML = `<div class="nd-box" style="grid-column:1/-1">Previsione non disponibile (${pv.motivo}).</div>`;
-      $("orario").innerHTML = ""; $("giorni").innerHTML = "";
+      $("orario").innerHTML = ""; $("giorni").innerHTML = ""; $("meteogramma").innerHTML = ""; $("meteogramma").style.display = "none"; $("meteo-nota").textContent = "";
     } else {
       $("prev-sub").textContent = pv.fonte + ", Lugano";
       const mx = pv.massimi_12h;
@@ -804,14 +865,105 @@
       $("orario").innerHTML = `<tr><th>Ora</th><th>Tempo</th><th class="num">°C</th><th class="num"><span class="no-m">Pioggia</span><span class="solo-m">mm</span></th><th class="num"><span class="no-m">Prob.</span><span class="solo-m">%</span></th><th class="num c-vento">Vento</th><th class="num">Raffica${pv.ufficiale ? '<small style="font-weight:400;display:inline-block;min-width:3.4em;text-align:right">/ alta</small>' : ""}</th></tr>` +
         pv.orario.map(o => `<tr><td>${o.ora}</td><td>${CODICI[o.codice] || t(o.codice)}</td><td class="num">${d1(o.temperatura)}</td><td class="num">${d1(o.pioggia_mm)}<span class="no-m"> mm</span></td><td class="num">${t(o.prob_pioggia)}<span class="no-m"> %</span></td><td class="num c-vento">${d1(o.vento_kmh)}</td><td class="num">${d1(o.raffica_kmh)}${alta(o.raffica_alta_kmh)}</td></tr>`).join("") +
         (pv.ufficiale ? `<tr><td colspan="7" style="color:var(--muto);font-size:12.5px">Fonte: MeteoSvizzera, previsione locale ufficiale per Lugano. «Alta» e «scenario alto»: valore superato solo in un caso su dieci. ${pv.fonte_secondaria ? pv.fonte_secondaria.charAt(0).toUpperCase() + pv.fonte_secondaria.slice(1) + "." : ""}</td></tr>` : "");
-      $("giorni").innerHTML = `<tr><th>Giorno</th><th>Tempo</th><th class="num">Min / Max</th><th class="num">Pioggia</th><th class="num">Raffica max</th></tr>` +
-        pv.giorni.map(g => `<tr><td>${new Date(g.data).toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"})}</td><td>${CODICI[g.codice] || t(g.codice)}</td><td class="num">${d1(g.tmin)} / ${d1(g.tmax)} °C</td><td class="num">${d1(g.pioggia_mm)} mm</td><td class="num">${d1(g.raffica_max)} km/h</td></tr>`).join("");
+      $("giorni").innerHTML = pv.giorni.map((g, i) => `<div class="giorno" title="${CODICI[g.codice] || ""}"><b>${i === 0 ? "Oggi" : new Date(g.data).toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"})}</b><span class="ic" aria-hidden="true">${iconaTempo(g.codice)}</span><span class="tt">${g.tmin == null ? "—" : Math.round(g.tmin)} / ${g.tmax == null ? "—" : Math.round(g.tmax)}°</span><small>${CODICI[g.codice] || "—"}</small><small>${d1(g.pioggia_mm)} mm</small><small>${g.raffica_max == null ? "—" : Math.round(g.raffica_max)} km/h</small></div>`).join("");
+      meteogramma(pv);
+      $("meteo-nota").textContent = (pv.ufficiale ? "Previsione: MeteoSvizzera, previsione locale ufficiale per Lugano" + (pv.corsa ? " (corsa del " + pv.corsa + ")" : "") + ". Scenario alto: valore superato solo in un caso su dieci. Simbolo e descrizione del tempo: Open-Meteo." : "Previsione: " + (pv.fonte || "Open-Meteo (non ufficiale)") + ".") + " Giorni: minima / massima, pioggia, raffica massima.";
     }
     sintesi(stantio);
   }
 
   // Colpo d'occhio (solo schermo stretto): quattro valori che rimandano alle sezioni.
   // Regola: un livello 1 viene mostrato solo se TUTTI i dati sono disponibili e aggiornati; altrimenti n/d.
+  // Simbolo del tipo di tempo (codice WMO, da Open-Meteo); sempre accompagnato dalla descrizione scritta
+  function iconaTempo(c) {
+    if (c == null) return "·";
+    if (c === 0) return "☀️"; if (c === 1) return "🌤️"; if (c === 2) return "⛅"; if (c === 3) return "☁️";
+    if (c === 45 || c === 48) return "🌫️"; if (c >= 51 && c <= 57) return "🌦️";
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return "🌧️";
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "🌨️"; if (c >= 95) return "⛈️";
+    return "·";
+  }
+
+  // Meteogramma delle prossime ore: tre riquadri con lo stesso asse del tempo (temperatura, pioggia, raffica), una sola scala per riquadro.
+  // Dati: previsione.serie_48h (48 ore, MeteoSvizzera); se manca, le 12 ore della tabella oraria.
+  function meteogramma(pv) {
+    const box = $("meteogramma");
+    let serie = Array.isArray(pv.serie_48h) && pv.serie_48h.length >= 6 ? pv.serie_48h.map(o => ({...o, d: new Date(o.t)})) : null;
+    if (!serie && Array.isArray(pv.orario) && pv.orario.length >= 6) {
+      const ora0 = new Date(); const [h0, m0] = pv.orario[0].ora.split(":").map(Number);
+      const d0 = new Date(ora0.getFullYear(), ora0.getMonth(), ora0.getDate(), h0, m0);
+      if (d0 < ora0 - 2 * 3600e3) d0.setDate(d0.getDate() + 1);
+      serie = pv.orario.map((o, i) => ({...o, d: new Date(d0.getTime() + i * 3600e3)}));
+    }
+    if (!serie) { box.innerHTML = ""; box.style.display = "none"; return; }
+    box.style.display = "";
+    const n = serie.length, W = 560, SX = 30, DX = 10, LW = W - SX - DX, passo = LW / (n - 1);
+    const x = i => SX + i * passo, num = v => typeof v === "number" && !Number.isNaN(v);
+    const R = [{y: 40, h: 84}, {y: 156, h: 56}, {y: 244, h: 70}], H = 338;       // riquadri: temperatura, pioggia, raffica
+    const col = k => serie.map(o => num(o[k]) ? o[k] : null), val = a => a.filter(v => v !== null);
+    const T = col("temperatura"), P = col("pioggia_mm"), PA = col("pioggia_alta_mm"), G = col("raffica_kmh"), GA = col("raffica_alta_kmh");
+    const scala = (min, max, r) => v => r.y + r.h - (v - min) / ((max - min) || 1) * r.h;
+    const tMin = Math.floor(Math.min(...val(T)) - .5), tMax = Math.ceil(Math.max(...val(T)) + Math.max(1, (Math.max(...val(T)) - Math.min(...val(T))) * .3));
+    const pMax = Math.max(2, Math.ceil(Math.max(0, ...val(P), ...val(PA))));
+    const gMax = Math.max(20, Math.ceil(Math.max(0, ...val(G), ...val(GA)) * 1.2 / 10) * 10);
+    const yT = scala(tMin, tMax, R[0]), yP = scala(0, pMax, R[1]), yG = scala(0, gMax, R[2]);
+    const linea = (a, y) => { let d = "", su = false; a.forEach((v, i) => { if (v === null) { su = false; return; } d += (su ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); su = true; }); return d; };
+    const f1 = v => v.toFixed(1).replace(".", ",");
+    let g = "";
+    // notte (dal tramonto all'alba) e mezzanotte
+    const lu = (pv.luce || [])[0] || {}, minuti = hm => { const [a, b] = (hm || "").split(":").map(Number); return num(a) ? a * 60 + b : null; };
+    const alba = minuti(lu.alba), tram = minuti(lu.tramonto);
+    if (alba !== null && tram !== null) {
+      let da = null;
+      serie.forEach((o, i) => { const mm = o.d.getHours() * 60 + o.d.getMinutes(), buio = mm < alba || mm >= tram;
+        if (buio && da === null) da = i;
+        if ((!buio || i === n - 1) && da !== null) { const a = Math.max(SX, x(da) - passo / 2), b = Math.min(SX + LW, x(buio ? i : i - 1) + passo / 2); g += `<rect class="notte" x="${a.toFixed(1)}" y="${R[0].y}" width="${(b - a).toFixed(1)}" height="${R[2].y + R[2].h - R[0].y}"/>`; da = null; } });
+    }
+    const giorno = d => d.toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"});
+    g += `<text x="${SX}" y="12" class="tit">${giorno(serie[0].d)}</text>`;
+    serie.forEach((o, i) => {
+      const h = o.d.getHours();
+      if (i > 0 && h === 0) { g += `<line class="mezzanotte" x1="${x(i)}" x2="${x(i)}" y1="18" y2="${R[2].y + R[2].h}"/>` + (x(i) < W - 60 ? `<text x="${x(i) + 4}" y="12" class="tit">${giorno(o.d)}</text>` : ""); }
+      if (h % 6 === 0 && x(i) > SX + 8 && x(i) < W - 12) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${String(h).padStart(2, "0")}</text>`;
+    });
+    const assi = (r, y, tacche, tit) => tacche.map(v => `<line class="griglia" x1="${SX}" x2="${SX + LW}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${SX - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end">${v}</text>`).join("") + `<text x="${SX}" y="${r.y - 6}" class="tit">${tit}</text>`;
+    // temperatura
+    g += assi(R[0], yT, [tMin, Math.round((tMin + tMax) / 2), tMax], "Temperatura °C") + `<path d="${linea(T, yT)}" fill="none" stroke="var(--s-temp)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const estremo = (a, y, f, sopra) => { const v = f(...val(a)), i = a.indexOf(v), xx = Math.min(Math.max(x(i), SX + 14), SX + LW - 14); return `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--s-temp)" stroke="var(--carta)" stroke-width="2"/><text class="val" x="${xx}" y="${y(v) + (sopra ? -7 : 15)}" text-anchor="middle">${f1(v)}</text>`; };
+    if (val(T).length) g += estremo(T, yT, Math.max, true) + estremo(T, yT, Math.min, false);
+    // pioggia
+    const somma = a => val(a).reduce((p, v) => p + v, 0), totP = somma(P), totPA = somma(PA);
+    g += assi(R[1], yP, [0, pMax], `Pioggia mm/h · totale ${f1(totP)} mm` + (val(PA).length ? ` (scenario alto ${f1(totPA)} mm)` : ""));
+    const lb = Math.max(2, passo * .62), barra = (v, i, colore) => { const h = (R[1].y + R[1].h) - yP(v); return h < .5 ? "" : `<rect x="${(x(i) - lb / 2).toFixed(1)}" y="${yP(v).toFixed(1)}" width="${lb.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(2, h / 2, lb / 2).toFixed(1)}" fill="${colore}"/>`; };
+    PA.forEach((v, i) => { if (v !== null && v > 0) g += barra(v, i, "var(--s-pioggia-alta)"); });
+    P.forEach((v, i) => { if (v !== null && v > 0) g += barra(v, i, "var(--s-pioggia)"); });
+    if (totP === 0 && totPA === 0) g += `<text x="${SX + LW / 2}" y="${R[1].y + R[1].h / 2 + 4}" text-anchor="middle">nessuna precipitazione prevista</text>`;
+    // raffica
+    g += assi(R[2], yG, [0, gMax / 2, gMax], "Raffica km/h" + (val(GA).length ? " · tratteggio: scenario alto" : ""));
+    if (val(GA).length) g += `<path d="${linea(GA, yG)}" fill="none" stroke="var(--s-raffica)" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>`;
+    g += `<path d="${linea(G, yG)}" fill="none" stroke="var(--s-raffica)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (val(G).length) { const v = Math.max(...val(G)), i = G.indexOf(v), xx = Math.min(Math.max(x(i), SX + 14), SX + LW - 14); g += `<circle cx="${x(i)}" cy="${yG(v)}" r="3.5" fill="var(--s-raffica)" stroke="var(--carta)" stroke-width="2"/><text class="val" x="${xx}" y="${yG(v) - 7}" text-anchor="middle">${Math.round(v)}</text>`; }
+    g += `<line class="mirino" x1="0" x2="0" y1="${R[0].y}" y2="${R[2].y + R[2].h}" style="display:none"/><rect class="tocco" x="${SX}" y="18" width="${LW}" height="${R[2].y + R[2].h - 18}" fill="transparent"/>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Meteogramma delle prossime ${n} ore a Lugano: temperatura, pioggia e raffica"><title>Meteogramma delle prossime ${n} ore a Lugano</title>${g}</svg><div class="suggerimento"></div>`;
+    // mirino e valori al passaggio del puntatore o al tocco
+    const svg = box.querySelector("svg"), mirino = svg.querySelector(".mirino"), sugg = box.querySelector(".suggerimento"), area = svg.querySelector(".tocco");
+    const riga = (colore, nome, v, u, alta) => v === null ? "" : `<span><i style="background:${colore}"></i>${nome}: <b style="display:inline">${u === "mm" || u === "°C" ? f1(v) : Math.round(v)} ${u}</b>${alta !== null && alta !== undefined ? ` <small style="color:var(--muto)">(alto ${u === "mm" ? f1(alta) : Math.round(alta)})</small>` : ""}</span><br>`;
+    const mostra = ev => {
+      const r = svg.getBoundingClientRect(), px = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(n - 1, Math.round((px - SX) / passo))), o = serie[i];
+      mirino.setAttribute("x1", x(i)); mirino.setAttribute("x2", x(i)); mirino.style.display = "";
+      sugg.innerHTML = `<b>${o.d.toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"})}, ${String(o.d.getHours()).padStart(2, "0")}:00</b>` +
+        riga("var(--s-temp)", "Temperatura", T[i], "°C") + riga("var(--s-pioggia)", "Pioggia nell'ora", P[i], "mm", PA[i]) +
+        (num(o.vento_kmh) ? riga("var(--muto)", "Vento medio", o.vento_kmh, "km/h") : "") + riga("var(--s-raffica)", "Raffica", G[i], "km/h", GA[i]);
+      sugg.style.display = "block";
+      const sin = x(i) / W * r.width + (box.clientWidth - r.width) / 2, lw = sugg.offsetWidth;
+      sugg.style.left = Math.max(4, Math.min(box.clientWidth - lw - 4, sin > box.clientWidth / 2 ? sin - lw - 12 : sin + 12)) + "px";
+    };
+    const nascondi = () => { mirino.style.display = "none"; sugg.style.display = "none"; };
+    area.addEventListener("mousemove", mostra); area.addEventListener("mouseleave", nascondi);
+    area.addEventListener("touchstart", mostra, {passive: true}); area.addEventListener("touchmove", mostra, {passive: true}); area.addEventListener("touchend", () => setTimeout(nascondi, 2500));
+  }
+
   function sintesi(stantio) {
     const massimo = elenco => {            // elenco di {ok, liv}
       if (stantio || !elenco.length) return null;
