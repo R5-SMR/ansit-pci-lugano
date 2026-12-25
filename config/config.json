@@ -118,19 +118,20 @@
     "_nota": "DA_VERIFICARE. Backend pubblico dell'app MeteoSvizzera, non documentato: funziona senza chiave ma può cambiare. Appena MeteoSvizzera pubblicherà l'API OGD delle allerte, sostituire l'URL qui.",
     "url": "https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail?plz={plz}00",
     "lingua": "it",
+    "_nota_tipi": "Codici warnType dell'app MeteoSvizzera: partono da 0. Verificati sui testi in archivio (25.12.2026): 0 vento, 3 neve, 4 strade sdrucciolevoli, 8 valanghe, 10 incendio di bosco. 1, 2, 5 dedotti dalla sequenza; 7, 9, 11, 12 non ancora osservati, da verificare al primo caso. Il codice 6 non è assegnato: compare come «tipo 6».",
     "tipi": {
-      "1": "Vento",
-      "2": "Temporali",
-      "3": "Pioggia",
-      "4": "Neve",
-      "5": "Strade sdrucciolevoli",
-      "6": "Gelo",
-      "7": "Caldo",
-      "8": "Valanghe",
-      "9": "Siccità",
-      "10": "Incendio di bosco",
-      "11": "Piene",
-      "12": "Terremoto"
+     "0": "Vento",
+     "1": "Temporali",
+     "2": "Pioggia",
+     "3": "Neve",
+     "4": "Strade sdrucciolevoli",
+     "5": "Gelo",
+     "7": "Caldo",
+     "8": "Valanghe",
+     "9": "Siccità",
+     "10": "Incendio di bosco",
+     "11": "Piene",
+     "12": "Terremoto"
     }
   },
   "alertswiss": {
