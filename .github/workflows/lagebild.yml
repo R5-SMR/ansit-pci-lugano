@@ -39,7 +39,26 @@ jobs:
           OTD_TRAFFICO: ${{ secrets.OTD_TRAFFICO }}   # chiave delle notizie di traffico (opentransportdata.swiss)
         run: python collettore/collettore.py
 
-      - name: Salva archivio e dati nel repository
+      # Lo snapshot del ciclo (dati grezzi + normalizzati) non entra più nel repository: resta scaricabile per 90 giorni
+      # dalla pagina dell'esecuzione (Actions > esecuzione > Artifacts). Nel repository resta solo archivio/stato.
+      - name: Individua lo snapshot del ciclo
+        id: snap
+        run: |
+          f=$(git ls-files --others --exclude-standard -- archivio | grep -v '^archivio/stato/' | grep '\.json\.gz$' | sort | tail -n 1 || true)
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+          echo "nome=snapshot-$(echo "$f" | sed -e 's#^archivio/##' -e 's#\.json\.gz$##' -e 's#/#-#g')" >> "$GITHUB_OUTPUT"
+
+      - name: Conserva lo snapshot per 90 giorni
+        if: steps.snap.outputs.file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.snap.outputs.nome }}
+          path: ${{ steps.snap.outputs.file }}
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: warn
+
+      - name: Salva stato e dati nel repository
         run: |
           git config user.name "collettore"
           git config user.email "collettore@users.noreply.github.com"
@@ -47,14 +66,15 @@ jobs:
           mkdir -p /tmp/ciclo
           cp sito/dati.json /tmp/ciclo/dati.json
           cp sito/cantone.json /tmp/ciclo/cantone.json 2>/dev/null || true
-          cp -r archivio /tmp/ciclo/archivio
+          mkdir -p /tmp/ciclo/stato
+          [ -d archivio/stato ] && cp -r archivio/stato/. /tmp/ciclo/stato/
           # mi riallineo all'ultima versione del repository e riapplico i risultati
           git fetch origin main
           git reset --hard origin/main
           cp /tmp/ciclo/dati.json sito/dati.json
           [ -f /tmp/ciclo/cantone.json ] && cp /tmp/ciclo/cantone.json sito/cantone.json
-          mkdir -p archivio && cp -r /tmp/ciclo/archivio/. archivio/
-          git add archivio sito/dati.json sito/cantone.json 2>/dev/null || git add archivio sito/dati.json
+          mkdir -p archivio/stato && cp -r /tmp/ciclo/stato/. archivio/stato/
+          git add archivio/stato sito/dati.json sito/cantone.json 2>/dev/null || git add archivio/stato sito/dati.json
           if ! git diff --cached --quiet; then
             git commit -m "ciclo $(date -u +'%Y-%m-%d %H:%M') UTC"
             for i in 1 2 3; do
