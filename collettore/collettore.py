@@ -77,7 +77,7 @@ def non_disp(motivo):
 # ---------------------------------------------------------------- MeteoSvizzera: misure SMN
 PARAM = {  # identificatori OGD, granularità 10 minuti
     "temperatura": "tre200s0", "umidita": "ure200s0", "pioggia_10min": "rre150z0",
-    "vento_kmh": "fkl010z0", "raffica_kmh": "fkl010z1", "direzione": "dkl010z0",
+    "vento_kmh": "fu3010z0", "raffica_kmh": "fu3010z1", "direzione": "dkl010z0",
     "sole_min": "sre000z0", "pressione": "prestas0",
 }
 
@@ -138,7 +138,10 @@ def _leggi_stazione(chiave, url, grandezze):
     fine_prec = _tempo(prec.get("fine"))
     if fine_prec:
         scarto = round((fine - fine_prec) / passo)
+        par_prec = {"raffica_kmh": "fkl010z1", **(prec.get("par") or {})}
         for g in grandezze:
+            if par_prec.get(g, PARAM[g]) != PARAM[g]:      # conservati con un altro parametro (altra unità): non riusabili
+                continue
             vecchi = prec.get(g) or []
             for k, v in enumerate(vecchi):
                 pos = MIS_PASSI - len(vecchi) + k - scarto
@@ -152,7 +155,7 @@ def _leggi_stazione(chiave, url, grandezze):
                     serie[g][pos] = float(r.get(PARAM[g], ""))
                 except (TypeError, ValueError):
                     pass
-    _mis_memoria()[chiave] = {"fine": fine.isoformat(timespec="minutes"), **serie}
+    _mis_memoria()[chiave] = {"fine": fine.isoformat(timespec="minutes"), "par": {g: PARAM[g] for g in grandezze}, **serie}
     _MIS["letti"][chiave] = (ultima, fine, serie)
     return _MIS["letti"][chiave]
 
@@ -192,7 +195,7 @@ def misure_smn(st):
         "rilevamento": fine.strftime("%d.%m.%Y %H:%M"), "eta_minuti": int((ADESSO - fine).total_seconds() // 60),
         "temperatura": num("temperatura"), "umidita": num("umidita"), "pioggia_10min": num("pioggia_10min"),
         "pioggia_1h": _somma(pio, 1), "pioggia_24h": _somma(pio, 24), "pioggia_24h_incompleta": _incompleta(pio),
-        # OGD fornisce il vento in km/h (da verificare nei metadati: fkl010z0 è in km/h)
+        # fu3010z0 e fu3010z1 sono in km/h; fkl010z0 e fkl010z1, usati per errore fino al 28.12.2026, sono in m/s (metadati ufficiali)
         "vento_kmh": num("vento_kmh"), "raffica_kmh": num("raffica_kmh"), "direzione": num("direzione"),
         "pressione": num("pressione"),
         "serie_24h": {"temperatura": serie["temperatura"], "raffica_kmh": serie["raffica_kmh"], "pioggia_oraria": _orarie(pio)},
