@@ -2038,6 +2038,7 @@ def cantone(dati_regione, ms=None):
     d["misure"] = {st["id"]: misure_smn(st) for st in C["stazioni_meteo"]}
     log("Quadro cantonale: misure lette")
     d["alertswiss"] = dati_regione["alertswiss"]
+    d["radar"] = dati_regione.get("radar")
     try:
         d["valanghe"] = valanghe()
     except Exception as e:
@@ -2084,6 +2085,21 @@ def cantone(dati_regione, ms=None):
     log("Quadro cantonale: scritto")
 
 
+# ---------------------------------------------------------------- radar (modulo a parte: collettore/radar.py)
+def leggi_radar():
+    try:
+        from radar import radar
+
+        def byte(url):
+            r = richiesta("get", url, headers=HEADERS, timeout=30)
+            r.raise_for_status()
+            return r.content
+        return radar(BASE, ADESSO, TZ, lambda u: scarica(u, "json", timeout=30), byte, log)
+    except Exception as e:
+        log(f"Radar: errore {type(e).__name__}: {str(e)[:120]}")
+        return non_disp(f"radar non leggibile ({type(e).__name__})")
+
+
 # ---------------------------------------------------------------- main
 def main():
     log("Avvio ciclo")
@@ -2103,6 +2119,7 @@ def main():
     dati["oasi"] = [oasi(st) for st in CFG["oasi"]["stazioni"]]
     log("Rete cantonale OASI letta")
     dati["pluviometri"] = pluviometri(CFG.get("pluviometri_meteosvizzera"), dati["oasi"])
+    dati["radar"] = leggi_radar()
     sito = BASE / "sito" / "dati.json"
     vecchio = _leggi_json(sito)
     try:
