@@ -286,6 +286,7 @@
     .tabella.schede .c-prev::before { content: "Previsione UFAM 48 h: "; color: var(--muto); }
     .tabella.schede .c-prev span { white-space: normal !important; }
     /* pioggia: quattro cumulate affiancate */
+    #radar-bacini th, #radar-bacini td { padding-left: 5px; padding-right: 5px; }
     #oasi-pioggia.schede tr { grid-template-columns: repeat(4, 1fr); }
     #oasi-pioggia.schede .c-nome, #oasi-pioggia.schede .c-and, #oasi-pioggia.schede .c-nd { grid-column: 1 / -1; }
     #oasi-pioggia.schede .c-p { text-align: left; font-size: 16px; font-weight: 600; white-space: nowrap; }
@@ -408,11 +409,13 @@
 
   <section id="sez-oasi">
     <h2>Rete cantonale a monte<small>OASI / Ufficio dei corsi d'acqua; dati provvisori, latenza 30–60 min</small></h2>
-    <h3 style="font-size:14px;margin:8px 0 4px;color:var(--muto)">Pioggia per bacino</h3>
+    <h3 style="font-size:14px;margin:8px 0 4px;color:var(--muto)">Pioggia media sui bacini, radar <span id="radar-sub" style="font-weight:400"></span></h3>
+    <div class="scorri"><table class="tabella" id="radar-bacini"></table></div>
+    <h3 style="font-size:14px;margin:12px 0 4px;color:var(--muto)">Pioggia alle stazioni</h3>
     <div class="scorri"><table class="tabella schede" id="oasi-pioggia"></table></div>
     <h3 style="font-size:14px;margin:12px 0 4px;color:var(--muto)">Portate e livelli a monte</h3>
     <div class="scorri"><table class="tabella schede" id="oasi"></table></div>
-    <p class="nota">Fonti: Cantone Ticino, Ufficio dei corsi d'acqua, tramite OASI; pluviometro di Torricella / Crana: MeteoSvizzera. «≥» = nelle ultime 24 ore mancano misure, la somma è un minimo. Per queste stazioni non esistono gradi di pericolo ufficiali: leggere valore e andamento.</p>
+    <p class="nota">Fonti: Cantone Ticino, Ufficio dei corsi d'acqua, tramite OASI; pluviometro di Torricella / Crana e radar (CombiPrecip, corretto con i pluviometri): MeteoSvizzera; bacini fino alla foce: UFAM. «≥» = nelle ultime 24 ore mancano misure, la somma è un minimo. Per queste stazioni non esistono gradi di pericolo ufficiali: leggere valore e andamento.</p>
   </section>
 
   <footer>
@@ -829,7 +832,12 @@
     // riga supplementare visibile solo su schermo stretto: bacino e ora del rilevamento (in rosso se oltre 3 h)
     const rigaM = o => `<span class="solo-m blocco">${o.bacino ? o.bacino + " · " : ""}<span${o.eta_minuti > 180 ? ' class="vecchio-m"' : ""}>${o.rilevamento}, ${o.eta_minuti} min fa</span></span>`;
     const oa = (dati.oasi || []).filter(o => o.parametro !== "Prec");
-    const op = pluviometri();
+    const op = pluviometri(), ra = dati.radar;
+    const mmR = (b, h) => (b[`incompleta_${h}h`] && b[`pioggia_${h}h`] != null ? "≥ " : "") + d1(b[`pioggia_${h}h`]);
+    $("radar-sub").textContent = ra && ra.disponibile && !stantio ? `· mm, ora del radar ${ra.ora_locale}` : "";
+    $("radar-bacini").innerHTML = ra && ra.disponibile && !stantio
+      ? `<tr><th>Bacino</th><th class="num">1 h</th><th class="num">3 h</th><th class="num">6 h</th><th class="num">24 h</th><th class="num" title="Valore più alto in una cella di 1 km del bacino, ultima ora">Punta</th></tr>` + ra.bacini.map(b => `<tr><td>${b.nome} <small style="color:var(--muto)">${Math.round(b.area_km2)} km²</small></td><td class="num">${d1(b.pioggia_1h)}</td><td class="num">${mmR(b, 3)}</td><td class="num">${mmR(b, 6)}</td><td class="num"><b>${mmR(b, 24)}</b></td><td class="num">${d1(b.massimo_1h)}</td></tr>`).join("")
+      : `<tr><td style="color:var(--muto)">Radar non disponibile${ra && ra.motivo ? " – " + ra.motivo : ""}</td></tr>`;
     $("oasi-pioggia").innerHTML = `<tr><th>Stazione</th><th>Bacino</th><th class="num">1 h</th><th class="num">3 h</th><th class="num">6 h</th><th class="num">24 h</th><th>Rilevamento</th><th>Ultime 24 h</th></tr>` +
       op.map(o => o.disponibile
         ? `<tr><td class="c-nome">${o.nome}<br><small style="color:var(--muto)">${o.luogo}${rigaM(o)}</small></td><td class="c-bac">${t(o.bacino)}</td><td class="num c-p" data-e="1 h">${t(o.pioggia_1h)} mm</td><td class="num c-p" data-e="3 h">${t(o.pioggia_3h)} mm</td><td class="num c-p" data-e="6 h">${t(o.pioggia_6h)} mm</td><td class="num c-p" data-e="24 h"><b>${almeno(o)}${t(o.pioggia_24h)} mm</b></td><td class="c-ril"${o.eta_minuti > 180 ? ' style="color:var(--allarme)"' : ""}>${o.rilevamento}<br><small style="color:var(--muto)">${o.eta_minuti} min fa</small></td><td class="c-and">${barre(o.orarie_24h || [])}</td></tr>`

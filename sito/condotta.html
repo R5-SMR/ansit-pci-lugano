@@ -105,13 +105,19 @@
   .leaflet-interactive:focus { outline: none; }
 
   /* riquadri */
+  #radar-ctl { position: absolute; z-index: 900; right: 10px; bottom: 26px; width: 19em; max-width: calc(100% - 20px); background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+  #radar-ctl .riga { display: flex; align-items: center; gap: 8px; } #radar-ctl input { flex: 1; min-width: 0; margin: 0; accent-color: var(--testo); }
+  #radar-play { width: 34px; height: 34px; flex: none; cursor: pointer; background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; line-height: 1; } #radar-play:hover { border-color: var(--testo); }
+  #r-acque td { padding: .1em .2em; } #r-acque th { padding-left: .2em; padding-right: .2em; } #r-acque td:first-child { white-space: nowrap; } #r-acque .liv { min-width: 1.6em; height: 1.6em; } #r-acque svg.spark { width: 3em; }
+  #radar-ora.ko { color: var(--allarme); font-weight: 600; }
+  #radar-scala { display: flex; justify-content: space-between; gap: 4px; font-size: .84em; color: var(--muto); padding-top: 3px; } #radar-scala i { display: inline-block; width: .9em; height: .9em; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
   #riquadri { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .riq { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; min-height: 0; display: flex; flex-direction: column; }
   .riq h2 { font-size: 1.05em; margin: 0 0 5px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .riq h2 small { font-weight: 400; color: var(--muto); font-size: .82em; text-align: right; }
   .riq .corpo { overflow: auto; min-height: 0; }
-  #r-seguire { flex: 3; } #r-via { flex: 2; } #r-reg, #r-passi { flex: none; } #r-acque { flex: 1; min-height: 8em; }
+  #r-seguire { flex: 3; } #r-via { flex: 2; } #r-reg, #r-passi, #r-bac { flex: none; } #r-acque { flex: 1; min-height: 8em; }
   ul { list-style: none; margin: 0; padding: 0; }
   .voce { display: grid; grid-template-columns: 2.1em 1fr; gap: 8px; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--linea); background: none; padding: 7px 2px; align-items: start; }
   button.voce { cursor: pointer; } button.voce:hover { background: var(--sfondo); }
@@ -154,7 +160,7 @@
     header { grid-template-columns: 1fr; } nav, .azioni { justify-self: start; justify-content: flex-start; } nav { max-width: 100%; overflow-x: auto; }
     main { display: block; } #zona-mappa { height: 68vh; margin-bottom: 8px; }
     #riquadri { display: block; } .col + .col { margin-top: 8px; } .riq .corpo { overflow-x: auto; }
-    #legenda { max-width: calc(100% - 20px); bottom: 24px; font-size: .8em; }
+    #legenda { max-width: calc(100% - 20px); bottom: 24px; font-size: .8em; } #radar-ctl { bottom: 56px; }
   }
 </style>
 </head>
@@ -175,6 +181,7 @@
     <div id="mappa"></div>
     <div id="livelli"><button id="apri-livelli" type="button" aria-expanded="true"><span>Livelli</span><span id="freccia">–</span></button><div class="dentro" id="dentro"></div></div>
     <div id="sopra"></div>
+    <div id="radar-ctl" hidden><div id="radar-ora"></div><div class="riga"><button id="radar-play" type="button" aria-label="Avvia l'animazione del radar">▶</button><input id="radar-corsa" type="range" min="0" max="18" value="18" aria-label="Ora dell'immagine radar"></div><div id="radar-scala"></div></div>
     <div id="legenda"><span class="muto">Grado</span><span><i style="background:var(--l1)"></i>1</span><span><i style="background:var(--l2)"></i>2</span><span><i style="background:var(--l3)"></i>3</span><span><i style="background:var(--l4)"></i>4</span><span><i style="background:var(--l5)"></i>5</span><span><i style="background:var(--nd)"></i>n/d</span></div>
   </section>
   <div id="riquadri">
@@ -185,6 +192,7 @@
     </div>
     <div class="col">
       <section class="riq" id="r-reg"><h2>Regioni PCi <small>grado ufficiale più alto</small></h2><div class="corpo" id="regioni"></div></section>
+      <section class="riq" id="r-bac"><h2>Pioggia sui bacini <small id="s-bac"></small></h2><div class="corpo" id="bacini"></div></section>
       <section class="riq" id="r-acque"><h2>Corsi d'acqua e laghi <small>UFAM, ultime 8 ore</small></h2><div class="corpo" id="acque"></div></section>
     </div>
   </div>
@@ -240,14 +248,14 @@
 
   // ---- stato della vista: sta nell'indirizzo, così un collegamento apre sempre la stessa carta (utile per il proiettore)
   const LIV = [
-    ["Pericoli naturali", [["all", "Allerte MeteoSvizzera", '<i style="background:var(--l3);border-radius:2px"></i>'], ["peg", "Corsi d'acqua UFAM", '<i style="border:2px solid var(--testo);border-radius:50%">1</i>'], ["plu", "Pioggia misurata", '<i style="border:2px solid var(--acqua);border-radius:50%;transform:scale(.7)"></i>'], ["idr", "Riali e laghi, rete cantonale", '<i style="border:1.5px solid var(--acqua);border-radius:2px"></i>'], ["met", "Temperatura e vento", '<i style="border:1.5px solid var(--muto);border-radius:2px">°</i>'], ["ter", "Terremoti, 7 giorni", '<i style="border:2px dashed var(--testo);border-radius:50%"></i>']]],
+    ["Pericoli naturali", [["all", "Allerte MeteoSvizzera", '<i style="background:var(--l3);border-radius:2px"></i>'], ["peg", "Corsi d'acqua UFAM", '<i style="border:2px solid var(--testo);border-radius:50%">1</i>'], ["rad", "Radar precipitazioni", '<i style="background:#2a86c4;border-radius:2px"></i>'], ["plu", "Pioggia misurata", '<i style="border:2px solid var(--acqua);border-radius:50%;transform:scale(.7)"></i>'], ["idr", "Riali e laghi, rete cantonale", '<i style="border:1.5px solid var(--acqua);border-radius:2px"></i>'], ["met", "Temperatura e vento", '<i style="border:1.5px solid var(--muto);border-radius:2px">°</i>'], ["ter", "Terremoti, 7 giorni", '<i style="border:2px dashed var(--testo);border-radius:50%"></i>']]],
     ["Viabilità", [["tra", "Notizie di traffico", '<i style="background:#1b1f1d;color:#fff;border-radius:3px">A</i>'], ["pas", "Meteo sui passi", '<i style="background:var(--testo);color:var(--carta);border-radius:3px">▲</i>']]],
     ["Protezione civile", [["pdl", "Piazze di lavoro", '<i style="background:var(--pci);color:var(--carta);border-radius:3px">1</i>'], ["imp", "Impianti", '<i style="border:2px solid var(--pci);transform:rotate(45deg) scale(.75)"></i>'], ["pru", "Punti di raccolta d\'urgenza", '<i style="background:var(--testo);border-radius:50%;transform:scale(.6)"></i>']]],
     ["Confini", [["reg", "Regioni PCi", '<i style="border-top:3px solid var(--pci);height:0"></i>'], ["dis", "Distretti", '<i style="border-top:2px dashed var(--testo);height:0"></i>']]]
   ];
   const TUTTI = LIV.flatMap(g => g[1].map(x => x[0]));
-  const VISTE = {"Generale": ["all", "peg", "plu", "ter", "tra", "pdl", "reg"], "Acqua": ["all", "peg", "plu", "idr", "reg"], "Viabilità": ["tra", "pas", "met", "reg"], "Impiego": ["all", "peg", "tra", "pdl", "imp", "pru", "reg"]};
-  const vista = {l: new Set(VISTE.Generale), s: "grigio", t: matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro", a: "", v: null, p: false};
+  const VISTE = {"Generale": ["all", "peg", "plu", "ter", "tra", "pdl", "reg"], "Acqua": ["rad", "peg", "plu", "idr", "reg"], "Viabilità": ["tra", "pas", "met", "reg"], "Impiego": ["all", "peg", "tra", "pdl", "imp", "pru", "reg"]};
+  const vista = {l: new Set(VISTE.Generale), s: "grigio", t: matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro", a: "", v: null, p: false, r: false};
   (function leggi() {
     const h = new URLSearchParams(location.hash.slice(1));
     if (h.has("l")) vista.l = new Set(h.get("l").split(",").filter(k => TUTTI.includes(k)));
@@ -255,16 +263,16 @@
     if (["chiaro", "scuro"].includes(h.get("t"))) vista.t = h.get("t");
     vista.a = h.get("a") || "";
     const v = (h.get("v") || "").split(",").map(Number); if (v.length === 3 && v.every(x => Number.isFinite(x))) vista.v = v;
-    vista.p = h.get("p") === "1";
+    vista.p = h.get("p") === "1"; vista.r = h.get("r") === "1";
   })();
   function scrivi() {
     const h = new URLSearchParams({l: [...vista.l].join(","), s: vista.s, t: vista.t});
-    if (vista.a) h.set("a", vista.a); if (vista.v) h.set("v", vista.v.join(",")); if (vista.p) h.set("p", "1");
+    if (vista.a) h.set("a", vista.a); if (vista.v) h.set("v", vista.v.join(",")); if (vista.p) h.set("p", "1"); if (vista.r) h.set("r", "1");
     try { history.replaceState(null, "", "#" + h.toString().replace(/%2C/g, ",")); } catch (e) { /* file locale */ }
   }
 
   // ---- dati
-  let dati = null, stantio = true, impianti = null, pru = null, cantieri = null, cantieriOra = 0, geo = null, regioni = null, distretti = null, comuneReg = {};
+  let dati = null, stantio = true, impianti = null, pru = null, cantieri = null, cantieriOra = 0, geo = null, regioni = null, distretti = null, bacini = null, comuneReg = {};
   async function json(url) { const r = await fetch(url, {cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
   async function primo(...u) { let e; for (const x of u) { try { return await json(x); } catch (k) { e = k; } } throw e; }
   const eta = () => Math.round((Date.now() - new Date(dati.generato).getTime()) / 60000);
@@ -274,7 +282,7 @@
     try {
       const n = await primo(RAW + "sito/cantone.json?_=" + Date.now(), "cantone.json?_=" + Date.now());
       for (const p of n.pegel || []) if (!p.lat && PEGEL[p.id]) [p.lat, p.lon] = PEGEL[p.id];
-      dati = n; disegna();
+      dati = n; disegna(); caricaRadar();
     } catch (e) {
       if (dati) disegna(); else { $("stato").textContent = "Dati non raggiungibili"; $("banner").hidden = false; vuoti("Dati non raggiungibili."); }
     }
@@ -315,7 +323,7 @@
   // ---- carta
   let mappa = null, base = null, strati = {}, comuni = null, sfondoKo = false, casa = null, ultimoTocco = 0;
   const segno = (html, n) => L.divIcon({className: "", html, iconSize: n ? [n, n] : [0, 0]});
-  function inquadra() { if (!mappa) return; if (vista.v) mappa.setView([vista.v[0], vista.v[1]], vista.v[2]); else if (casa) { const c = $("livelli"), sx = innerWidth > 1000 && !c.classList.contains("chiuso") ? c.offsetWidth + 14 : 4; const b = L.latLngBounds(casa.getSouthWest(), casa.getNorthEast()); if (vista.l.has("pas")) Object.values(PASSI).forEach(p => b.extend(p)); mappa.fitBounds(b, {paddingTopLeft: [sx, 4], paddingBottomRight: [vista.l.has("pas") ? 60 : 4, 4]}); } }
+  function inquadra() { if (!mappa) return; if (vista.v) mappa.setView([vista.v[0], vista.v[1]], vista.v[2]); else if (casa) { const c = $("livelli"), sx = innerWidth > 1000 && !c.classList.contains("chiuso") ? c.offsetWidth + 14 : 4; const b = L.latLngBounds(casa.getSouthWest(), casa.getNorthEast()); if (vista.l.has("pas")) Object.values(PASSI).forEach(p => b.extend(p)); mappa.fitBounds(b, {paddingTopLeft: [sx, 4], paddingBottomRight: [vista.l.has("pas") ? 60 : 4, vista.l.has("rad") ? 118 : 4]}); } }
   function avviaMappa() {
     if (typeof L === "undefined") { $("mappa").innerHTML = '<p style="padding:5em 1em 1em 20em">La libreria della carta non è raggiungibile: restano validi i riquadri.</p>'; return; }
     const largo = matchMedia("(min-width: 1001px)").matches;
@@ -324,8 +332,8 @@
     L.control.zoom({position: "topright", zoomInTitle: "Ingrandisci", zoomOutTitle: "Riduci"}).addTo(mappa);
     const C = L.Control.extend({options: {position: "topright"}, onAdd() { const d = L.DomUtil.create("div", "leaflet-bar"); d.innerHTML = '<a href="#" role="button" title="Tutto il Cantone" aria-label="Tutto il Cantone">⌂</a>'; L.DomEvent.disableClickPropagation(d); d.firstChild.onclick = e => { e.preventDefault(); vista.v = null; inquadra(); scrivi(); }; return d; }});
     new C().addTo(mappa);
-    for (const [n, z] of [["comuni", 350], ["confini", 380]]) { mappa.createPane(n); mappa.getPane(n).style.zIndex = z; }
-    mappa.getPane("confini").style.pointerEvents = "none";
+    for (const [n, z] of [["comuni", 350], ["radar", 360], ["confini", 380]]) { mappa.createPane(n); mappa.getPane(n).style.zIndex = z; }
+    mappa.getPane("confini").style.pointerEvents = mappa.getPane("radar").style.pointerEvents = "none";
     if (geo) {
       comuni = L.geoJSON(geo, {pane: "comuni", style: {weight: .6}}).bindPopup(l => popComune(l.feature.properties), {maxWidth: 340}).addTo(mappa);
       casa = comuni.getBounds();
@@ -373,6 +381,7 @@
   function sopra() {
     const r = [];
     if (vista.a && vista.l.has("all")) r.push("Solo allerte: " + esc(vista.a));
+    if (vista.l.has("rad") && dati && !stantio && !radarOk()) r.push(radar ? "Radar non aggiornato" : "Radar non disponibile");
     if (sfondoKo) r.push("Sfondo swisstopo non raggiungibile");
     if (vista.l.has("pdl") && cantieri === null) r.push("Piazze di lavoro: elenco non raggiungibile");
     $("sopra").innerHTML = r.map(x => `<span>${x}</span>`).join("");
@@ -409,6 +418,7 @@
       L.geoJSON(regioni, {pane: "confini", interactive: false, style: {color: css("--pci"), weight: 3, fill: false}}).addTo(strati.reg);
       for (const f of regioni.features) L.marker(f.properties.etichetta, {interactive: false, zIndexOffset: -1000, icon: segno(`<div class="sigla">${esc(f.properties.sigla)}</div>`)}).addTo(strati.reg);
     }
+    if (bacini && vista.l.has("rad")) L.geoJSON(bacini, {pane: "confini", interactive: false, style: {color: css("--testo"), weight: 2, dashArray: "3 4", fill: false}}).addTo(strati.rad);
     if (distretti && vista.l.has("dis")) {
       L.geoJSON(distretti, {pane: "confini", interactive: false, style: {color: css("--testo"), weight: 2, dashArray: "6 4", fill: false}}).addTo(strati.dis);
       for (const f of distretti.features) L.marker(L.geoJSON(f).getBounds().getCenter(), {interactive: false, zIndexOffset: -1000, icon: segno(`<div class="distr">${esc(f.properties.nome)}</div>`)}).addTo(strati.dis);
@@ -449,17 +459,69 @@
       }
     }
     if (aperto && segni[aperto] && vista.l.has(segni[aperto]._strato)) segni[aperto].openPopup();
-    ordina(); sopra();
+    ordina(); disegnaRadar();
   }
   const pic = k => { const x = dati && dati.picchetto && dati.picchetto[k]; return x && x.disponibile && !stantio ? x : null; };
+
+  // ---- radar: intensità ogni 5 minuti (PRECIP) e pioggia media sui bacini (CombiPrecip)
+  const RADAR_VECCHIO = 40;          // minuti: oltre, l'immagine non viene più mostrata
+  const COLORI_RADAR = {chiaro: ["#a9d8ee", "#5fb3de", "#2a86c4", "#15589b", "#0d2f66", "#e6007e"], scuro: ["#24506b", "#2f7fa8", "#45b0dd", "#8fd8f5", "#e2f7ff", "#ff5fb4"]};
+  let radar = null, radarLut = null, radarI = -1, radarCorre = null, radarStrato = null;
+  const radarOra = i => Date.parse(radar.immagini[i].ora), radarEta = () => radar ? Math.round((Date.now() - radarOra(radar.immagini.length - 1)) / 60000) : null;
+  const radarOk = () => !!radar && radarEta() <= RADAR_VECCHIO;
+  const radarSintesi = () => { const r = dati && dati.radar; return r && r.disponibile && !stantio ? r : null; };
+  async function caricaRadar() {
+    const ora = dati && dati.radar && dati.radar.carta_ora; if (!ora || radar && radarOra(radar.immagini.length - 1) >= Date.parse(ora)) return disegnaRadar();
+    try { const n = await json(RAW + "archivio/stato/radar_carta.json?_=" + Date.now()); if (n && n.griglia && (n.immagini || []).length) { const fine = !radar || radarI === radar.immagini.length - 1; radar = n; if (fine || radarI >= n.immagini.length) radarI = n.immagini.length - 1; prepara(n.griglia); } } catch (e) { /* resta la lettura precedente, con la sua ora */ }
+    disegnaRadar(); cassetto();
+  }
+  // Coordinate svizzere LV95 dalle WGS84 (formule approssimate swisstopo, scarto di circa 1 m)
+  function lv95(lat, lon) { const p = (lat * 3600 - 169028.66) / 1e4, l = (lon * 3600 - 26782.5) / 1e4; return [2600072.37 + 211455.93 * l - 10938.51 * l * p - .36 * l * p * p - 44.54 * l ** 3, 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3]; }
+  function prepara(g) {              // per ogni punto dell'immagine sulla carta: quale cella della griglia radar
+    const N = 560, sud = 45.42, nord = 46.8, ovest = 7.93, est = 9.83, y = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)), y1 = y(nord), y0 = y(sud), idx = new Int32Array(N * N);
+    for (let r = 0; r < N; r++) { const la = (2 * Math.atan(Math.exp(y1 - (r + .5) / N * (y1 - y0))) - Math.PI / 2) * 180 / Math.PI;
+      for (let c = 0; c < N; c++) { const [E, Q] = lv95(la, ovest + (c + .5) / N * (est - ovest)), i = Math.floor((E - g.e0) / g.passo), k = Math.floor((g.n0 - Q) / g.passo); idx[r * N + c] = i >= 0 && i < g.colonne && k >= 0 && k < g.righe ? k * g.colonne + i : -1; } }
+    radarLut = {N, idx, limiti: [[sud, ovest], [nord, est]]};
+  }
+  function disegnaRadar() {
+    const on = vista.l.has("rad"), ok = on && radarOk() && !stantio && radarLut;
+    $("radar-ctl").hidden = !ok;
+    if (!ok) { if (radarStrato && mappa) { mappa.removeLayer(radarStrato); radarStrato = null; } if (!on || !radarOk()) ferma(); return sopra(); }
+    const im = radar.immagini[radarI], n = radar.immagini.length, colori = COLORI_RADAR[vista.t].map(h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)));
+    if (mappa) {
+      const {N, idx, limiti} = radarLut, cv = document.createElement("canvas"); cv.width = cv.height = N;
+      const x = cv.getContext("2d"), d = x.createImageData(N, N);
+      for (let i = 0; i < idx.length; i++) { const k = idx[i] < 0 ? 0 : +im.celle[idx[i]]; if (k > 0) { const q = colori[k - 1]; d.data[i * 4] = q[0]; d.data[i * 4 + 1] = q[1]; d.data[i * 4 + 2] = q[2]; d.data[i * 4 + 3] = k === 1 ? 130 : 185; } }
+      x.putImageData(d, 0, 0); const u = cv.toDataURL();
+      if (radarStrato) radarStrato.setUrl(u); else radarStrato = L.imageOverlay(u, limiti, {pane: "radar", interactive: false, attribution: "Radar: MeteoSvizzera"}).addTo(mappa);
+    }
+    const min = Math.round((Date.now() - radarOra(radarI)) / 60000);
+    $("radar-ora").innerHTML = `Radar <b>${ora(im.ora)}</b> · ${min} min fa`; $("radar-ora").className = min > 25 && radarI === n - 1 ? "ko" : "";
+    const s = $("radar-corsa"); s.max = n - 1; s.value = radarI; s.setAttribute("aria-valuetext", ora(im.ora));
+    $("radar-scala").innerHTML = COLORI_RADAR[vista.t].map((c, i) => `<span><i style="background:${c}"></i>${String(radar.griglia.classi[i]).replace(".", ",")}</span>`).join("") + "<span>mm/h</span>";
+    sopra();
+  }
+  function ferma() { clearTimeout(radarCorre); radarCorre = null; $("radar-play").textContent = "▶"; $("radar-play").setAttribute("aria-label", "Avvia l'animazione del radar"); }
+  function corri() {
+    $("radar-play").textContent = "❚❚"; $("radar-play").setAttribute("aria-label", "Ferma l'animazione del radar");
+    const passo = () => { if (!radarOk()) return ferma(); radarI = (radarI + 1) % radar.immagini.length; disegnaRadar(); if (radarCorre) radarCorre = setTimeout(passo, radarI === radar.immagini.length - 1 ? 2500 : 350); };
+    radarCorre = setTimeout(passo, 100);
+  }
+  $("radar-play").onclick = () => { if (radarCorre) { ferma(); radarI = radar.immagini.length - 1; disegnaRadar(); vista.r = false; } else { vista.r = true; corri(); } scrivi(); };
+  $("radar-corsa").oninput = e => { ferma(); vista.r = false; radarI = +e.target.value; disegnaRadar(); scrivi(); };
+  const almenoR = (r, h) => r[`incompleta_${h}h`] && num(r[`pioggia_${h}h`]) ? "≥ " : "";
+  function tabBacini() {
+    const r = radarSintesi(); $("s-bac").textContent = r ? "media, radar delle " + ora(r.ora) : "radar";
+    $("bacini").innerHTML = !r ? '<div class="avviso">Radar non disponibile.</div>' : `<table><tr><th>Bacino</th><th class="num">1 h</th><th class="num">3 h</th><th class="num">6 h</th><th class="num">24 h</th><th class="num" title="Valore più alto in una cella di 1 km del bacino, ultima ora">Punta, mm</th></tr>` + r.bacini.map(b => `<tr data-vai="bac:${esc(b.nome)}"><td><button type="button" class="nome-r">${esc(b.nome)}</button></td><td class="num"><b>${dec(b.pioggia_1h, 1)}</b></td>${[3, 6, 24].map(h => `<td class="num">${almenoR(b, h)}${dec(b[`pioggia_${h}h`], 1)}</td>`).join("")}<td class="num">${dec(b.massimo_1h, 1)}</td></tr>`).join("") + "</table>";
+  }
 
   // ---- cassetto dei livelli
   function cassetto() {
     const o = reti().filter(x => x.disponibile), via = pic("viabilita"), n = {
-      peg: dati && dati.pegel.filter(x => x.disponibile).length, plu: o.filter(x => x.parametro === "Prec").length, idr: o.filter(x => x.parametro !== "Prec").length, met: dati && Object.values(dati.misure).filter(x => x.disponibile).length,
+      peg: dati && dati.pegel.filter(x => x.disponibile).length, rad: radarOk() ? ora(radar.immagini[radar.immagini.length - 1].ora) : "n/d", plu: o.filter(x => x.parametro === "Prec").length, idr: o.filter(x => x.parametro !== "Prec").length, met: dati && Object.values(dati.misure).filter(x => x.disponibile).length,
       ter: pic("terremoti") ? pic("terremoti").eventi.length : "n/d", tra: via ? [...via.eventi, ...via.cantieri, ...via.lunga_durata].filter(v => v.stato !== "risolto").length : "n/d", pas: dati && dati.passi && dati.passi.disponibile ? dati.passi.punti.length : "n/d",
       pdl: cantieri === null ? "n/d" : pdlAttive().length, imp: impianti ? impianti.length : "n/d", pru: pru ? pru.length : "n/d"};
-    if (stantio) for (const k of ["peg", "plu", "idr", "met", "ter", "tra", "pas"]) n[k] = "n/d";
+    if (stantio) for (const k of ["peg", "rad", "plu", "idr", "met", "ter", "tra", "pas"]) n[k] = "n/d";
     const tipi = [...new Set(Object.values(dati && {...dati.allerte, ...dati.allerte_comuni} || {}).flatMap(a => (a.allerte || []).map(w => w.tipo)))].sort(); if (vista.a && !tipi.includes(vista.a)) tipi.push(vista.a);
     const ug = l => l.length === vista.l.size && l.every(k => vista.l.has(k));
     const fuoco = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f, su = $("dentro").scrollTop;
@@ -472,7 +534,7 @@
     const t = e.target; if (t.dataset.l) t.checked ? vista.l.add(t.dataset.l) : vista.l.delete(t.dataset.l);
     if (t.id === "tipo") { vista.a = t.value; if (vista.a) vista.l.add("all"); }
     if (t.id === "sf") { vista.s = t.value; sfondo(); }
-    carta(); cassetto(); scrivi(); if (t.dataset.l === "pas" && !ultimoTocco && !vista.v) inquadra();
+    carta(); cassetto(); scrivi(); if (["pas", "rad"].includes(t.dataset.l) && !ultimoTocco && !vista.v) inquadra();
   });
   $("dentro").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (!b) return; vista.l = new Set(VISTE[b.dataset.vista]); vista.a = ""; carta(); cassetto(); scrivi(); if (!vista.v) inquadra(); });
   function chiudi(c) { $("livelli").classList.toggle("chiuso", c); $("apri-livelli").setAttribute("aria-expanded", !c); $("freccia").textContent = c ? "+" : "–"; }
@@ -483,6 +545,7 @@
     if (!mappa) return; ultimoTocco = Date.now();
     if (innerWidth <= 1000) $("zona-mappa").scrollIntoView({block: "start"});
     if (k.startsWith("reg:")) { const f = regioni.features.find(x => x.properties.sigla === k.slice(4)); if (f) mappa.flyToBounds(L.geoJSON(f).getBounds(), {duration: .6}); return; }
+    if (k.startsWith("bac:")) { const f = bacini && bacini.features.find(x => x.properties.nome === k.slice(4)); if (!vista.l.has("rad")) { vista.l.add("rad"); carta(); cassetto(); scrivi(); } if (f) mappa.flyToBounds(L.geoJSON(f).getBounds(), {duration: .6}); return; }
     if (k.startsWith("tipo:")) { vista.a = k.slice(5); vista.l.add("all"); carta(); cassetto(); scrivi(); inquadra(); return; }
     let m = segni[k]; if (!m) return;
     if (!vista.l.has(m._strato)) { vista.l.add(m._strato); carta(); cassetto(); scrivi(); m = segni[k]; }
@@ -491,7 +554,7 @@
   document.addEventListener("click", e => { const x = e.target.closest("[data-vai]"); if (x) vai(x.dataset.vai); });
   const voce = (seg, t, d, k) => k ? `<li><button type="button" class="voce" data-vai="${esc(k)}">${seg}<span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span></button></li>` : `<li><div class="voce">${seg}<span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span></div></li>`;
   const altro = s => `<span class="liv altro">${s}</span>`;
-  function vuoti(t) { for (const k of ["seguire", "via", "regioni", "acque", "passi"]) $(k).innerHTML = `<div class="avviso">${t}</div>`; $("s-seguire").textContent = $("s-via").textContent = ""; }
+  function vuoti(t) { for (const k of ["seguire", "via", "regioni", "acque", "passi", "bacini"]) $(k).innerHTML = `<div class="avviso">${t}</div>`; $("s-seguire").textContent = $("s-via").textContent = ""; }
   function spark(s) {
     const v = (s || []).filter(num); if (v.length < 2) return "";
     let a = Math.min(...v), b = Math.max(...v); const c = (a + b) / 2, m = Math.max(b - a, Math.abs(c) * .04, .02); a = c - m / 2; b = c + m / 2;   // oscillazioni minime restano piatte
@@ -528,6 +591,7 @@
     // 4. pioggia misurata (soglie interne, senza grado)
     const forte = reti().filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && o.pioggia_1h >= PIOGGIA[1]).sort((a, b) => b.pioggia_1h - a.pioggia_1h);
     if (forte.length) r.push([forte[0].pioggia_1h >= PIOGGIA[2] ? 30 : 21, voce(altro("mm"), `Pioggia intensa misurata, fino a ${dec(forte[0].pioggia_1h, 1)} mm/h`, forte.slice(0, 6).map(o => `${esc(o.nome)} ${dec(o.pioggia_1h, 1)}`).join(", ") + (forte.length > 6 ? ` e altre ${forte.length - 6} stazioni` : "") + `<br>soglia interna ${PIOGGIA[1]} mm/h`, "oasi:" + forte[0].codice)]);
+    const rs = radarSintesi(); if (!rs) manca.push("radar"); else { const x = rs.bacini.filter(b => b.pioggia_1h >= PIOGGIA[1]).sort((a, b) => b.pioggia_1h - a.pioggia_1h); if (x.length) r.push([x[0].pioggia_1h >= PIOGGIA[2] ? 31 : 22, voce(altro("mm"), `Pioggia intensa sul bacino: ${x.map(b => `${esc(b.nome)} ${dec(b.pioggia_1h, 1)} mm`).join(", ")}`, `radar, media sul bacino nell'ultima ora; soglia interna ${PIOGGIA[1]} mm`, "bac:" + x[0].nome)]); }
     // 5. Alertswiss, viabilità, terremoti, incendio, siccità
     if (!dati.alertswiss || !dati.alertswiss.disponibile) manca.push("Alertswiss"); else for (const n of dati.alertswiss.notifiche) r.push([58, voce(altro("!"), esc(n.titolo), "Alertswiss" + (n.area ? " · " + esc(n.area) : ""))]);
     const via = pic("viabilita"); if (!via) manca.push("notizie di traffico"); else for (const v of [...via.eventi, ...via.cantieri]) if (v.stato === "in corso" && (v.gravita !== "disturbo")) r.push([v.gravita === "chiusura" ? (v.comprensorio ? 50 : 42) : (v.comprensorio ? 30 : 22), voce(altro(esc(v.strada)), `${esc(v.luogo)}: ${esc(v.situazione)}`, esc(v.direzione), puntoTraffico(v.luogo) ? "tra:" + v.id : null)]);
@@ -575,8 +639,8 @@
   function disegna() {
     stantio = vecchio(); testata();
     evidenze = stantio ? [] : (dati.evidenze || []).filter(e => Date.now() - Date.parse(e.ultimo) <= (dati.evidenza_durata_minuti || 60) * 60000);
-    if (stantio) vuoti("Dati non aggiornati: consultare le fonti ufficiali."); else { seguire(); tabRegioni(); tabVia(); tabAcque(); tabPassi(); }
-    const f = [["Allerte", Object.values(dati.allerte).some(a => a.disponibile)], ["UFAM", dati.pegel.some(p => p.disponibile)], ["OASI", dati.oasi.some(p => p.disponibile)], ["MeteoSvizzera", Object.values(dati.misure).some(p => p.disponibile)], ["Valanghe SLF", (dati.valanghe || {}).disponibile], ["Alertswiss", (dati.alertswiss || {}).disponibile], ["Traffico USTRA", !!pic("viabilita")], ["Terremoti SED", !!pic("terremoti")], ["Piazze di lavoro", cantieri !== null]];
+    if (stantio) vuoti("Dati non aggiornati: consultare le fonti ufficiali."); else { seguire(); tabRegioni(); tabVia(); tabAcque(); tabPassi(); tabBacini(); }
+    const f = [["Allerte", Object.values(dati.allerte).some(a => a.disponibile)], ["UFAM", dati.pegel.some(p => p.disponibile)], ["OASI", dati.oasi.some(p => p.disponibile)], ["MeteoSvizzera", Object.values(dati.misure).some(p => p.disponibile)], ["Radar", !!radarSintesi()], ["Valanghe SLF", (dati.valanghe || {}).disponibile], ["Alertswiss", (dati.alertswiss || {}).disponibile], ["Traffico USTRA", !!pic("viabilita")], ["Terremoti SED", !!pic("terremoti")], ["Piazze di lavoro", cantieri !== null]];
     $("fonti").innerHTML = "<span>Prototipo interno, non è un canale di allerta.</span>" + f.map(([n, ok]) => ok && (!stantio || n === "Piazze di lavoro") ? `<span>${n} ✓</span>` : `<b class="ko">${n}: non disponibile</b>`).join("");
     carta(); cassetto();
   }
@@ -600,9 +664,10 @@
   (async function () {
     tema(); schermo(vista.p, false); cassetto();
     const g = n => primo(n, RAW + "sito/" + n).catch(() => null);
-    [geo, regioni, distretti] = await Promise.all([g("comuni_ti.geojson"), g("regioni_pci.geojson"), g("distretti.geojson")]);
+    [geo, regioni, distretti, bacini] = await Promise.all([g("comuni_ti.geojson"), g("regioni_pci.geojson"), g("distretti.geojson"), g("bacini_radar.geojson")]);
     if (typeof L !== "undefined") assegnaComuni();
     avviaMappa(); await carica(); caricaPunti(); caricaCantieri(); caricaMessaggi();
+    const attesa = setInterval(() => { if (radarOk() || !vista.r) { clearInterval(attesa); if (vista.r && !radarCorre) corri(); } }, 1000);
     let ultimo = Date.now();
     const tutto = () => { ultimo = Date.now(); carica(); caricaCantieri(); caricaMessaggi(); if (!pru || !impianti) caricaPunti(); };
     setInterval(tutto, 120000); setInterval(caricaMessaggi, 60000);
