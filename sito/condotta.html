@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Carta di condotta · Quadro della situazione · PCi Lugano Città</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+<!-- PROTOTIPO: pagina a sé, legge soltanto i dati già raccolti da ANSIT (cantone.json, dati.json, pru_ti.json, messaggi e piazze di lavoro).
+     Regola dei colori: la scala 1–5 è riservata ai gradi ufficiali; viola = variazione rapida; grigio/blu = tutto il resto. -->
+<style>
+  :root {
+    --sfondo: #f3f4f2; --carta: #ffffff; --testo: #1b1f1d; --muto: #5c645f; --linea: #d8dcd9; --mappa: #e6e9e7;
+    --l1: #e4e8e5; --l2: #f5d442; --l3: #f08a1f; --l4: #d8322c; --l5: #7a1b3a;
+    --nd: repeating-linear-gradient(135deg,#dfe3e0 0 6px,#cfd4d0 6px 12px);
+    --allarme: #b3261e; --evidenza: #fff3c4; --ev: #7b2cbf; --pci: #1d5fa8; --acqua: #1f6f8b;
+    --base: clamp(13px, .82vw, 20px);
+  }
+  :root[data-tema="scuro"] {
+    color-scheme: dark;
+    --sfondo: #141715; --carta: #1e2320; --testo: #ecefed; --muto: #a2aaa5; --linea: #38403b; --mappa: #1a1e1c;
+    --l1: #2c332f; --evidenza: #4a3f12; --nd: repeating-linear-gradient(135deg,#2c332f 0 6px,#363d39 6px 12px);
+    --allarme: #e5574d; --ev: #c77dff; --pci: #7db8ff; --acqua: #6fc0dc;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--sfondo); color: var(--testo); font: var(--base)/1.35 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--pci); outline-offset: 1px; }
+  .muto { color: var(--muto); }
+
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 18px; padding: 8px 14px; background: var(--carta); border-bottom: 1px solid var(--linea); }
+  h1 { font-size: 1.5em; margin: 0; line-height: 1.15; }
+  h1 small { display: block; font-size: .56em; font-weight: 500; color: var(--muto); text-transform: uppercase; letter-spacing: .06em; }
+  .proto { display: inline-block; vertical-align: .25em; margin-left: .5em; font-size: .5em; font-weight: 700; padding: .15em .55em; border: 1px solid var(--muto); border-radius: 3px; color: var(--muto); }
+  #stato { color: var(--muto); font-size: .92em; font-variant-numeric: tabular-nums; }
+  nav { display: inline-flex; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+  nav a { padding: 7px 13px; font-weight: 600; text-decoration: none; color: var(--muto); white-space: nowrap; }
+  nav a + a { border-left: 1px solid var(--linea); }
+  nav a[aria-current] { background: var(--testo); color: var(--carta); }
+  .azioni { justify-self: end; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .azioni button { cursor: pointer; background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 10px; min-height: 34px; white-space: nowrap; }
+  .azioni button:hover { border-color: var(--testo); }
+
+  #messaggio .msg { padding: 8px 14px; font-size: 1.12em; border-left: 6px solid var(--muto); background: var(--carta); border-bottom: 1px solid var(--linea); }
+  #messaggio .attenzione { border-left-color: var(--l3); background: var(--evidenza); }
+  #messaggio .urgente { border-left-color: var(--l4); background: #b3261e; color: #fff; }
+  #messaggio small { margin-left: 10px; opacity: .85; }
+  #banner { background: #b3261e; color: #fff; font-weight: 700; text-align: center; padding: .4em; font-size: 1.15em; }
+
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 45%); gap: 8px; padding: 8px; }
+  #zona-mappa { position: relative; min-height: 0; border: 1px solid var(--linea); border-radius: 6px; overflow: hidden; }
+  #mappa { position: absolute; inset: 0; background: var(--mappa); font: inherit; }
+  :root[data-tema="scuro"] .sfondo-grigio { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.85); }
+
+  /* cassetto dei livelli */
+  #livelli { position: absolute; z-index: 1000; left: 10px; top: 10px; max-height: calc(100% - 60px); width: 17.5em; display: flex; flex-direction: column; background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  #livelli.chiuso { width: auto; }
+  #livelli.chiuso .dentro { display: none; }
+  #apri-livelli { cursor: pointer; border: 0; background: none; font-weight: 700; padding: 8px 12px; text-align: left; display: flex; gap: .8em; justify-content: space-between; min-height: 36px; }
+  .dentro { overflow: auto; padding: 0 10px 10px; border-top: 1px solid var(--linea); }
+  .dentro h3 { font-size: .85em; font-weight: 600; color: var(--muto); margin: .8em 0 .15em; }
+  .viste { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding-top: 8px; }
+  .viste button { cursor: pointer; border: 1px solid var(--linea); border-radius: 5px; background: var(--sfondo); padding: 5px; }
+  .viste button[aria-pressed="true"] { background: var(--testo); color: var(--carta); border-color: var(--testo); }
+  .dentro label { display: flex; align-items: center; gap: .5em; padding: .22em 0; cursor: pointer; }
+  .dentro label input { accent-color: var(--pci); margin: 0; width: 1.05em; height: 1.05em; flex: none; }
+  .dentro label .n { margin-left: auto; color: var(--muto); font-size: .88em; font-variant-numeric: tabular-nums; }
+  .dentro label i { flex: none; width: 1.15em; height: 1.15em; display: inline-grid; place-items: center; font-style: normal; font-size: .8em; font-weight: 700; }
+  .dentro select { width: 100%; margin: .15em 0 .2em; padding: 4px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 5px; }
+
+  #sopra { position: absolute; z-index: 900; right: 56px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; }
+  #sopra span { background: var(--testo); color: var(--carta); border-radius: 4px; padding: 3px 9px; font-weight: 600; font-size: .92em; }
+  #legenda { position: absolute; z-index: 900; left: 10px; bottom: 10px; background: var(--carta); border: 1px solid var(--linea); border-radius: 5px; padding: 4px 9px; display: flex; gap: .3em .9em; flex-wrap: wrap; font-size: .85em; max-width: calc(100% - 200px); }
+  #legenda i { display: inline-block; width: .95em; height: .95em; border-radius: 2px; vertical-align: -.12em; margin-right: .3em; border: 1px solid var(--linea); }
+
+  /* segni sulla carta */
+  .seg { display: grid; place-items: center; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .peg { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--testo); background: var(--carta); color: var(--testo); font-size: 13px; }
+  .peg.l2, .peg.l3 { color: #111; } .l2.peg { background: var(--l2); } .l3.peg { background: var(--l3); } .l4.peg { background: var(--l4); color: #fff; } .l5.peg { background: var(--l5); color: #fff; }
+  .peg.nd { background: var(--nd); color: var(--muto); }
+  .peg.ev, .val.ev { box-shadow: 0 0 0 4px var(--ev); }
+  .val { width: max-content; transform: translate(-50%, -50%); border: 1.5px solid var(--acqua); background: var(--carta); color: var(--testo); border-radius: 3px; padding: 2px 5px; font-size: 12px; font-weight: 600; }
+  .val.meteo { border-color: var(--muto); }
+  .val.p1 { background: #cfe6f5; border-color: #2b7bb0; color: #111; } .val.p2 { background: #4d9fd0; border-color: #1c5f8c; color: #111; } .val.p3 { background: #124a78; border-color: #0b3050; color: #fff; }
+  .val.vecchio { opacity: .55; border-style: dashed; }
+  .goccia { width: 9px; height: 9px; border-radius: 50%; background: var(--carta); border: 2px solid var(--acqua); }
+  .strada { width: 26px; height: 22px; border-radius: 4px; background: #1b1f1d; color: #fff; border: 1.5px solid #fff; font-size: 11px; }
+  .strada.chiusura { background: #fff; color: #b3261e; border: 3px solid #b3261e; border-radius: 50%; width: 28px; height: 28px; }
+  .strada.colonna { background: #fff; color: #1b1f1d; border: 2.5px solid #1b1f1d; }
+  .strada.lunga { opacity: .55; transform: scale(.82); }
+  .pdl { width: 26px; height: 26px; border-radius: 4px; background: var(--pci); color: var(--carta); border: 2px solid var(--carta); font-size: 13px; }
+  .imp { width: 18px; height: 18px; transform: rotate(45deg); background: var(--carta); border: 2.5px solid var(--pci); }
+  .passo { width: max-content; transform: translate(-50%, -50%); background: var(--testo); color: var(--carta); border-radius: 3px; padding: 2px 6px; font-size: 12px; }
+  .sigla { width: max-content; transform: translate(-50%, -50%); font-size: 17px; font-weight: 800; color: var(--pci); text-shadow: 0 0 3px var(--carta), 0 0 4px var(--carta), 0 0 6px var(--carta); }
+  .distr { width: max-content; transform: translate(-50%, -50%); font-size: 13px; font-weight: 700; color: var(--muto); text-shadow: 0 0 3px var(--carta), 0 0 4px var(--carta); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--carta); color: var(--testo); }
+  .leaflet-popup-content { font-size: 14px; line-height: 1.4; margin: 10px 14px; }
+  .leaflet-popup-content b.t { font-size: 1.08em; }
+  .leaflet-bar a { background: var(--carta); color: var(--testo); border-color: var(--linea); width: 36px !important; height: 36px !important; line-height: 36px !important; }
+  .leaflet-bar a:hover { background: var(--sfondo); color: var(--testo); }
+  .leaflet-control-attribution { background: var(--carta) !important; color: var(--muto); } .leaflet-control-attribution a { color: inherit; }
+  .leaflet-interactive:focus { outline: none; }
+
+  /* riquadri */
+  #riquadri { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .riq { background: var(--carta); border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; min-height: 0; display: flex; flex-direction: column; }
+  .riq h2 { font-size: 1.05em; margin: 0 0 5px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .riq h2 small { font-weight: 400; color: var(--muto); font-size: .82em; text-align: right; }
+  .riq .corpo { overflow: auto; min-height: 0; }
+  #r-seguire { flex: 3; } #r-via { flex: 2; } #r-reg, #r-passi { flex: none; } #r-acque { flex: 1; min-height: 8em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .voce { display: grid; grid-template-columns: 2.1em 1fr; gap: 8px; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--linea); background: none; padding: 7px 2px; align-items: start; }
+  button.voce { cursor: pointer; } button.voce:hover { background: var(--sfondo); }
+  li:first-child .voce { border-top: 0; }
+  .voce small { display: block; color: var(--muto); }
+  .liv { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; border-radius: 1em; font-weight: 700; color: #111; }
+  .liv.l1 { background: var(--l1); color: var(--muto); } .liv.l2 { background: var(--l2); } .liv.l3 { background: var(--l3); } .liv.l4 { background: var(--l4); color: #fff; } .liv.l5 { background: var(--l5); color: #fff; }
+  .liv.nd { background: var(--nd); color: var(--muto); font-size: .8em; }
+  .liv.altro { background: none; border: 1.5px solid var(--muto); color: var(--testo); }
+  .liv.ev { background: none; border: 2px solid var(--ev); color: var(--ev); }
+  table { width: 100%; border-collapse: collapse; }
+  th { white-space: normal; font-weight: 600; color: var(--muto); font-size: .84em; text-align: left; padding: 0 .35em .2em; vertical-align: bottom; }
+  td { border-top: 1px solid var(--linea); padding: .26em .35em; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; } td.num { white-space: nowrap; }
+  tr[data-vai] { cursor: pointer; } tr[data-vai]:hover td { background: var(--sfondo); }
+  tr.nostra td { font-weight: 700; }
+  .nome-r { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-weight: inherit; }
+  svg.spark { width: 4.6em; height: 1.4em; display: block; } svg.spark path { fill: none; stroke: var(--acqua); stroke-width: 2; }
+  .nota { color: var(--muto); font-size: .86em; margin: 6px 0 0; }
+  .avviso { background: var(--sfondo); border-radius: 5px; padding: 7px 9px; }
+  details summary { cursor: pointer; color: var(--muto); padding: 6px 0; }
+  footer { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 0 14px 7px; font-size: .84em; color: var(--muto); }
+  footer b.ko { color: var(--allarme); }
+
+  /* modalità proiettore */
+  body.schermo .azioni { grid-column: 3; }
+  body.schermo nav, body.schermo .azioni button:not(#b-schermo), body.schermo .proto { display: none; }
+  body.schermo header { padding: 5px 14px; }
+  body.schermo #livelli.chiuso { display: none; }
+  body.schermo .leaflet-control-zoom { display: none; }
+
+  @media (max-width: 1500px) and (min-width: 1001px) {
+    main { grid-template-columns: minmax(0, 1fr) 430px; }
+    #riquadri { display: block; overflow: auto; }
+    .col + .col { margin-top: 8px; }
+    .riq .corpo { overflow: visible; }
+  }
+  @media (max-width: 1000px) {
+    html, body { height: auto; } body { overflow: auto; }
+    header { grid-template-columns: 1fr; } nav, .azioni { justify-self: start; justify-content: flex-start; } nav { max-width: 100%; overflow-x: auto; }
+    main { display: block; } #zona-mappa { height: 68vh; margin-bottom: 8px; }
+    #riquadri { display: block; } .col + .col { margin-top: 8px; } .riq .corpo { overflow-x: auto; }
+    #legenda { max-width: calc(100% - 20px); bottom: 24px; font-size: .8em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><h1><small>Protezione civile Lugano Città</small>Carta di condotta<span class="proto">Prototipo</span></h1><div id="stato" role="status">Caricamento dei dati…</div></div>
+  <nav aria-label="Pagine"><a href="index.html">Regione Lugano Città</a><a href="cantone.html">Ticino</a><a href="picchetto.html">Picchetto</a><a href="condotta.html" aria-current="page">Carta di condotta</a></nav>
+  <div class="azioni">
+    <button id="b-tema" type="button">Sfondo scuro</button>
+    <button id="b-link" type="button" title="Copia l'indirizzo con livelli, inquadratura e aspetto attuali">Copia collegamento</button>
+    <button id="b-schermo" type="button">Modalità proiettore</button>
+  </div>
+</header>
+<div id="messaggio"></div>
+<div id="banner" hidden>DATI NON AGGIORNATI – considerare non disponibili e consultare le fonti ufficiali</div>
+<main>
+  <section id="zona-mappa" aria-label="Carta del Cantone Ticino">
+    <div id="mappa"></div>
+    <div id="livelli"><button id="apri-livelli" type="button" aria-expanded="true"><span>Livelli</span><span id="freccia">–</span></button><div class="dentro" id="dentro"></div></div>
+    <div id="sopra"></div>
+    <div id="legenda"><span class="muto">Grado</span><span><i style="background:var(--l1)"></i>1</span><span><i style="background:var(--l2)"></i>2</span><span><i style="background:var(--l3)"></i>3</span><span><i style="background:var(--l4)"></i>4</span><span><i style="background:var(--l5)"></i>5</span><span><i style="background:var(--nd)"></i>n/d</span></div>
+  </section>
+  <div id="riquadri">
+    <div class="col">
+      <section class="riq" id="r-seguire"><h2>Da seguire <small id="s-seguire"></small></h2><div class="corpo" id="seguire"></div></section>
+      <section class="riq" id="r-via"><h2>Viabilità <small id="s-via"></small></h2><div class="corpo" id="via"></div></section>
+      <section class="riq" id="r-passi"><h2>Meteo sui passi <small>prossime 24 ore</small></h2><div class="corpo" id="passi"></div></section>
+    </div>
+    <div class="col">
+      <section class="riq" id="r-reg"><h2>Regioni PCi <small>grado ufficiale più alto</small></h2><div class="corpo" id="regioni"></div></section>
+      <section class="riq" id="r-acque"><h2>Corsi d'acqua e laghi <small>UFAM, ultime 8 ore</small></h2><div class="corpo" id="acque"></div></section>
+    </div>
+  </div>
+</main>
+<footer id="fonti"></footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const RAW = "https://raw.githubusercontent.com/R5-SMR/ansit-pci-lugano/main/";
+  const VPS = "https://179-237-106-60.sslip.io/";
+  const OASI_VECCHIO = 180;          // minuti: oltre, il valore OASI resta visibile ma attenuato ed è escluso dalla sintesi
+  const RITORNO_MIN = 5;             // minuti senza toccare la carta, poi ritorno all'inquadratura scelta
+  const PIOGGIA = [3, 10, 20];       // mm/h, stesse soglie interne della pagina Ticino
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const num = v => typeof v === "number" && !Number.isNaN(v);
+  const dec = (v, n) => num(v) ? v.toLocaleString("it-CH", {minimumFractionDigits: n, maximumFractionDigits: n}).replace(/^[-−](0([.,]0+)?)$/, "$1") : "n/d";
+  const un = u => u === "m3/s" ? "m³/s" : u === "m s.l.m." ? "m" : esc(u);
+  const ora = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("it-CH", {hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich"}); };
+  const dataOra = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("it-CH", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich"}).replace(/(\d\d)[/.](\d\d)\.?,?\s+/, "$1.$2. "); };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const liv = (l, nd) => nd || l == null ? '<span class="liv nd">n/d</span>' : `<span class="liv l${l}">${l}</span>`;
+
+  // Posizioni non presenti nei dati (coordinate WGS84). Stazioni MeteoSvizzera e passi: punto della stazione o del valico.
+  const STAZIONI = {LUG: [46.0042, 8.9603], OTL: [46.1725, 8.7874], MAG: [46.1600, 8.9336], SBO: [45.8434, 8.9322], COM: [46.4594, 8.9354], PIO: [46.5147, 8.6880], CEV: [46.3205, 8.6031], ROE: [46.4431, 8.5131], CIM: [46.2011, 8.7908], GEN: [45.9276, 9.0178]};
+  const PASSI = {"San Gottardo": [46.5591, 8.5615], "Lucomagno": [46.5630, 8.8010], "Novena": [46.4775, 8.3870], "San Bernardino": [46.4955, 9.1705]};
+  // Le notizie di traffico non hanno coordinate: il punto si ricava dal nome del luogo ed è solo indicativo.
+  const LUOGHI = {
+    "Lugano Nord": [46.027, 8.9265], "Lugano Sud": [45.980, 8.929], "Lugano": [46.004, 8.951], "Melide": [45.956, 8.948], "Bissone": [45.954, 8.966], "Grancia": [45.969, 8.927], "Manno": [46.031, 8.919], "Bioggio": [46.014, 8.906], "Agno": [45.998, 8.899], "Ponte Tresa": [45.969, 8.858], "Gandria": [46.006, 9.002], "Cadro": [46.043, 8.988], "Taverne": [46.064, 8.929], "Mezzovico": [46.090, 8.919], "Sigirino": [46.080, 8.918], "Rivera": [46.123, 8.924], "Monte Ceneri": [46.140, 8.907], "Ceneri": [46.140, 8.907],
+    "Maroggia": [45.933, 8.971], "Melano": [45.923, 8.986], "Capolago": [45.903, 8.980], "Mendrisio": [45.868, 8.978], "Stabio": [45.851, 8.936], "Chiasso-Dogana commerciale": [45.838, 9.036], "Brogeda": [45.838, 9.036], "Chiasso": [45.835, 9.024],
+    "Bellinzona Nord": [46.219, 9.033], "Bellinzona Sud": [46.170, 8.984], "Bellinzona": [46.193, 9.023], "Camorino": [46.164, 9.004], "Giubiasco": [46.174, 9.009], "Arbedo": [46.213, 9.043], "Castione": [46.225, 9.043], "Biasca": [46.359, 8.970], "Cadenazzo": [46.151, 8.946],
+    "Locarno": [46.170, 8.797], "Aeroporto di Locarno": [46.162, 8.881], "Minusio": [46.178, 8.815], "Tenero": [46.178, 8.850], "Gordola": [46.182, 8.865], "Ascona": [46.156, 8.772], "Brissago": [46.120, 8.711], "Quartino": [46.153, 8.890], "Magadino": [46.148, 8.856], "Camedo": [46.154, 8.609], "Maggia": [46.248, 8.708], "Cevio": [46.318, 8.602],
+    "Bodio": [46.378, 8.910], "Giornico": [46.401, 8.874], "Lavorgo": [46.440, 8.841], "Faido": [46.478, 8.801], "Quinto": [46.511, 8.707], "Airolo": [46.529, 8.611], "Bedretto": [46.507, 8.513], "Acquarossa": [46.455, 8.940], "Olivone": [46.531, 8.942], "Passo del Lucomagno": [46.563, 8.801], "Passo della Novena": [46.4775, 8.387],
+    "Passo del San Gottardo": [46.559, 8.5615], "galleria del S. Gottardo": [46.597, 8.598], "Göschenen": [46.667, 8.587], "Andermatt": [46.636, 8.594], "Hospental": [46.619, 8.570], "Wassen": [46.706, 8.599], "Amsteg": [46.774, 8.671], "Erstfeld": [46.819, 8.650],
+    "Roveredo": [46.238, 9.123], "Grono": [46.249, 9.148], "Lostallo": [46.313, 9.196], "Soazza": [46.367, 9.222], "Mesocco": [46.393, 9.233], "Galleria del San Bernardino": [46.495, 9.180], "Passo del San Bernardino": [46.4955, 9.1705], "San Bernardino": [46.463, 9.193]
+  };
+  const NOMI = Object.keys(LUOGHI).sort((a, b) => b.length - a.length);
+  function puntoTraffico(testo) {
+    let r = " " + String(testo || "") + " "; const p = [];
+    for (const n of NOMI) {
+      const re = new RegExp("(^|[^\\p{L}-])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}-])", "iu");
+      if (re.test(r)) { p.push(LUOGHI[n]); r = r.replace(re, " · "); }
+      if (p.length === 2) break;
+    }
+    return p.length ? [p.reduce((s, x) => s + x[0], 0) / p.length, p.reduce((s, x) => s + x[1], 0) / p.length] : null;
+  }
+
+  // ---- stato della vista: sta nell'indirizzo, così un collegamento apre sempre la stessa carta (utile per il proiettore)
+  const LIV = [
+    ["Pericoli naturali", [["all", "Allerte MeteoSvizzera", '<i style="background:var(--l3);border-radius:2px"></i>'], ["peg", "Corsi d'acqua UFAM", '<i style="border:2px solid var(--testo);border-radius:50%">1</i>'], ["plu", "Pioggia, rete cantonale", '<i style="border:2px solid var(--acqua);border-radius:50%;transform:scale(.7)"></i>'], ["idr", "Riali e laghi, rete cantonale", '<i style="border:1.5px solid var(--acqua);border-radius:2px"></i>'], ["met", "Temperatura e vento", '<i style="border:1.5px solid var(--muto);border-radius:2px">°</i>'], ["ter", "Terremoti, 7 giorni", '<i style="border:2px dashed var(--testo);border-radius:50%"></i>']]],
+    ["Viabilità", [["tra", "Notizie di traffico", '<i style="background:#1b1f1d;color:#fff;border-radius:3px">A</i>'], ["pas", "Meteo sui passi", '<i style="background:var(--testo);color:var(--carta);border-radius:3px">▲</i>']]],
+    ["Protezione civile", [["pdl", "Piazze di lavoro", '<i style="background:var(--pci);color:var(--carta);border-radius:3px">1</i>'], ["imp", "Impianti", '<i style="border:2px solid var(--pci);transform:rotate(45deg) scale(.75)"></i>'], ["pru", "Punti di raccolta d\'urgenza", '<i style="background:var(--testo);border-radius:50%;transform:scale(.6)"></i>']]],
+    ["Confini", [["reg", "Regioni PCi", '<i style="border-top:3px solid var(--pci);height:0"></i>'], ["dis", "Distretti", '<i style="border-top:2px dashed var(--testo);height:0"></i>']]]
+  ];
+  const TUTTI = LIV.flatMap(g => g[1].map(x => x[0]));
+  const VISTE = {"Generale": ["all", "peg", "plu", "ter", "tra", "pdl", "reg"], "Acqua": ["all", "peg", "plu", "idr", "reg"], "Viabilità": ["tra", "pas", "met", "reg"], "Impiego": ["all", "peg", "tra", "pdl", "imp", "pru", "reg"]};
+  const vista = {l: new Set(VISTE.Generale), s: "grigio", t: matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro", a: "", v: null, p: false};
+  (function leggi() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.has("l")) vista.l = new Set(h.get("l").split(",").filter(k => TUTTI.includes(k)));
+    if (["grigio", "foto", "nessuno"].includes(h.get("s"))) vista.s = h.get("s");
+    if (["chiaro", "scuro"].includes(h.get("t"))) vista.t = h.get("t");
+    vista.a = h.get("a") || "";
+    const v = (h.get("v") || "").split(",").map(Number); if (v.length === 3 && v.every(x => Number.isFinite(x))) vista.v = v;
+    vista.p = h.get("p") === "1";
+  })();
+  function scrivi() {
+    const h = new URLSearchParams({l: [...vista.l].join(","), s: vista.s, t: vista.t});
+    if (vista.a) h.set("a", vista.a); if (vista.v) h.set("v", vista.v.join(",")); if (vista.p) h.set("p", "1");
+    try { history.replaceState(null, "", "#" + h.toString().replace(/%2C/g, ",")); } catch (e) { /* file locale */ }
+  }
+
+  // ---- dati
+  let dati = null, stantio = true, impianti = null, pru = null, cantieri = null, cantieriOra = 0, geo = null, regioni = null, distretti = null, comuneReg = {};
+  async function json(url) { const r = await fetch(url, {cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+  async function primo(...u) { let e; for (const x of u) { try { return await json(x); } catch (k) { e = k; } } throw e; }
+  const eta = () => Math.round((Date.now() - new Date(dati.generato).getTime()) / 60000);
+  const vecchio = () => !dati || !(eta() <= (dati.dati_stantii_minuti || 30));
+
+  async function carica() {
+    try {
+      const n = await primo(RAW + "sito/cantone.json?_=" + Date.now(), "cantone.json?_=" + Date.now());
+      dati = n; disegna();
+    } catch (e) {
+      if (dati) disegna(); else { $("stato").textContent = "Dati non raggiungibili"; $("banner").hidden = false; vuoti("Dati non raggiungibili."); }
+    }
+  }
+  async function caricaPunti() {
+    if (!impianti) try { impianti = ((await primo(RAW + "sito/dati.json", "dati.json")).punti || {}).impianti || []; } catch (e) { impianti = null; }
+    if (!pru) try { pru = (await json(RAW + "archivio/stato/pru_ti.json")).punti || null; } catch (e) { pru = null; }
+    carta(); cassetto();
+  }
+  async function caricaCantieri() {
+    try { const d = await json(VPS + "cantieri.json?_=" + Date.now()); if (Array.isArray(d.cantieri)) { cantieri = d.cantieri; cantieriOra = Date.now(); } } catch (e) { if (Date.now() - cantieriOra > 600000) cantieri = null; }
+    if (dati) disegna(); else carta();
+  }
+  const pdlAttive = () => { const g = new Intl.DateTimeFormat("sv-SE", {timeZone: "Europe/Zurich"}).format(new Date()); return (cantieri || []).filter(c => c && num(c.lat) && num(c.lon) && String(c.fino || "") >= g); };
+  async function caricaMessaggi() {
+    let m = null; try { m = await json(VPS + "messaggio.json?_=" + Date.now()); } catch (e) { return; }
+    const l = (Array.isArray(m.messaggi) ? m.messaggi : m.testo ? [m] : []).filter(x => x && x.testo && !(x.scade && Date.parse(x.scade) <= Date.now()));
+    $("messaggio").innerHTML = l.map(x => `<div class="msg ${["attenzione", "urgente"].includes(x.livello) ? x.livello : ""}"><b>${esc(x.testo)}</b><small>${esc(x.autore)} · ${esc(x.aggiornato_locale)}${x.scade_locale ? " · fino a " + esc(x.scade_locale) : ""}</small></div>`).join("");
+    if (mappa) mappa.invalidateSize();
+  }
+
+  // ---- geometria
+  const anello = (lon, lat, an) => { let d = false; for (let i = 0, j = an.length - 1; i < an.length; j = i++) { const [xi, yi] = an[i], [xj, yj] = an[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) d = !d; } return d; };
+  const dentro = (lat, lon, f) => { const g = f.geometry, p = g.type === "Polygon" ? [g.coordinates] : g.coordinates; return p.some(q => anello(lon, lat, q[0]) && !q.slice(1).some(b => anello(lon, lat, b))); };
+  const regioneDi = (lat, lon) => { const f = regioni && regioni.features.find(x => dentro(lat, lon, x)); return f ? f.properties.sigla : null; };
+  function assegnaComuni() {     // Comune -> Regione PCi: maggioranza dei punti di una griglia interna al Comune
+    if (!geo || !regioni) return;
+    for (const f of geo.features) {
+      const b = L.geoJSON(f).getBounds(), n = {}, k = 7;
+      for (let i = 1; i < k; i++) for (let j = 1; j < k; j++) {
+        const la = b.getSouth() + (b.getNorth() - b.getSouth()) * i / k, lo = b.getWest() + (b.getEast() - b.getWest()) * j / k;
+        if (dentro(la, lo, f)) { const s = regioneDi(la, lo); if (s) n[s] = (n[s] || 0) + 1; }
+      }
+      const m = Object.entries(n).sort((x, y) => y[1] - x[1])[0]; if (m) comuneReg[f.properties.nome] = m[0];
+    }
+  }
+
+  // ---- carta
+  let mappa = null, base = null, strati = {}, comuni = null, sfondoKo = false, casa = null, ultimoTocco = 0;
+  const segno = (html, n) => L.divIcon({className: "", html, iconSize: n ? [n, n] : [0, 0]});
+  function inquadra() { if (!mappa) return; if (vista.v) mappa.setView([vista.v[0], vista.v[1]], vista.v[2]); else if (casa) { const c = $("livelli"), sx = innerWidth > 1000 && !c.classList.contains("chiuso") ? c.offsetWidth + 14 : 4; mappa.fitBounds(casa, {paddingTopLeft: [sx, 4], paddingBottomRight: [4, 4]}); } }
+  function avviaMappa() {
+    if (typeof L === "undefined") { $("mappa").innerHTML = '<p style="padding:5em 1em 1em 20em">La libreria della carta non è raggiungibile: restano validi i riquadri.</p>'; return; }
+    const largo = matchMedia("(min-width: 1001px)").matches;
+    mappa = L.map("mappa", {zoomSnap: .25, zoomControl: false, scrollWheelZoom: largo, minZoom: 7, maxZoom: 17}).setView([46.3, 8.8], 9);
+    mappa.attributionControl.setPrefix("");
+    L.control.zoom({position: "topright", zoomInTitle: "Ingrandisci", zoomOutTitle: "Riduci"}).addTo(mappa);
+    const C = L.Control.extend({options: {position: "topright"}, onAdd() { const d = L.DomUtil.create("div", "leaflet-bar"); d.innerHTML = '<a href="#" role="button" title="Tutto il Cantone" aria-label="Tutto il Cantone">⌂</a>'; L.DomEvent.disableClickPropagation(d); d.firstChild.onclick = e => { e.preventDefault(); vista.v = null; inquadra(); scrivi(); }; return d; }});
+    new C().addTo(mappa);
+    for (const [n, z] of [["comuni", 350], ["confini", 380]]) { mappa.createPane(n); mappa.getPane(n).style.zIndex = z; }
+    mappa.getPane("confini").style.pointerEvents = "none";
+    if (geo) {
+      comuni = L.geoJSON(geo, {pane: "comuni", style: {weight: .6}}).bindPopup(l => popComune(l.feature.properties), {maxWidth: 340}).addTo(mappa);
+      casa = comuni.getBounds();
+    }
+    for (const k of TUTTI) strati[k] = L.layerGroup();
+    const tocco = () => { ultimoTocco = Date.now(); };
+    ["mousedown", "touchstart", "wheel", "keydown"].forEach(e => $("zona-mappa").addEventListener(e, tocco, {passive: true, capture: true}));
+    setInterval(() => { if (ultimoTocco && Date.now() - ultimoTocco > RITORNO_MIN * 60000 && !document.querySelector(".leaflet-popup")) { ultimoTocco = 0; inquadra(); } }, 20000);
+    new ResizeObserver(() => { mappa.invalidateSize(); if (!ultimoTocco) inquadra(); }).observe($("mappa"));
+    sfondo(); inquadra();
+  }
+  function sfondo() {
+    if (!mappa) return;
+    if (base) { mappa.removeLayer(base); base = null; } sfondoKo = false;
+    if (vista.s !== "nessuno") {
+      const [id, cls] = vista.s === "foto" ? ["ch.swisstopo.swissimage", ""] : ["ch.swisstopo.pixelkarte-grau", "sfondo-grigio"];
+      base = L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${id}/default/current/3857/{z}/{x}/{y}.jpeg`, {attribution: "© swisstopo", maxZoom: 17, className: cls});
+      let ok = 0, ko = 0;
+      base.on("tileload", () => { ok++; if (sfondoKo) { sfondoKo = false; sopra(); } }).on("tileerror", () => { if (++ko > 5 && !ok && !sfondoKo) { sfondoKo = true; sopra(); } });
+      base.addTo(mappa);
+    }
+    sopra();
+  }
+  function sopra() {
+    const r = [];
+    if (vista.a && vista.l.has("all")) r.push("Solo allerte: " + esc(vista.a));
+    if (sfondoKo) r.push("Sfondo swisstopo non raggiungibile");
+    if (vista.l.has("pdl") && cantieri === null) r.push("Piazze di lavoro: elenco non raggiungibile");
+    $("sopra").innerHTML = r.map(x => `<span>${x}</span>`).join("");
+  }
+  const allReg = r => (dati && dati.allerte && dati.allerte[r]) || {};
+  const livAll = a => !vista.a ? a.livello_max : Math.max(1, ...(a.allerte || []).filter(w => w.tipo === vista.a).map(w => w.livello || 1));
+  function popComune(p) {
+    const a = allReg(p.regione), nd = stantio || !a.disponibile;
+    return `<b class="t">${esc(p.nome)}</b><br>Regione PCi ${esc(comuneReg[p.nome] || "n/d")} · distretto ${esc(p.distretto)}<br>` +
+      (nd ? "Allerte: n/d" : `Allerte MeteoSvizzera per ${esc(p.regione)}: grado <b>${a.livello_max}</b>` + (a.allerte || []).map(w => `<br>• ${esc(w.tipo)}, grado ${w.livello}, ${dataOra(w.dal)} – ${dataOra(w.al)}`).join(""));
+  }
+  const evDi = (...k) => evidenze.find(e => k.includes(e.chiave));
+  let evidenze = [], segni = {};
+
+  function carta() {
+    if (!mappa) return;
+    const aperto = mappa._popup && mappa._popup.isOpen() && mappa._popup._source && mappa._popup._source._chiave;
+    segni = {};
+    for (const k of TUTTI) { strati[k].clearLayers(); vista.l.has(k) ? strati[k].addTo(mappa) : mappa.removeLayer(strati[k]); }
+    const metti = (k, chiave, lat, lon, icona, tip, pop, z) => {
+      const m = L.marker([lat, lon], {icon: icona, zIndexOffset: z || 0, title: "", alt: tip, keyboard: true}).bindTooltip(esc(tip)).bindPopup(pop, {maxWidth: 340});
+      m._chiave = chiave; m._strato = k; m.addTo(strati[k]); segni[chiave] = m; return m;
+    };
+    // Comuni colorati secondo l'allerta
+    if (comuni) comuni.eachLayer(l => {
+      const p = l.feature.properties, a = allReg(p.regione), on = vista.l.has("all"), nd = stantio || !a.disponibile, g = nd ? null : livAll(a);
+      const nudo = vista.s === "nessuno" || sfondoKo;
+      l.setStyle({color: css(nudo ? "--muto" : "--carta"), weight: nudo ? .7 : .6, opacity: nudo ? .5 : .9, dashArray: on && nd ? "4 3" : null,
+        fillColor: on && !nd ? css("--l" + g) : css("--carta"), fillOpacity: on && !nd && g >= 2 ? .55 : nudo ? .75 : .08});
+    });
+    if (regioni && vista.l.has("reg")) {
+      L.geoJSON(regioni, {pane: "confini", interactive: false, style: {color: css("--pci"), weight: 3, fill: false}}).addTo(strati.reg);
+      for (const f of regioni.features) L.marker(f.properties.etichetta, {interactive: false, zIndexOffset: -1000, icon: segno(`<div class="sigla">${esc(f.properties.sigla)}</div>`)}).addTo(strati.reg);
+    }
+    if (distretti && vista.l.has("dis")) {
+      L.geoJSON(distretti, {pane: "confini", interactive: false, style: {color: css("--testo"), weight: 2, dashArray: "6 4", fill: false}}).addTo(strati.dis);
+      for (const f of distretti.features) L.marker(L.geoJSON(f).getBounds().getCenter(), {interactive: false, zIndexOffset: -1000, icon: segno(`<div class="distr">${esc(f.properties.nome)}</div>`)}).addTo(strati.dis);
+    }
+    for (const p of pru || []) if (num(p.lat)) { const m = L.circleMarker([p.lat, p.lon], {radius: 4.5, color: css("--carta"), weight: 1.2, fillColor: css("--testo"), fillOpacity: 1}).bindTooltip("PRU " + esc(p.nome)).bindPopup(`<b class="t">Punto di raccolta d'urgenza</b><br>${esc(p.nome)}<br>${esc(p.indirizzo)}, ${esc(p.localita)}<br>Comune di ${esc(p.comune)}`).addTo(strati.pru); m._chiave = "pru:" + p.id; }
+    for (const p of impianti || []) metti("imp", "imp:" + p.nome, p.lat, p.lon, segno('<div class="imp"></div>', 18), p.nome, `<b class="t">${esc(p.nome)}</b><br>${esc(p.tipo)} PCi · ${esc(p.comune)}${p.nota ? "<br>" + esc(p.nota) : ""}`);
+    pdlAttive().forEach((c, i) => metti("pdl", "pdl:" + i, c.lat, c.lon, segno(`<div class="seg pdl">${i + 1}</div>`, 26), "PdL " + (i + 1) + ": " + c.nome, `<b class="t">Piazza di lavoro ${i + 1}: ${esc(c.nome)}</b><br>fino al ${esc(String(c.fino).split("-").reverse().join("."))}${c.nota ? "<br>" + esc(c.nota) : ""}`, 900));
+    if (dati) {
+      for (const p of dati.pegel || []) if (p.lat) {
+        const nd = stantio || !p.disponibile, e = evDi("ufam:" + p.id, "grado:" + p.id);
+        metti("peg", "peg:" + p.id, p.lat, p.lon, segno(`<div class="seg peg ${nd ? "nd" : p.livello != null ? "l" + p.livello : ""} ${e ? "ev" : ""}">${nd ? "?" : p.livello != null ? p.livello : "·"}</div>`, 24), `${p.nome}, ${p.luogo}: ${nd ? "n/d" : dec(p.valore, 2) + " " + un(p.unita)}`,
+          `<b class="t">${esc(p.nome)}, ${esc(p.luogo)}</b><br>` + (nd ? "Dato non disponibile" : `${dec(p.valore, 2)} ${un(p.unita)}, ${esc(p.trend_8h || "")}<br>${p.livello != null ? "Grado " + p.livello : "Grado n/d: soglie mancanti"}${p.soglie ? ` · grado 2 da ${p.soglie["2"]}, grado 3 da ${p.soglie["3"]}` : ""}${p.previsione && p.previsione.disponibile ? `<br>Previsione 48 h: mediana ${dec(p.previsione.mediana_48h, 1)}, scenario peggiore ${dec(p.previsione.peggiore_48h, 1)}` : ""}${e ? `<br><b style="color:var(--ev)">${esc(e.testo)}</b>` : ""}`) + '<br><span class="muto">Fonte: UFAM</span>', 700);
+      }
+      if (!stantio) {
+        for (const o of dati.oasi || []) {
+          if (!o.disponibile || !o.lat) continue;
+          const v = o.eta_minuti > OASI_VECCHIO, r = o.parametro === "Prec", mm = o.pioggia_1h;
+          const coda = `<br>Rilevamento ${esc(o.rilevamento)}${v ? " – dato vecchio" : ""}${o.provvisorio ? ", provvisorio" : ""}<br><span class="muto">Fonte: OASI, ${esc(o.proprietario)}</span>`;
+          if (r) metti("plu", "oasi:" + o.codice, o.lat, o.lon, mm > 0 ? segno(`<div class="val ${v ? "vecchio" : mm >= PIOGGIA[2] ? "p3" : mm >= PIOGGIA[1] ? "p2" : mm >= PIOGGIA[0] ? "p1" : ""}">${dec(mm, 1)}</div>`) : segno('<div class="goccia"></div>', 9), `${o.nome}: ${dec(mm, 1)} mm/h`, `<b class="t">${esc(o.nome)}</b> (${esc(o.luogo)})<br>1 h: ${dec(mm, 1)} mm · 3 h: ${dec(o.pioggia_3h, 1)} mm · 24 h: ${dec(o.pioggia_24h, 1)} mm${coda}`, mm > 0 ? 400 : 0);
+          else metti("idr", "oasi:" + o.codice, o.lat, o.lon, segno(`<div class="val ${v ? "vecchio" : ""}">${esc(o.nome)} ${dec(o.valore, 2)}</div>`), `${o.nome}, ${o.luogo}: ${dec(o.valore, 2)} ${un(o.unita)}`, `<b class="t">${esc(o.nome)}, ${esc(o.luogo)}</b><br>${dec(o.valore, 2)} ${un(o.unita)}, ${esc(o.trend_8h || "")}${coda}`, 200);
+        }
+        for (const [id, m] of Object.entries(dati.misure || {})) if (m.disponibile && STAZIONI[id]) {
+          const e = evDi("vento:" + id);
+          metti("met", "met:" + id, ...STAZIONI[id], segno(`<div class="val meteo ${e ? "ev" : ""}">${dec(m.temperatura, 0)}° · ${dec(m.raffica_kmh, 0)} km/h</div>`), `${m.nome}: ${dec(m.temperatura, 1)} °C, raffica ${dec(m.raffica_kmh, 0)} km/h`, `<b class="t">${esc(m.nome)}</b><br>${dec(m.temperatura, 1)} °C · umidità ${dec(m.umidita, 0)} %<br>Vento ${dec(m.vento_kmh, 0)} km/h, raffica ${dec(m.raffica_kmh, 0)} km/h<br>Pioggia 1 h ${dec(m.pioggia_1h, 1)} mm, 24 h ${dec(m.pioggia_24h, 1)} mm<br><span class="muto">MeteoSvizzera, rilevamento ${esc(String(m.rilevamento || "").slice(-5))} UTC</span>`, 300);
+        }
+        if (dati.passi && dati.passi.disponibile) for (const p of dati.passi.punti || []) if (PASSI[p.nome]) metti("pas", "pas:" + p.nome, ...PASSI[p.nome], segno(`<div class="passo">${esc(p.nome)} ${dec(p.temperatura_ora, 0)}°</div>`), p.nome, `<b class="t">${esc(p.nome)}</b> (${p.quota} m)<br>Prossime 24 ore: ${dec(p.tmin, 0)} / ${dec(p.tmax, 0)} °C<br>Raffica massima ${dec(p.raffica_max, 0)} km/h, scenario alto ${dec(p.raffica_alta_max, 0)} km/h<br>Precipitazione ${dec(p.precipitazione_mm, 1)} mm<br><span class="muto">Previsione MeteoSvizzera. Non indica se il passo è aperto.</span>`, 500);
+        const via = pic("viabilita");
+        if (via) { const visti = {};
+          [...via.eventi, ...via.cantieri, ...via.lunga_durata].forEach(v => {
+            if (v.stato === "risolto") return;
+            const p = puntoTraffico(v.luogo); if (!p) return;
+            const k = p.map(x => x.toFixed(3)).join(), n = visti[k] = (visti[k] || 0) + 1;     // più notizie nello stesso punto: affiancate
+            metti("tra", "tra:" + v.id, p[0], p[1] + (n - 1) * .012, segno(`<div class="seg strada ${esc(v.gravita)} ${via.lunga_durata.includes(v) || v.stato === "previsto" ? "lunga" : ""}">${esc(v.strada)}</div>`, 26), `${v.strada} ${v.luogo}: ${v.situazione}`, `<b class="t">${esc(v.strada)} ${esc(v.luogo)}</b><br>${esc(v.situazione)}${v.limitazione ? ", " + esc(v.limitazione) : ""}<br>${esc(v.direzione)}<br>${esc(v.stato)} · ${esc(v.durata)}${v.raccomandazione ? "<br>" + esc(v.raccomandazione) : ""}<br><span class="muto">Posizione indicativa, ricavata dal nome del luogo. Fonte: USTRA</span>`, v.gravita === "chiusura" ? 1000 : 600);
+          }); }
+        const ter = pic("terremoti");
+        if (ter) (ter.eventi || []).forEach((e, i) => { if (!num(e.lat)) return;
+          const m = L.circleMarker([e.lat, e.lon], {radius: 6 + Math.max(0, e.magnitudo) * 4, color: css("--testo"), weight: 2, dashArray: "3 3", fillColor: css("--testo"), fillOpacity: .12}).bindTooltip(`M ${dec(e.magnitudo, 1)} ${esc(e.luogo)}`).bindPopup(`<b class="t">Terremoto, magnitudo ${dec(e.magnitudo, 1)}</b><br>${esc(e.luogo)} · ${esc(e.ora_locale)}<br>Profondità ${dec(e.profondita_km, 0)} km<br><span class="muto">Fonte: SED</span>`).addTo(strati.ter); m._chiave = "ter:" + i; m._strato = "ter"; segni["ter:" + i] = m; });
+      }
+    }
+    if (aperto && segni[aperto] && vista.l.has(segni[aperto]._strato)) segni[aperto].openPopup();
+    sopra();
+  }
+  const pic = k => { const x = dati && dati.picchetto && dati.picchetto[k]; return x && x.disponibile && !stantio ? x : null; };
+
+  // ---- cassetto dei livelli
+  function cassetto() {
+    const o = (dati && dati.oasi || []).filter(x => x.disponibile), via = pic("viabilita"), n = {
+      peg: dati && dati.pegel.filter(x => x.disponibile).length, plu: o.filter(x => x.parametro === "Prec").length, idr: o.filter(x => x.parametro !== "Prec").length, met: dati && Object.values(dati.misure).filter(x => x.disponibile).length,
+      ter: pic("terremoti") ? pic("terremoti").eventi.length : "n/d", tra: via ? [...via.eventi, ...via.cantieri, ...via.lunga_durata].filter(v => v.stato !== "risolto").length : "n/d", pas: dati && dati.passi && dati.passi.disponibile ? dati.passi.punti.length : "n/d",
+      pdl: cantieri === null ? "n/d" : pdlAttive().length, imp: impianti ? impianti.length : "n/d", pru: pru ? pru.length : "n/d"};
+    if (stantio) for (const k of ["peg", "plu", "idr", "met", "ter", "tra", "pas"]) n[k] = "n/d";
+    const tipi = [...new Set(Object.values(dati && dati.allerte || {}).flatMap(a => (a.allerte || []).map(w => w.tipo)))].sort(); if (vista.a && !tipi.includes(vista.a)) tipi.push(vista.a);
+    const ug = l => l.length === vista.l.size && l.every(k => vista.l.has(k));
+    const fuoco = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f, su = $("dentro").scrollTop;
+    $("dentro").innerHTML = `<div class="viste">${Object.entries(VISTE).map(([k, l]) => `<button type="button" data-vista="${k}" data-f="v${k}" aria-pressed="${ug(l)}">${k}</button>`).join("")}</div>` +
+      LIV.map(([t, v]) => `<h3>${t}</h3>` + v.map(([k, nome, s]) => `<label><input type="checkbox" data-l="${k}" data-f="${k}" ${vista.l.has(k) ? "checked" : ""}>${s}<span>${nome}</span>${n[k] != null ? `<span class="n">${n[k]}</span>` : ""}</label>` + (k === "all" ? `<select data-f="tipo" id="tipo" aria-label="Tipo di allerta"><option value="">Tutti i tipi di allerta</option>${tipi.map(x => `<option ${x === vista.a ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>` : "")).join("")).join("") +
+      `<h3>Sfondo</h3><select id="sf" data-f="sf" aria-label="Sfondo della carta">${[["grigio", "Carta nazionale in grigio"], ["foto", "Foto aerea"], ["nessuno", "Nessuno"]].map(([k, x]) => `<option value="${k}" ${k === vista.s ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+    $("dentro").scrollTop = su; if (fuoco) { const e = $("dentro").querySelector(`[data-f="${fuoco}"]`); if (e) e.focus({preventScroll: true}); }
+  }
+  $("dentro").addEventListener("change", e => {
+    const t = e.target; if (t.dataset.l) t.checked ? vista.l.add(t.dataset.l) : vista.l.delete(t.dataset.l);
+    if (t.id === "tipo") { vista.a = t.value; if (vista.a) vista.l.add("all"); }
+    if (t.id === "sf") { vista.s = t.value; sfondo(); }
+    carta(); cassetto(); scrivi();
+  });
+  $("dentro").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (!b) return; vista.l = new Set(VISTE[b.dataset.vista]); vista.a = ""; carta(); cassetto(); scrivi(); });
+  function chiudi(c) { $("livelli").classList.toggle("chiuso", c); $("apri-livelli").setAttribute("aria-expanded", !c); $("freccia").textContent = c ? "+" : "–"; }
+  $("apri-livelli").onclick = () => { chiudi(!$("livelli").classList.contains("chiuso")); if (!ultimoTocco && !vista.v) inquadra(); };
+
+  // ---- riquadri
+  function vai(k) {
+    if (!mappa) return; ultimoTocco = Date.now();
+    if (innerWidth <= 1000) $("zona-mappa").scrollIntoView({block: "start"});
+    if (k.startsWith("reg:")) { const f = regioni.features.find(x => x.properties.sigla === k.slice(4)); if (f) mappa.flyToBounds(L.geoJSON(f).getBounds(), {duration: .6}); return; }
+    if (k.startsWith("tipo:")) { vista.a = k.slice(5); vista.l.add("all"); carta(); cassetto(); scrivi(); inquadra(); return; }
+    let m = segni[k]; if (!m) return;
+    if (!vista.l.has(m._strato)) { vista.l.add(m._strato); carta(); cassetto(); scrivi(); m = segni[k]; }
+    mappa.flyTo(m.getLatLng(), Math.max(mappa.getZoom(), k.startsWith("ter:") ? 9 : 12), {duration: .6}); m.openPopup();
+  }
+  document.addEventListener("click", e => { const x = e.target.closest("[data-vai]"); if (x) vai(x.dataset.vai); });
+  const voce = (seg, t, d, k) => k ? `<li><button type="button" class="voce" data-vai="${esc(k)}">${seg}<span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span></button></li>` : `<li><div class="voce">${seg}<span><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span></div></li>`;
+  const altro = s => `<span class="liv altro">${s}</span>`;
+  function vuoti(t) { for (const k of ["seguire", "via", "regioni", "acque", "passi"]) $(k).innerHTML = `<div class="avviso">${t}</div>`; $("s-seguire").textContent = $("s-via").textContent = ""; }
+  function spark(s) {
+    const v = (s || []).filter(num); if (v.length < 2) return "";
+    let a = Math.min(...v), b = Math.max(...v); const c = (a + b) / 2, m = Math.max(b - a, Math.abs(c) * .04, .02); a = c - m / 2; b = c + m / 2;   // oscillazioni minime restano piatte
+    return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${v.map((x, i) => (i ? "L" : "M") + (i * 100 / (v.length - 1)).toFixed(1) + " " + (26 - (x - a) * 24 / (b - a)).toFixed(1)).join("")}"/></svg>`;
+  }
+
+  function seguire() {
+    const r = [], manca = [];
+    // 1. variazioni rapide
+    for (const e of evidenze) { const [t, id] = e.chiave.split(":"); r.push([e.livello === "critica" ? 60 : 35, voce('<span class="liv ev">▲</span>', esc(e.testo), `variazione rapida, dalle ${ora(e.dal)}; soglie di prova`, t === "vento" ? "met:" + id : "peg:" + id)]); }
+    // 2. allerte ufficiali, raggruppate per tipo e grado
+    const g = {}, all = Object.entries(dati.allerte || {}), ko = all.filter(([, a]) => !a.disponibile).map(([n]) => n);
+    if (ko.length) manca.push(ko.length === all.length ? "allerte MeteoSvizzera" : "allerte per " + ko.join(", "));
+    for (const [n, a] of all) if (a.disponibile) for (const w of a.allerte || []) if (w.livello >= 2) { const k = w.tipo + "|" + w.livello; (g[k] = g[k] || {w, reg: []}).reg.push(n); }
+    for (const {w, reg} of Object.values(g)) {
+      let d = `${reg.map(esc).join(", ")}<br>${dataOra(w.dal)} – ${dataOra(w.al)}`;
+      const v = dati.valanghe; if (/valangh/i.test(w.tipo) && v && v.disponibile && Date.parse(v.valido_fino_iso) > Date.now()) { const p = [...new Set(v.regioni.filter(x => x.grado === w.livello).flatMap(x => x.problemi || []))]; if (p.length) d += `<br>SLF: ${p.map(esc).join(", ")}`; }
+      r.push([w.livello * 12, voce(liv(w.livello), `${esc(w.tipo)}${w.preallerta ? " (preallerta)" : ""}`, d, "tipo:" + w.tipo)]);
+    }
+    // 3. corsi d'acqua: grado attuale o atteso
+    if (!dati.pegel.some(p => p.disponibile)) manca.push("corsi d'acqua UFAM");
+    for (const p of dati.pegel) if (p.disponibile) {
+      const f = p.previsione && p.previsione.disponibile ? p.previsione.grado_peggiore_48h : null;
+      if (p.livello >= 2) r.push([p.livello * 12 + 1, voce(liv(p.livello), `${esc(p.nome)}, ${esc(p.luogo)}`, `${dec(p.valore, 1)} ${un(p.unita)}, ${esc(p.trend_8h || "")}`, "peg:" + p.id)]);
+      else if (f >= 2) r.push([20, voce(altro("≈"), `${esc(p.nome)}, ${esc(p.luogo)}: grado ${f} possibile`, "scenario peggiore UFAM nelle prossime 48 ore", "peg:" + p.id)]);
+    }
+    // 4. pioggia misurata (soglie interne, senza grado)
+    const forte = (dati.oasi || []).filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && o.pioggia_1h >= PIOGGIA[1]).sort((a, b) => b.pioggia_1h - a.pioggia_1h);
+    if (forte.length) r.push([forte[0].pioggia_1h >= PIOGGIA[2] ? 30 : 21, voce(altro("mm"), `Pioggia intensa misurata, fino a ${dec(forte[0].pioggia_1h, 1)} mm/h`, forte.slice(0, 6).map(o => `${esc(o.nome)} ${dec(o.pioggia_1h, 1)}`).join(", ") + (forte.length > 6 ? ` e altre ${forte.length - 6} stazioni` : "") + `<br>soglia interna ${PIOGGIA[1]} mm/h`, "oasi:" + forte[0].codice)]);
+    // 5. Alertswiss, viabilità, terremoti, incendio, siccità
+    if (!dati.alertswiss || !dati.alertswiss.disponibile) manca.push("Alertswiss"); else for (const n of dati.alertswiss.notifiche) r.push([58, voce(altro("!"), esc(n.titolo), "Alertswiss" + (n.area ? " · " + esc(n.area) : ""))]);
+    const via = pic("viabilita"); if (!via) manca.push("notizie di traffico"); else for (const v of [...via.eventi, ...via.cantieri]) if (v.stato === "in corso" && (v.gravita !== "disturbo")) r.push([v.gravita === "chiusura" ? (v.comprensorio ? 50 : 42) : (v.comprensorio ? 30 : 22), voce(altro(esc(v.strada)), `${esc(v.luogo)}: ${esc(v.situazione)}`, esc(v.direzione), puntoTraffico(v.luogo) ? "tra:" + v.id : null)]);
+    const ter = pic("terremoti"); if (!ter) manca.push("terremoti"); else ter.eventi.forEach((e, i) => { if (e.naturale && e.magnitudo >= (ter.soglia_avvertibile || 2.5)) r.push([26 + e.magnitudo * 5, voce(altro("M"), `Terremoto ${dec(e.magnitudo, 1)}, ${esc(e.luogo)}`, esc(e.ora_locale), "ter:" + i)]); });
+    const inc = pic("incendio"); if (!inc) manca.push("incendio di bosco"); else { const x = inc.regioni.filter(q => q.livello >= 2); if (x.length) r.push([23, voce(altro("🔥"), "Incendio di bosco: misure in vigore", x.map(q => `${esc(q.nome)}: ${esc(q.breve)}`).join("<br>"))]); }
+    const sic = pic("siccita"); if (!sic) manca.push("siccità"); else { const x = sic.regioni.filter(q => q.allerta >= 2); if (x.length) { const m = Math.max(...x.map(q => q.allerta)); r.push([m * 12 - 2, voce(liv(m), "Siccità", x.map(q => `${esc(q.nome)}: grado ${q.allerta}`).join(", "))]); } }
+    const rad = dati.picchetto && dati.picchetto.radioattivita; if (!rad || !rad.disponibile) manca.push("radioattività");
+    r.sort((a, b) => b[0] - a[0]);
+    $("s-seguire").textContent = r.length ? "dal più rilevante" : "";
+    $("seguire").innerHTML = (r.length ? `<ul>${r.map(x => x[1]).join("")}</ul>` : '<div class="avviso">Nessun elemento da seguire nelle fonti disponibili.</div>') +
+      (manca.length ? `<p class="nota"><b>Non verificabile ora:</b> ${manca.map(esc).join(", ")}.</p>` : "");
+  }
+
+  function tabRegioni() {
+    if (!regioni) { $("regioni").innerHTML = '<div class="avviso">Confini delle regioni non raggiungibili.</div>'; return; }
+    const via = pic("viabilita");
+    $("regioni").innerHTML = `<table><tr><th>Regione</th><th>Allerte</th><th>Acque</th><th class="num">Pioggia<br>mm/h, max</th><th class="num">Traffico<br>in corso</th></tr>` + [...regioni.features].sort((a, b) => a.properties.sigla.localeCompare(b.properties.sigla)).map(f => {
+      const s = f.properties.sigla, reg = [...new Set((geo ? geo.features : []).filter(c => comuneReg[c.properties.nome] === s).map(c => c.properties.regione))], a = reg.map(allReg), ok = a.filter(x => x.disponibile && x.livello_max != null);
+      const pg = dati.pegel.filter(p => p.disponibile && p.livello != null && dentroR(p, s)), pi = dati.oasi.filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && num(o.pioggia_1h) && dentroR(o, s));
+      const tr = via ? via.eventi.filter(v => { if (v.stato !== "in corso") return false; const p = puntoTraffico(v.luogo); return p && regioneDi(...p) === s; }).length : null;
+      return `<tr data-vai="reg:${s}" class="${s === "R5" ? "nostra" : ""}"><td><button type="button" class="nome-r">${s} ${esc(f.properties.nome)}</button></td><td>${liv(ok.length ? Math.max(...ok.map(x => x.livello_max)) : null)}${ok.length && ok.length < a.length ? "*" : ""}</td><td>${pg.length ? liv(Math.max(...pg.map(p => p.livello))) : '<span class="muto">n/d</span>'}</td><td class="num">${pi.length ? dec(Math.max(...pi.map(o => o.pioggia_1h)), 1) : "n/d"}</td><td class="num">${tr == null ? "n/d" : tr}</td></tr>`;
+    }).join("") + "</table>";
+  }
+  const cache = {}; const dentroR = (o, s) => { const k = o.lat + "," + o.lon; if (!(k in cache)) cache[k] = regioneDi(o.lat, o.lon); return cache[k] === s; };
+
+  function tabVia() {
+    const via = pic("viabilita"); if (!via) { $("via").innerHTML = '<div class="avviso">Notizie di traffico non disponibili.</div>'; $("s-via").textContent = ""; return; }
+    const ev = via.eventi.filter(v => v.stato !== "risolto"), riga = v => voce(altro(esc(v.strada)), `${esc(v.luogo)}`, `${esc(v.situazione)}${v.limitazione ? ", " + esc(v.limitazione) : ""}${v.stato === "previsto" ? " · previsto" : ""}`, puntoTraffico(v.luogo) ? "tra:" + v.id : null);
+    $("s-via").textContent = "USTRA, lette alle " + ora(via.letto);
+    const aperto = $("via").querySelector("details"), o = aperto && aperto.open;
+    $("via").innerHTML = (ev.length ? `<ul>${ev.map(riga).join("")}</ul>` : '<div class="avviso">Nessun evento segnalato in Ticino e sugli accessi.</div>') +
+      (via.cantieri.length ? `<ul style="margin-top:4px">${via.cantieri.map(riga).join("")}</ul>` : "") +
+      (via.lunga_durata.length ? `<details ${o ? "open" : ""}><summary>Restrizioni di lunga durata (${via.lunga_durata.length})</summary><ul>${via.lunga_durata.map(riga).join("")}</ul></details>` : "");
+  }
+  function tabAcque() {
+    $("acque").innerHTML = `<table><tr><th>Stazione</th><th class="num">Valore</th><th>Andamento</th><th>Grado</th></tr>` + dati.pegel.map(p => p.disponibile
+      ? `<tr data-vai="peg:${esc(p.id)}"><td><button type="button" class="nome-r">${esc(p.nome)}</button> <span class="muto">${esc(p.luogo)}</span></td><td class="num">${dec(p.valore, p.parametro === "P" ? 2 : 1)} ${un(p.unita)}</td><td>${spark(p.serie_8h)}</td><td>${liv(p.livello)}</td></tr>`
+      : `<tr><td>${esc(p.nome)} <span class="muto">${esc(p.luogo)}</span></td><td class="num muto">n/d</td><td></td><td>${liv(null)}</td></tr>`).join("") + "</table>";
+  }
+  function tabPassi() {
+    const p = dati.passi; if (!p || !p.disponibile) { $("passi").innerHTML = '<div class="avviso">Previsione per i passi non disponibile.</div>'; return; }
+    $("passi").innerHTML = `<table><tr><th>Passo</th><th class="num">°C min / max</th><th class="num">Raffica km/h</th><th class="num">Precip. mm</th></tr>${p.punti.map(x => `<tr data-vai="pas:${esc(x.nome)}"><td><button type="button" class="nome-r">${esc(x.nome)}</button></td><td class="num">${dec(x.tmin, 0)} / ${dec(x.tmax, 0)}</td><td class="num">${dec(x.raffica_max, 0)}</td><td class="num">${dec(x.precipitazione_mm, 1)}</td></tr>`).join("")}</table><p class="nota">Previsione MeteoSvizzera: non indica se il passo è aperto.</p>`;
+  }
+  function testata() { const e = eta(); $("stato").textContent = `Aggiornato ${dati.generato_locale} (${e} min fa)`; $("banner").hidden = !stantio; }
+  function disegna() {
+    stantio = vecchio(); testata();
+    evidenze = stantio ? [] : (dati.evidenze || []).filter(e => Date.now() - Date.parse(e.ultimo) <= (dati.evidenza_durata_minuti || 60) * 60000);
+    if (stantio) vuoti("Dati non aggiornati: consultare le fonti ufficiali."); else { seguire(); tabRegioni(); tabVia(); tabAcque(); tabPassi(); }
+    const f = [["Allerte", Object.values(dati.allerte).some(a => a.disponibile)], ["UFAM", dati.pegel.some(p => p.disponibile)], ["OASI", dati.oasi.some(p => p.disponibile)], ["MeteoSvizzera", Object.values(dati.misure).some(p => p.disponibile)], ["Valanghe SLF", (dati.valanghe || {}).disponibile], ["Alertswiss", (dati.alertswiss || {}).disponibile], ["Traffico USTRA", !!pic("viabilita")], ["Terremoti SED", !!pic("terremoti")], ["Piazze di lavoro", cantieri !== null]];
+    $("fonti").innerHTML = "<span>Prototipo interno, non è un canale di allerta.</span>" + f.map(([n, ok]) => ok && (!stantio || n === "Piazze di lavoro") ? `<span>${n} ✓</span>` : `<b class="ko">${n}: non disponibile</b>`).join("");
+    carta(); cassetto();
+  }
+
+  // ---- aspetto, collegamento, proiettore
+  function tema() { document.documentElement.dataset.tema = vista.t; $("b-tema").textContent = vista.t === "scuro" ? "Sfondo chiaro" : "Sfondo scuro"; }
+  $("b-tema").onclick = () => { vista.t = vista.t === "scuro" ? "chiaro" : "scuro"; tema(); carta(); scrivi(); };
+  $("b-link").onclick = async () => {
+    if (mappa) { const c = mappa.getCenter(); vista.v = [c.lat.toFixed(4), c.lng.toFixed(4), mappa.getZoom()].map(Number); }
+    scrivi(); let ok = false; try { await navigator.clipboard.writeText(location.href); ok = true; } catch (e) { ok = false; }
+    $("b-link").textContent = ok ? "Copiato" : "Copia l'indirizzo in alto"; setTimeout(() => { $("b-link").textContent = "Copia collegamento"; }, 2500);
+  };
+  function schermo(on, utente) {
+    vista.p = on; document.body.classList.toggle("schermo", on); chiudi(on || innerWidth <= 1000); $("b-schermo").textContent = on ? "Esci" : "Modalità proiettore";
+    if (utente) { try { if (on) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* non consentito */ } scrivi(); }
+  }
+  $("b-schermo").onclick = () => schermo(!vista.p, true);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && vista.p) schermo(false, false), scrivi(); });
+
+  // ---- avvio
+  (async function () {
+    tema(); schermo(vista.p, false); cassetto();
+    const g = n => primo(n, RAW + "sito/" + n).catch(() => null);
+    [geo, regioni, distretti] = await Promise.all([g("comuni_ti.geojson"), g("regioni_pci.geojson"), g("distretti.geojson")]);
+    if (typeof L !== "undefined") assegnaComuni();
+    avviaMappa(); await carica(); caricaPunti(); caricaCantieri(); caricaMessaggi();
+    let ultimo = Date.now();
+    const tutto = () => { ultimo = Date.now(); carica(); caricaCantieri(); caricaMessaggi(); if (!pru || !impianti) caricaPunti(); };
+    setInterval(tutto, 120000); setInterval(caricaMessaggi, 60000);
+    setInterval(() => { if (dati) vecchio() !== stantio ? disegna() : testata(); }, 30000);
+    const torna = () => { if (document.visibilityState === "visible" && Date.now() - ultimo > 60000) tutto(); };
+    document.addEventListener("visibilitychange", torna); addEventListener("focus", torna); addEventListener("online", torna);
+  })();
+})();
+</script>
+</body>
+</html>
