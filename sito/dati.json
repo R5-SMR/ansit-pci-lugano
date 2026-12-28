@@ -1,6 +1,6 @@
 {
- "generato": "2026-12-28T08:11:16+00:00",
- "generato_locale": "28.12.2026 09:11",
+ "generato": "2026-12-28T08:16:54+00:00",
+ "generato_locale": "28.12.2026 09:16",
  "regione": "Consorzio Protezione Civile Regione Lugano Città (R5)",
  "dati_stantii_minuti": 30,
  "comuni": [
@@ -26,7 +26,7 @@
    "stazione": "LUG",
    "nome": "Lugano",
    "rilevamento": "28.12.2026 08:00",
-   "eta_minuti": 11,
+   "eta_minuti": 16,
    "temperatura": 4.9,
    "umidita": 68.8,
    "pioggia_10min": 0.0,
@@ -157,7 +157,7 @@
    "stazione": "GEN",
    "nome": "Monte Generoso",
    "rilevamento": "28.12.2026 08:00",
-   "eta_minuti": 11,
+   "eta_minuti": 16,
    "temperatura": -0.7,
    "umidita": 97.2,
    "pioggia_10min": null,
@@ -369,25 +369,304 @@
  },
  "pegel": [
   {
-   "disponibile": false,
-   "motivo": "valore non trovato nelle risposte",
+   "disponibile": true,
    "id": "2321",
    "nome": "Cassarate",
-   "luogo": "Pregassona"
+   "luogo": "Pregassona",
+   "tipo": "fiume",
+   "parametro": "Q",
+   "unita": "m3/s",
+   "previsione": null,
+   "ritmo": {
+    "eta_minuti": 16,
+    "delta_1h": -0.016,
+    "in_salita": false,
+    "grado_successivo": 2,
+    "soglia_successiva": 40.0,
+    "scala": 40.0
+   },
+   "valore": 2.0,
+   "livello": 1,
+   "soglie": {
+    "2": 40,
+    "3": 80,
+    "4": 120,
+    "5": 170
+   },
+   "lat": 46.0177,
+   "lon": 8.9625,
+   "trend_8h": "stabile",
+   "serie_8h": [
+    2.0,
+    1.95,
+    1.93,
+    1.92,
+    2.02,
+    2.05,
+    2.1,
+    2.1,
+    2.06,
+    2.08,
+    2.05,
+    2.0,
+    1.93,
+    1.92,
+    1.95,
+    1.98,
+    1.97,
+    2.05,
+    2.08,
+    2.06,
+    2.06,
+    2.05,
+    2.03,
+    2.03,
+    2.03,
+    2.05,
+    2.13,
+    2.2,
+    2.18,
+    2.11,
+    2.13,
+    2.06,
+    2.03,
+    2.03,
+    2.02,
+    2.02,
+    2.03,
+    2.05,
+    2.08,
+    2.08,
+    2.03,
+    1.98,
+    1.95,
+    1.97,
+    1.95,
+    1.97,
+    1.98,
+    2.0
+   ],
+   "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
   {
-   "disponibile": false,
-   "motivo": "valore non trovato nelle risposte",
+   "disponibile": true,
    "id": "2629",
    "nome": "Vedeggio",
-   "luogo": "Agno, stazione principale"
+   "luogo": "Agno, stazione principale",
+   "tipo": "fiume",
+   "parametro": "Q",
+   "unita": "m3/s",
+   "previsione": null,
+   "ritmo": {
+    "eta_minuti": 26,
+    "delta_1h": 0.096,
+    "in_salita": false,
+    "grado_successivo": 2,
+    "soglia_successiva": 55.0,
+    "scala": 55.0,
+    "ore_alla_soglia": 541.36
+   },
+   "valore": 3.03,
+   "livello": 1,
+   "soglie": {
+    "2": 55,
+    "3": 130,
+    "4": 210,
+    "5": 350
+   },
+   "lat": 46.0014,
+   "lon": 8.9102,
+   "trend_8h": "in aumento",
+   "serie_8h": [
+    2.91,
+    2.84,
+    2.86,
+    2.98,
+    2.98,
+    2.88,
+    2.77,
+    2.86,
+    3.03,
+    2.98,
+    2.93,
+    2.93,
+    2.96,
+    2.96,
+    2.88,
+    2.91,
+    3.0,
+    2.96,
+    2.88,
+    2.86,
+    3.03,
+    3.05,
+    2.96,
+    2.93,
+    2.96,
+    2.98,
+    2.91,
+    2.91,
+    3.0,
+    3.0,
+    2.96,
+    2.91,
+    3.0,
+    3.05,
+    2.96,
+    2.93,
+    3.0,
+    3.05,
+    3.0,
+    2.93,
+    3.03,
+    3.05,
+    2.98,
+    2.93,
+    3.13,
+    3.35,
+    3.15,
+    3.03
+   ],
+   "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
   {
-   "disponibile": false,
-   "motivo": "valore non trovato nelle risposte",
+   "disponibile": true,
    "id": "2101",
    "nome": "Lago di Lugano",
-   "luogo": "Melide, Ferrera"
+   "luogo": "Melide, Ferrera",
+   "tipo": "lago",
+   "parametro": "P",
+   "unita": "m s.l.m.",
+   "previsione": {
+    "disponibile": true,
+    "mediana_24h": 270.59,
+    "mediana_48h": 270.59,
+    "peggiore_48h": 270.59,
+    "grado_mediana_48h": 1,
+    "grado_peggiore_48h": 1,
+    "serie_mediana_48h": [
+     270.59,
+     270.59,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.58,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57,
+     270.57
+    ],
+    "emessa": "28.12.26 07:00",
+    "fonte": "UFAM, previsione d'insieme (21 corse)"
+   },
+   "ritmo": {
+    "eta_minuti": 16,
+    "delta_1h": -0.001,
+    "in_salita": false,
+    "grado_successivo": 2,
+    "soglia_successiva": 270.9,
+    "scala": 0.2
+   },
+   "valore": 270.59,
+   "livello": 1,
+   "soglie": {
+    "2": 270.9,
+    "3": 271.1,
+    "4": 271.4,
+    "5": 271.8
+   },
+   "lat": 45.9559,
+   "lon": 8.9554,
+   "trend_8h": "in aumento",
+   "serie_8h": [
+    270.58,
+    270.58,
+    270.58,
+    270.58,
+    270.58,
+    270.58,
+    270.58,
+    270.59,
+    270.58,
+    270.58,
+    270.58,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.58,
+    270.58,
+    270.58,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.59,
+    270.58,
+    270.59,
+    270.59,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.59,
+    270.59,
+    270.59,
+    270.59,
+    270.58,
+    270.58,
+    270.59,
+    270.59,
+    270.58,
+    270.59
+   ],
+   "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2101_p_q_7days_it.json"
   }
  ],
  "oasi": [
@@ -400,7 +679,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.1321,
@@ -467,7 +746,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.998,
@@ -534,7 +813,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9522,
@@ -601,7 +880,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9959,
@@ -668,7 +947,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9245,
@@ -735,7 +1014,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0975,
@@ -781,7 +1060,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "28.12. 07:55",
-   "eta_minuti": 76,
+   "eta_minuti": 81,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0597,
@@ -827,7 +1106,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "28.12. 08:55",
-   "eta_minuti": 16,
+   "eta_minuti": 21,
    "provvisorio": true,
    "proprietario": "UMAm",
    "lat": 46.1038,
@@ -873,7 +1152,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9763,
@@ -919,7 +1198,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "28.12. 08:05",
-   "eta_minuti": 66,
+   "eta_minuti": 71,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.008,
@@ -959,80 +1238,80 @@
  ],
  "meteosvizzera": {
   "disponibile": true,
-  "corsa": "202612280700",
-  "corsa_locale": "28.12. 08:00",
-  "letto": "2026-12-28T07:32:31+00:00",
-  "controllato": "2026-12-28T07:55:30+00:00",
+  "corsa": "202612280800",
+  "corsa_locale": "28.12. 09:00",
+  "letto": "2026-12-28T08:16:54+00:00",
+  "controllato": "2026-12-28T08:16:54+00:00",
   "fonte": "MeteoSvizzera, previsione locale",
   "numero_punti": 26
  },
  "previsione": {
   "disponibile": true,
-  "fonte": "MeteoSvizzera, previsione locale ufficiale (corsa del 28.12. 08:00)",
+  "fonte": "MeteoSvizzera, previsione locale ufficiale (corsa del 28.12. 09:00)",
   "orario": [
    {
     "ora": "10:00",
-    "temperatura": 5.8,
+    "temperatura": 5.2,
     "umidita": 77,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "prob_pioggia": 0,
-    "vento_kmh": 4.7,
-    "raffica_kmh": 13.2,
-    "raffica_alta_kmh": 16.1,
+    "vento_kmh": 4.8,
+    "raffica_kmh": 9.8,
+    "raffica_alta_kmh": 12.7,
     "codice": 1
    },
    {
     "ora": "11:00",
-    "temperatura": 7.0,
+    "temperatura": 6.4,
     "umidita": 77,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "prob_pioggia": 0,
-    "vento_kmh": 4.2,
-    "raffica_kmh": 12.9,
-    "raffica_alta_kmh": 18.3,
+    "vento_kmh": 4.4,
+    "raffica_kmh": 11.4,
+    "raffica_alta_kmh": 16.8,
     "codice": 0
    },
    {
     "ora": "12:00",
-    "temperatura": 8.2,
+    "temperatura": 7.7,
     "umidita": 66,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "prob_pioggia": 0,
-    "vento_kmh": 3.3,
-    "raffica_kmh": 10.6,
-    "raffica_alta_kmh": 14.4,
+    "vento_kmh": 3.9,
+    "raffica_kmh": 11.9,
+    "raffica_alta_kmh": 15.7,
     "codice": 0
    },
    {
     "ora": "13:00",
-    "temperatura": 9.2,
+    "temperatura": 8.8,
     "umidita": 64,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "prob_pioggia": 0,
-    "vento_kmh": 2.4,
-    "raffica_kmh": 8.3,
-    "raffica_alta_kmh": 12.8,
+    "vento_kmh": 3.4,
+    "raffica_kmh": 10.1,
+    "raffica_alta_kmh": 14.6,
     "codice": 0
    },
    {
     "ora": "14:00",
-    "temperatura": 10.0,
+    "temperatura": 9.6,
     "umidita": 63,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "prob_pioggia": 0,
-    "vento_kmh": 3.2,
-    "raffica_kmh": 6.5,
-    "raffica_alta_kmh": 11.7,
+    "vento_kmh": 3.0,
+    "raffica_kmh": 8.4,
+    "raffica_alta_kmh": 13.6,
     "codice": 0
    },
    {
     "ora": "15:00",
-    "temperatura": 10.3,
+    "temperatura": 10.0,
     "umidita": 62,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1056,7 +1335,7 @@
    },
    {
     "ora": "17:00",
-    "temperatura": 9.2,
+    "temperatura": 9.3,
     "umidita": 60,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1068,7 +1347,7 @@
    },
    {
     "ora": "18:00",
-    "temperatura": 8.4,
+    "temperatura": 8.5,
     "umidita": 68,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1080,7 +1359,7 @@
    },
    {
     "ora": "19:00",
-    "temperatura": 7.5,
+    "temperatura": 7.7,
     "umidita": 75,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1092,7 +1371,7 @@
    },
    {
     "ora": "20:00",
-    "temperatura": 6.9,
+    "temperatura": 7.1,
     "umidita": 77,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1104,7 +1383,7 @@
    },
    {
     "ora": "21:00",
-    "temperatura": 6.6,
+    "temperatura": 6.8,
     "umidita": null,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
@@ -1118,8 +1397,8 @@
   "giorni": [
    {
     "data": "2026-12-28",
-    "tmax": 10.3,
-    "tmin": 5.8,
+    "tmax": 10.0,
+    "tmin": 5.2,
     "pioggia_mm": 0.0,
     "raffica_max": 16.1,
     "codice": 3,
@@ -1128,7 +1407,7 @@
    {
     "data": "2026-12-29",
     "tmax": 8.6,
-    "tmin": 3.5,
+    "tmin": 3.8,
     "pioggia_mm": 0.0,
     "raffica_max": 12.2,
     "codice": 3,
@@ -1163,7 +1442,7 @@
    },
    {
     "data": "2027-01-02",
-    "tmax": 7.9,
+    "tmax": 8.0,
     "tmin": 2.8,
     "pioggia_mm": 0.0,
     "raffica_max": 14.6,
@@ -1172,17 +1451,17 @@
    }
   ],
   "massimi_12h": {
-   "raffica_kmh": 13.2,
+   "raffica_kmh": 12.0,
    "raffica_alta_kmh": 19.4,
    "pioggia_oraria_mm": 0.0,
    "pioggia_totale_mm": 0.0,
    "pioggia_totale_alta_mm": 0.0,
-   "temperatura": 10.3
+   "temperatura": 10.0
   },
   "neve_48h": {
    "zero_termico_min": 1717,
    "zero_termico_max": 2818,
-   "zero_termico_ora": 2396,
+   "zero_termico_ora": 2383,
    "limite_neve_min": 1300.0,
    "neve_48h_cm": 0.0,
    "precipitazione": false,
@@ -1207,7 +1486,7 @@
     "crepuscolo_sera": "17:18"
    }
   ],
-  "letta": "2026-12-28T08:11:16+00:00",
+  "letta": "2026-12-28T08:16:54+00:00",
   "riutilizzata": false,
   "_serie": {
    "hourly": {
@@ -1902,52 +2181,52 @@
   "serie_48h": [
    {
     "t": "2026-12-28T10:00",
-    "temperatura": 5.8,
+    "temperatura": 5.2,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
-    "vento_kmh": 4.7,
-    "raffica_kmh": 13.2,
-    "raffica_alta_kmh": 16.1
+    "vento_kmh": 4.8,
+    "raffica_kmh": 9.8,
+    "raffica_alta_kmh": 12.7
    },
    {
     "t": "2026-12-28T11:00",
-    "temperatura": 7.0,
+    "temperatura": 6.4,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
-    "vento_kmh": 4.2,
-    "raffica_kmh": 12.9,
-    "raffica_alta_kmh": 18.3
+    "vento_kmh": 4.4,
+    "raffica_kmh": 11.4,
+    "raffica_alta_kmh": 16.8
    },
    {
     "t": "2026-12-28T12:00",
-    "temperatura": 8.2,
+    "temperatura": 7.7,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
-    "vento_kmh": 3.3,
-    "raffica_kmh": 10.6,
-    "raffica_alta_kmh": 14.4
+    "vento_kmh": 3.9,
+    "raffica_kmh": 11.9,
+    "raffica_alta_kmh": 15.7
    },
    {
     "t": "2026-12-28T13:00",
-    "temperatura": 9.2,
+    "temperatura": 8.8,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
-    "vento_kmh": 2.4,
-    "raffica_kmh": 8.3,
-    "raffica_alta_kmh": 12.8
+    "vento_kmh": 3.4,
+    "raffica_kmh": 10.1,
+    "raffica_alta_kmh": 14.6
    },
    {
     "t": "2026-12-28T14:00",
-    "temperatura": 10.0,
+    "temperatura": 9.6,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
-    "vento_kmh": 3.2,
-    "raffica_kmh": 6.5,
-    "raffica_alta_kmh": 11.7
+    "vento_kmh": 3.0,
+    "raffica_kmh": 8.4,
+    "raffica_alta_kmh": 13.6
    },
    {
     "t": "2026-12-28T15:00",
-    "temperatura": 10.3,
+    "temperatura": 10.0,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.3,
@@ -1965,7 +2244,7 @@
    },
    {
     "t": "2026-12-28T17:00",
-    "temperatura": 9.2,
+    "temperatura": 9.3,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.6,
@@ -1974,7 +2253,7 @@
    },
    {
     "t": "2026-12-28T18:00",
-    "temperatura": 8.4,
+    "temperatura": 8.5,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 4.0,
@@ -1983,7 +2262,7 @@
    },
    {
     "t": "2026-12-28T19:00",
-    "temperatura": 7.5,
+    "temperatura": 7.7,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 4.3,
@@ -1992,7 +2271,7 @@
    },
    {
     "t": "2026-12-28T20:00",
-    "temperatura": 6.9,
+    "temperatura": 7.1,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.8,
@@ -2001,7 +2280,7 @@
    },
    {
     "t": "2026-12-28T21:00",
-    "temperatura": 6.6,
+    "temperatura": 6.8,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 4.1,
@@ -2010,7 +2289,7 @@
    },
    {
     "t": "2026-12-28T22:00",
-    "temperatura": 6.7,
+    "temperatura": 6.9,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.9,
@@ -2019,7 +2298,7 @@
    },
    {
     "t": "2026-12-28T23:00",
-    "temperatura": 6.9,
+    "temperatura": 7.0,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.9,
@@ -2028,7 +2307,7 @@
    },
    {
     "t": "2026-12-29T00:00",
-    "temperatura": 7.0,
+    "temperatura": 7.2,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.1,
@@ -2037,7 +2316,7 @@
    },
    {
     "t": "2026-12-29T01:00",
-    "temperatura": 6.8,
+    "temperatura": 7.0,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 3.0,
@@ -2046,7 +2325,7 @@
    },
    {
     "t": "2026-12-29T02:00",
-    "temperatura": 6.3,
+    "temperatura": 6.5,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.7,
@@ -2055,7 +2334,7 @@
    },
    {
     "t": "2026-12-29T03:00",
-    "temperatura": 5.4,
+    "temperatura": 5.7,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.5,
@@ -2064,7 +2343,7 @@
    },
    {
     "t": "2026-12-29T04:00",
-    "temperatura": 4.5,
+    "temperatura": 4.9,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.8,
@@ -2073,7 +2352,7 @@
    },
    {
     "t": "2026-12-29T05:00",
-    "temperatura": 3.8,
+    "temperatura": 4.2,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.8,
@@ -2082,7 +2361,7 @@
    },
    {
     "t": "2026-12-29T06:00",
-    "temperatura": 3.5,
+    "temperatura": 3.9,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.8,
@@ -2091,7 +2370,7 @@
    },
    {
     "t": "2026-12-29T07:00",
-    "temperatura": 3.8,
+    "temperatura": 4.1,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.3,
@@ -2100,7 +2379,7 @@
    },
    {
     "t": "2026-12-29T08:00",
-    "temperatura": 4.5,
+    "temperatura": 4.7,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.7,
@@ -2109,7 +2388,7 @@
    },
    {
     "t": "2026-12-29T09:00",
-    "temperatura": 5.4,
+    "temperatura": 5.6,
     "pioggia_mm": 0.0,
     "pioggia_alta_mm": 0.0,
     "vento_kmh": 2.8,
@@ -2334,100 +2613,100 @@
    }
   ],
   "ufficiale": true,
-  "corsa": "28.12. 08:00",
+  "corsa": "28.12. 09:00",
   "fonte_secondaria": "tipo di tempo, umidità, luce e limite neve: Open-Meteo"
  },
  "previsione_comuni": {
-  "corsa": "28.12. 08:00",
+  "corsa": "28.12. 09:00",
   "punti": {
    "Lugano": {
     "12h": {
-     "raffica_max": 13.2,
+     "raffica_max": 12.0,
      "raffica_alta_max": 19.4,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 5.8,
-     "tmax": 10.3
+     "tmin": 5.2,
+     "tmax": 10.0
     },
     "24h": {
      "raffica_max": 16.1,
      "raffica_alta_max": 26.0,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.5,
-     "tmax": 10.3
+     "tmin": 3.9,
+     "tmax": 10.0
     }
    },
    "Paradiso": {
     "12h": {
-     "raffica_max": 8.5,
+     "raffica_max": 7.9,
      "raffica_alta_max": 12.7,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.3
+     "tmin": 5.3,
+     "tmax": 10.0
     },
     "24h": {
      "raffica_max": 8.6,
      "raffica_alta_max": 17.1,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.2,
-     "tmax": 10.3
+     "tmin": 3.5,
+     "tmax": 10.0
     }
    },
    "Massagno": {
     "12h": {
-     "raffica_max": 15.3,
+     "raffica_max": 12.9,
      "raffica_alta_max": 20.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.3
+     "tmin": 5.0,
+     "tmax": 10.0
     },
     "24h": {
-     "raffica_max": 15.3,
+     "raffica_max": 15.2,
      "raffica_alta_max": 23.9,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.5,
-     "tmax": 10.3
+     "tmin": 3.8,
+     "tmax": 10.0
     }
    },
    "Savosa": {
     "12h": {
-     "raffica_max": 12.5,
+     "raffica_max": 11.6,
      "raffica_alta_max": 19.1,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.2
+     "tmin": 5.0,
+     "tmax": 10.0
     },
     "24h": {
      "raffica_max": 15.6,
      "raffica_alta_max": 24.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.7,
-     "tmax": 10.2
+     "tmin": 4.0,
+     "tmax": 10.0
     }
    },
    "Vezia": {
     "12h": {
-     "raffica_max": 9.8,
-     "raffica_alta_max": 12.0,
+     "raffica_max": 11.9,
+     "raffica_alta_max": 14.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 5.4,
-     "tmax": 10.2
+     "tmin": 4.3,
+     "tmax": 9.9
     },
     "24h": {
      "raffica_max": 15.2,
      "raffica_alta_max": 24.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.3,
-     "tmax": 10.2
+     "tmin": 3.6,
+     "tmax": 9.9
     }
    },
    "Porza": {
@@ -2436,25 +2715,25 @@
      "raffica_alta_max": 21.9,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.3,
-     "tmax": 10.3
+     "tmin": 5.5,
+     "tmax": 10.1
     },
     "24h": {
      "raffica_max": 17.8,
      "raffica_alta_max": 26.9,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 4.1,
-     "tmax": 10.3
+     "tmin": 4.4,
+     "tmax": 10.1
     }
    },
    "Comano": {
     "12h": {
-     "raffica_max": 15.1,
+     "raffica_max": 14.4,
      "raffica_alta_max": 20.2,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.2,
+     "tmin": 5.8,
      "tmax": 10.1
     },
     "24h": {
@@ -2462,7 +2741,7 @@
      "raffica_alta_max": 25.5,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 4.4,
+     "tmin": 4.6,
      "tmax": 10.1
     }
    },
@@ -2472,52 +2751,52 @@
      "raffica_alta_max": 22.1,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.4
+     "tmin": 5.1,
+     "tmax": 10.2
     },
     "24h": {
      "raffica_max": 16.5,
      "raffica_alta_max": 25.2,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.9,
-     "tmax": 10.4
+     "tmin": 4.2,
+     "tmax": 10.2
     }
    },
    "Sorengo": {
     "12h": {
-     "raffica_max": 14.3,
-     "raffica_alta_max": 16.5,
+     "raffica_max": 12.2,
+     "raffica_alta_max": 16.1,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 5.8,
-     "tmax": 10.3
+     "tmin": 4.9,
+     "tmax": 9.9
     },
     "24h": {
-     "raffica_max": 14.3,
+     "raffica_max": 13.4,
      "raffica_alta_max": 20.6,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.5,
-     "tmax": 10.3
+     "tmin": 3.9,
+     "tmax": 9.9
     }
    },
    "Muzzano": {
     "12h": {
-     "raffica_max": 13.4,
-     "raffica_alta_max": 16.3,
+     "raffica_max": 16.3,
+     "raffica_alta_max": 19.6,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 5.2,
-     "tmax": 10.2
+     "tmin": 4.2,
+     "tmax": 9.8
     },
     "24h": {
-     "raffica_max": 13.4,
-     "raffica_alta_max": 17.1,
+     "raffica_max": 16.3,
+     "raffica_alta_max": 19.6,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.0,
-     "tmax": 10.2
+     "tmin": 3.3,
+     "tmax": 9.8
     }
    },
    "Collina d'Oro": {
@@ -2526,34 +2805,34 @@
      "raffica_alta_max": 20.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 5.8,
-     "tmax": 9.9
+     "tmin": 5.0,
+     "tmax": 9.7
     },
     "24h": {
      "raffica_max": 11.5,
      "raffica_alta_max": 20.3,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.7,
-     "tmax": 9.9
+     "tmin": 4.0,
+     "tmax": 9.7
     }
    },
    "Grancia": {
     "12h": {
-     "raffica_max": 9.1,
+     "raffica_max": 8.7,
      "raffica_alta_max": 15.5,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.2
+     "tmin": 4.9,
+     "tmax": 9.9
     },
     "24h": {
      "raffica_max": 10.5,
      "raffica_alta_max": 17.1,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.1,
-     "tmax": 10.2
+     "tmin": 3.4,
+     "tmax": 9.9
     }
    },
    "Melide": {
@@ -2562,16 +2841,16 @@
      "raffica_alta_max": 20.9,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 7.3,
-     "tmax": 10.4
+     "tmin": 6.6,
+     "tmax": 10.3
     },
     "24h": {
      "raffica_max": 12.7,
      "raffica_alta_max": 20.9,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.7,
-     "tmax": 10.4
+     "tmin": 3.9,
+     "tmax": 10.3
     }
    },
    "Morcote": {
@@ -2580,16 +2859,16 @@
      "raffica_alta_max": 23.6,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
-     "tmax": 10.0
+     "tmin": 4.6,
+     "tmax": 9.9
     },
     "24h": {
      "raffica_max": 15.3,
      "raffica_alta_max": 23.6,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.2,
-     "tmax": 10.0
+     "tmin": 3.3,
+     "tmax": 9.9
     }
    },
    "Vico Morcote": {
@@ -2598,7 +2877,7 @@
      "raffica_alta_max": 21.4,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 6.0,
+     "tmin": 5.0,
      "tmax": 10.0
     },
     "24h": {
@@ -2606,7 +2885,7 @@
      "raffica_alta_max": 27.2,
      "pioggia": 0.0,
      "pioggia_alta": 0.0,
-     "tmin": 3.7,
+     "tmin": 3.9,
      "tmax": 10.0
     }
    }
@@ -3005,12 +3284,12 @@
  },
  "variazioni": [
   {
-   "testo": "Fonte «pegel»: NON disponibile",
+   "testo": "Fonte «pegel»: di nuovo disponibile",
    "tipo": "info"
   }
  ],
  "evidenze": [],
  "cronologia": [],
  "evidenza_durata_minuti": 60,
- "precedente": "2026-12-28T08:06:57+00:00"
+ "precedente": "2026-12-28T08:11:16+00:00"
 }
