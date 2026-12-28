@@ -964,7 +964,7 @@
     ]
   },
   "allerte_comuni": {
-    "_nota": "Allerte MeteoSvizzera lette per singolo Comune: le suddivisioni ufficiali cambiano secondo il pericolo, quindi un rappresentante per area non basta. Numero postale della sede del Comune; più numeri = vale il grado più alto. Per non caricare il servizio, l'elenco completo si rilegge ogni intervallo_minuti, oppure subito se cambia l'allerta di un'area o di un Comune del comprensorio. Oltre valida_minuti una lettura non vale più e la pagina torna al dato dell'area.",
+    "_nota": "Allerte MeteoSvizzera lette per singolo Comune: le suddivisioni ufficiali cambiano secondo il pericolo, quindi un rappresentante per area non basta. Numero postale della sede del Comune; più numeri = vale il grado più alto. Per non caricare il servizio, l'elenco completo si rilegge ogni intervallo_minuti, oppure subito se cambia l'allerta di un'area o di un Comune del comprensorio. Oltre valida_minuti una lettura non vale più e la pagina torna al dato dell'area. Il numero può avere sei cifre quando il servizio non riconosce la forma con «00» (Bedretto: 678101). Bedigliora (6981) non è riconosciuto in alcuna forma provata il 28.12.2026: usa il numero del Comune vicino di Curio (6986).",
     "intervallo_minuti": 30,
     "valida_minuti": 90,
     "paralleli": 5,
@@ -981,8 +981,8 @@
       "Avegno Gordevio": ["6670"],
       "Balerna": ["6828"],
       "Bedano": ["6930"],
-      "Bedigliora": ["6981"],
-      "Bedretto": ["6781"],
+      "Bedigliora": ["6986"],
+      "Bedretto": ["678101"],
       "Bellinzona": ["6500"],
       "Biasca": ["6710"],
       "Bioggio": ["6934"],
