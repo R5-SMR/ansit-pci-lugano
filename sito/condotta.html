@@ -355,13 +355,29 @@
     const occupati = [...pane.querySelectorAll(".peg, .strada, .pdl, .imp")].map(e => e.getBoundingClientRect());
     for (const e of pane.querySelectorAll(".passo, .val")) {
       const p = e.parentNode.getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight; let meglio = null;
-      for (const [dx, dy] of [[0, 0], [0, -h * .9], [0, h * .9], [w / 2 + 8, 0], [-w / 2 - 8, 0], [w / 2 + 8, -h], [-w / 2 - 8, -h], [w / 2 + 8, h], [-w / 2 - 8, h], [0, -h * 1.9], [0, h * 1.9]]) {
+      for (const [dx, dy] of [[0, 0], [0, -h * .9], [0, h * .9], [w / 2 + 8, 0], [-w / 2 - 8, 0], [w / 2 + 8, -h], [-w / 2 - 8, -h], [w / 2 + 8, h], [-w / 2 - 8, h], [0, -h * 1.9], [0, h * 1.9], [w / 2 + 8, -h * 2], [-w / 2 - 8, -h * 2], [w / 2 + 8, h * 2], [-w / 2 - 8, h * 2], [0, -h * 2.9], [0, h * 2.9]]) {
         const q = {left: p.left + dx - w / 2, right: p.left + dx + w / 2, top: p.top + dy - h / 2, bottom: p.top + dy + h / 2};
         const visibile = p.left > area.left && p.left < area.right && p.top > area.top && p.top < area.bottom;
         const fuori = visibile && (q.left < area.left || q.right > area.right || q.top < area.top || q.bottom > area.bottom);
         const costo = occupati.filter(o => urta(q, o)).length * 2 + (fuori ? 3 : 0) + (visibile && urta(q, tolto) ? 2 : 0);
         if (!meglio || costo < meglio.costo) meglio = {costo, q, dx, dy};
         if (!costo) break;
+      }
+      e.style.transform = `translate(calc(-50% + ${meglio.dx}px), calc(-50% + ${meglio.dy}px))`; occupati.push(meglio.q);
+    }
+    // Sigle delle regioni: per ultime, nel punto libero più vicino al loro posto e sempre dentro la propria regione.
+    for (const n of ["livelli", "radar-ctl", "legenda", "sopra"]) if (!$(n).hidden) occupati.push($(n).getBoundingClientRect());
+    const gocce = [...pane.querySelectorAll(".goccia")].map(e => e.getBoundingClientRect());
+    for (const e of pane.querySelectorAll(".sigla")) {
+      const p = e.parentNode.getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight; let meglio = null;
+      for (let r = 0; r <= 90 && !(meglio && meglio.costo <= r); r += 6) for (let k = 0; k < (r ? 16 : 1); k++) {
+        const dx = Math.round(r * Math.cos(k * Math.PI / 8)), dy = Math.round(r * Math.sin(k * Math.PI / 8));
+        const q = {left: p.left + dx - w / 2 - 2, right: p.left + dx + w / 2 + 2, top: p.top + dy - h / 2, bottom: p.top + dy + h / 2};
+        let costo = r + occupati.filter(o => urta(q, o)).length * 200 + gocce.filter(o => urta(q, o)).length * 25;
+        if (meglio && costo >= meglio.costo) continue;
+        const dentroR = [q.left, q.right].every(x => { const l = mappa.containerPointToLatLng([x - area.left, (q.top + q.bottom) / 2 - area.top]); return regioneDi(l.lat, l.lng) === e.textContent; });
+        if (!dentroR) costo += 60;
+        if (!meglio || costo < meglio.costo) meglio = {costo, q, dx, dy};
       }
       e.style.transform = `translate(calc(-50% + ${meglio.dx}px), calc(-50% + ${meglio.dy}px))`; occupati.push(meglio.q);
     }
