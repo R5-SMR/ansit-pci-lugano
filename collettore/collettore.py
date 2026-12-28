@@ -82,54 +82,145 @@ PARAM = {  # identificatori OGD, granularità 10 minuti
 }
 
 
-def misure_smn(st):
-    url = CFG["meteosvizzera_smn_url"].format(id=st["id"].lower())
-    try:
-        testo = scarica(url)
-    except Exception as e:
-        return non_disp(e)
-    GREZZI[f"smn_{st['id']}"] = testo[-20000:]
-    righe = list(csv.DictReader(io.StringIO(testo), delimiter=";"))
-    if not righe:
-        return non_disp("file vuoto")
-    ultima = righe[-1]
-    col_ts = next((c for c in ultima if "timestamp" in c.lower()), None)
+# I file «now» di MeteoSvizzera partono dalla mezzanotte UTC: da soli non bastano per le ultime 24 ore (al mattino presto la
+# pioggia della sera prima mancherebbe). Le ultime 24 ore di ogni stazione si conservano perciò in archivio/stato/misure.json,
+# su una griglia di 144 valori a 10 minuti, e si completano a ogni ciclo.
+MIS_STATO = BASE / "archivio" / "stato" / "misure.json"
+MIS_PASSI = 144
+_MIS = {"memoria": None, "letti": {}}
 
-    def num(r, k):
-        v = r.get(PARAM[k], "")
+
+def _mis_memoria():
+    if _MIS["memoria"] is None:
         try:
-            return float(v)
+            _MIS["memoria"] = json.loads(MIS_STATO.read_text(encoding="utf-8")) if MIS_STATO.exists() else {}
+        except Exception as e:
+            log(f"Misure: stato non letto ({str(e)[:80]})")
+            _MIS["memoria"] = {}
+        if not isinstance(_MIS["memoria"], dict):
+            _MIS["memoria"] = {}
+    return _MIS["memoria"]
+
+
+def _mis_salva():
+    if not _MIS["letti"]:
+        return
+    try:
+        MIS_STATO.parent.mkdir(parents=True, exist_ok=True)
+        MIS_STATO.write_text(json.dumps(_mis_memoria(), separators=(",", ":")), encoding="utf-8")
+    except Exception as e:
+        log(f"Misure: stato non salvato ({str(e)[:80]})")
+
+
+def _mis_tempo(v):
+    try:   # l'ora dei file OGD è in UTC
+        return datetime.strptime(str(v).strip(), "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _leggi_stazione(chiave, url, grandezze):
+    """Legge il file a 10 minuti di una stazione e lo unisce alle ore conservate.
+    Restituisce (ultima riga, ora dell'ultima riga, {grandezza: 144 valori, dal più vecchio al più recente})."""
+    if chiave in _MIS["letti"]:      # Lugano e Generoso compaiono in due pagine: una sola lettura per ciclo
+        return _MIS["letti"][chiave]
+    testo = scarica(url)
+    GREZZI[chiave] = testo[-20000:]
+    righe = list(csv.DictReader(io.StringIO(testo), delimiter=";"))
+    righe = [(_mis_tempo(r.get("reference_timestamp")), r) for r in righe]
+    righe = [(q, r) for q, r in righe if q is not None]
+    if not righe:
+        raise ValueError("file vuoto")
+    fine, ultima = max(righe, key=lambda x: x[0])
+    passo = timedelta(minutes=10)
+    serie = {g: [None] * MIS_PASSI for g in grandezze}
+    prec = _mis_memoria().get(chiave) or {}
+    fine_prec = _tempo(prec.get("fine"))
+    if fine_prec:
+        scarto = round((fine - fine_prec) / passo)
+        for g in grandezze:
+            vecchi = prec.get(g) or []
+            for k, v in enumerate(vecchi):
+                pos = MIS_PASSI - len(vecchi) + k - scarto
+                if 0 <= pos < MIS_PASSI:
+                    serie[g][pos] = v
+    for q, r in righe:
+        pos = MIS_PASSI - 1 - round((fine - q) / passo)
+        if 0 <= pos < MIS_PASSI:
+            for g in grandezze:
+                try:
+                    serie[g][pos] = float(r.get(PARAM[g], ""))
+                except (TypeError, ValueError):
+                    pass
+    _mis_memoria()[chiave] = {"fine": fine.isoformat(timespec="minutes"), **serie}
+    _MIS["letti"][chiave] = (ultima, fine, serie)
+    return _MIS["letti"][chiave]
+
+
+def _somma(valori, ore):
+    """Somma delle ultime ore; None se nel periodo non c'è alcun valore."""
+    v = [x for x in valori[-6 * ore:] if x is not None]
+    return round(sum(v), 1) if v else None
+
+
+def _incompleta(valori):
+    """Vero se nelle 24 ore manca più di un'ora di valori: la somma è allora un minimo e la pagina la mostra con «≥»."""
+    return sum(x is None for x in valori[-MIS_PASSI:]) > 6
+
+
+def _orarie(valori):
+    return [round(sum(x for x in valori[i:i + 6] if x is not None), 1) for i in range(0, MIS_PASSI, 6)]
+
+
+def misure_smn(st):
+    chiave = f"smn_{st['id']}"
+    try:
+        ultima, fine, serie = _leggi_stazione(chiave, CFG["meteosvizzera_smn_url"].format(id=st["id"].lower()),
+                                              ("pioggia_10min", "temperatura", "raffica_kmh"))
+    except Exception as e:
+        return {**non_disp(e), "stazione": st["id"], "nome": st["nome"]}
+
+    def num(k):
+        try:
+            return float(ultima.get(PARAM[k], ""))
         except (TypeError, ValueError):
             return None
 
-    # pioggia ultime 24 h = somma dei valori a 10 min delle ultime 144 righe
-    pioggia24 = sum(x for x in (num(r, "pioggia_10min") for r in righe[-144:]) if x is not None)
-    pioggia1h = sum(x for x in (num(r, "pioggia_10min") for r in righe[-6:]) if x is not None)
-    vento = num(ultima, "vento_kmh")
-    raffica = num(ultima, "raffica_kmh")
-    ultime = righe[-144:]
-    serie_t = [num(r, "temperatura") for r in ultime]
-    serie_raf = [num(r, "raffica_kmh") for r in ultime]
-    pioggia_oraria = []
-    for i in range(0, len(ultime), 6):
-        blocco = [num(r, "pioggia_10min") for r in ultime[i:i + 6]]
-        pioggia_oraria.append(round(sum(x for x in blocco if x is not None), 1))
-    eta = None
-    try:   # l'ora del file OGD è in UTC
-        t_ril = datetime.strptime(str(ultima.get(col_ts)).strip(), "%d.%m.%Y %H:%M").replace(tzinfo=timezone.utc)
-        eta = int((ADESSO - t_ril).total_seconds() // 60)
-    except (TypeError, ValueError):
-        pass
+    pio = serie["pioggia_10min"]
     return {
         "disponibile": True, "stazione": st["id"], "nome": st["nome"],
-        "rilevamento": ultima.get(col_ts), "eta_minuti": eta, "temperatura": num(ultima, "temperatura"),
-        "umidita": num(ultima, "umidita"), "pioggia_10min": num(ultima, "pioggia_10min"),
-        "pioggia_1h": round(pioggia1h, 1), "pioggia_24h": round(pioggia24, 1),
+        "rilevamento": fine.strftime("%d.%m.%Y %H:%M"), "eta_minuti": int((ADESSO - fine).total_seconds() // 60),
+        "temperatura": num("temperatura"), "umidita": num("umidita"), "pioggia_10min": num("pioggia_10min"),
+        "pioggia_1h": _somma(pio, 1), "pioggia_24h": _somma(pio, 24), "pioggia_24h_incompleta": _incompleta(pio),
         # OGD fornisce il vento in km/h (da verificare nei metadati: fkl010z0 è in km/h)
-        "vento_kmh": vento, "raffica_kmh": raffica, "direzione": num(ultima, "direzione"),
-        "pressione": num(ultima, "pressione"),
-        "serie_24h": {"temperatura": serie_t, "raffica_kmh": serie_raf, "pioggia_oraria": pioggia_oraria},
+        "vento_kmh": num("vento_kmh"), "raffica_kmh": num("raffica_kmh"), "direzione": num("direzione"),
+        "pressione": num("pressione"),
+        "serie_24h": {"temperatura": serie["temperatura"], "raffica_kmh": serie["raffica_kmh"], "pioggia_oraria": _orarie(pio)},
     }
+
+
+def pluviometro(st):
+    """Pluviometri automatici MeteoSvizzera (dati aperti), nella stessa forma dei pluviometri OASI."""
+    base = {"nome": st["nome"], "luogo": st["luogo"], "codice": f"ms_{st['id']}", "parametro": "Prec", "unita": "mm",
+            "bacino": st.get("bacino", ""), "lat": st["lat"], "lon": st["lon"], "proprietario": "MeteoSvizzera", "rete": "MeteoSvizzera"}
+    try:
+        _, fine, serie = _leggi_stazione(f"plu_{st['id']}", CFG["meteosvizzera_pluviometri_url"].format(id=st["id"].lower()), ("pioggia_10min",))
+    except Exception as e:
+        return {**non_disp(e), **base}
+    pio = serie["pioggia_10min"]
+    if _somma(pio, 1) is None:
+        return {**non_disp("nessun valore nell'ultima ora"), **base}
+    return {"disponibile": True, **base, "rilevamento": fine.astimezone(TZ).strftime("%d.%m. %H:%M"),
+            "eta_minuti": int((ADESSO - fine).total_seconds() // 60), "provvisorio": False, "valore": _somma(pio, 1),
+            "pioggia_1h": _somma(pio, 1), "pioggia_3h": _somma(pio, 3), "pioggia_6h": _somma(pio, 6), "pioggia_24h": _somma(pio, 24),
+            "pioggia_24h_incompleta": _incompleta(pio), "orarie_24h": _orarie(pio)}
+
+
+def pluviometri(stazioni, rete_oasi):
+    """riserva_di: il pluviometro si mostra solo se la stazione OASI indicata (stesso luogo) non dà un valore recente."""
+    vivi = {o.get("codice") for o in rete_oasi if o.get("disponibile") and (o.get("eta_minuti") or 0) <= 180}
+    letti = [(st, pluviometro(st)) for st in stazioni or []]
+    return [p for st, p in letti if st.get("riserva_di") not in vivi]
 
 
 # ---------------------------------------------------------------- MeteoSvizzera: allerte per Comune
@@ -581,7 +672,7 @@ def _tempo(x):
 
 
 # ---------------------------------------------------------------- MeteoSvizzera: previsione locale ufficiale (dati aperti)
-MS_CHIAVI = ("temperatura", "pioggia", "pioggia_alta", "raffica", "raffica_alta", "vento", "zero_termico", "prob_pioggia_3h")
+MS_CHIAVI = ("temperatura", "pioggia", "pioggia_alta", "raffica", "raffica_alta", "vento", "zero_termico", "prob_pioggia_3h", "simbolo")
 MS_OBBLIGATORI = ("temperatura", "pioggia", "raffica")
 
 
@@ -642,7 +733,9 @@ def meteosvizzera_locale(prec):
         return bool(d.get("disponibile") and t and (ADESSO - t).total_seconds() <= cfg.get("max_eta_ore", 6) * 3600)
 
     # se in config.json sono stati aggiunti punti, la lettura salvata non basta: si riscarica
-    completo = {str(k) for k in (cfg.get("punti") or {})} <= set(prec.get("punti") or {})
+    # (lo stesso se sono cambiati i parametri)
+    completo = ({str(k) for k in (cfg.get("punti") or {})} <= set(prec.get("punti") or {})
+                and sorted(cfg["parametri"].items()) == sorted((prec.get("parametri") or {}).items()))
 
     try:   # controllo dell'elenco al massimo ogni intervallo_minuti
         if prec.get("controllato") and (ADESSO - _tempo(prec["controllato"])).total_seconds() < cfg.get("intervallo_minuti", 20) * 60 and valida(prec) and completo:
@@ -672,6 +765,16 @@ def meteosvizzera_locale(prec):
         for pid, valori in letto.items():
             serie[pid][chiave] = valori
     principale = str(cfg.get("punto_principale"))
+    # simbolo del giorno: un valore per data, tenuto fuori dalle serie orarie; se manca vale l'ultima lettura
+    simboli_giorno = ((prec.get("punti") or {}).get(principale) or {}).get("simboli_giorno") or {}
+    par = cfg["parametri"].get("simbolo_giorno")
+    if par and par in file and principale in punti:
+        try:
+            letto = _ms_leggi_file(file[par], {k: v for k, v in prefissi.items() if v == principale})[principale]
+            if letto:
+                simboli_giorno = {f"{d[:4]}-{d[4:6]}-{d[6:8]}": int(v) for d, v in letto.items()}
+        except Exception as e:
+            errori.append(f"simbolo_giorno: {str(e)[:60]}")
     if errori:
         log("MeteoSvizzera: " + " | ".join(errori))
     if any(not serie.get(principale, {}).get(k) for k in MS_OBBLIGATORI):
@@ -680,7 +783,7 @@ def meteosvizzera_locale(prec):
         return non_disp("file della previsione non leggibili" + (": " + errori[0] if errori else ""))
     out = {"disponibile": True, "corsa": corsa, "corsa_locale": _ms_tempo(corsa).astimezone(TZ).strftime("%d.%m. %H:%M"),
            "letto": ADESSO.isoformat(timespec="seconds"), "controllato": ADESSO.isoformat(timespec="seconds"),
-           "fonte": "MeteoSvizzera, previsione locale", "punti": {}}
+           "fonte": "MeteoSvizzera, previsione locale", "parametri": dict(cfg["parametri"]), "punti": {}}
     for pid, v in punti.items():
         s = serie.get(pid) or {}
         if not s.get("temperatura"):
@@ -696,6 +799,8 @@ def meteosvizzera_locale(prec):
             chiavi = ("temperatura", "pioggia", "pioggia_alta", "raffica", "raffica_alta") + (("zero_termico",) if cantonale else ())
         out["punti"][pid] = {"nome": v.get("nome"), "gruppo": v.get("gruppo", "comuni"), "quota": v.get("quota"), "t": tempi,
                              **{k: [s.get(k, {}).get(t) for t in tempi] for k in chiavi if s.get(k)}}
+    if principale in out["punti"]:
+        out["punti"][principale]["simboli_giorno"] = simboli_giorno
     GREZZI["meteosvizzera_locale"] = {"corsa": corsa, "punti": list(out["punti"]), "errori": errori}
     log(f"MeteoSvizzera: corsa {corsa} letta, {len(out['punti'])} punti")
     return out
@@ -721,7 +826,7 @@ def _ms_sintesi(ms):
     """Ciò che del risultato va nei file delle pagine: tutto tranne le serie."""
     if not isinstance(ms, dict):
         return ms
-    return {**{k: v for k, v in ms.items() if k != "punti"}, "numero_punti": len(ms.get("punti") or {})}
+    return {**{k: v for k, v in ms.items() if k not in ("punti", "parametri")}, "numero_punti": len(ms.get("punti") or {})}
 
 
 def _ms_come_generico(punto):
@@ -807,7 +912,8 @@ def _ms_riepilogo(punto, ore=(12, 24)):
 
 def _applica_ms(out, punto, ms):
     """Sostituisce nei riquadri «Prossime 12 ore» e «Prossimi giorni» i valori di Open-Meteo con la previsione ufficiale.
-    Da Open-Meteo restano solo il tipo di tempo, l'umidità e gli orari di luce, che MeteoSvizzera non fornisce in questa forma."""
+    Anche il simbolo del tempo è quello ufficiale; il codice Open-Meteo resta come riserva. Da Open-Meteo vengono ancora l'umidità
+    e gli orari di luce, che MeteoSvizzera non fornisce in questa forma."""
     g = lambda k, i: punto[k][i] if k in punto and i < len(punto[k]) else None
     futuri = [(t, i) for i, t in enumerate(punto["t"]) if (_ms_tempo(t) or ADESSO) > ADESSO - timedelta(minutes=1) and g("temperatura", i) is not None]
     if len(futuri) < 12:
@@ -824,7 +930,7 @@ def _applica_ms(out, punto, ms):
         orario.append({"ora": ora, "temperatura": g("temperatura", i), "umidita": om.get("umidita"), "pioggia_mm": g("pioggia", i),
                        "pioggia_alta_mm": g("pioggia_alta", i), "prob_pioggia": round(prob) if prob is not None else None,
                        "vento_kmh": g("vento", i), "raffica_kmh": g("raffica", i), "raffica_alta_kmh": g("raffica_alta", i),
-                       "codice": om.get("codice")})
+                       "simbolo": int(g("simbolo", i)) if g("simbolo", i) is not None else None, "codice": om.get("codice")})
     def mx(k):
         v = [o[k] for o in orario if o.get(k) is not None]
         return max(v) if v else None
@@ -848,16 +954,17 @@ def _applica_ms(out, punto, ms):
         if not tem:
             continue
         giorni.append({"data": d, "tmax": max(tem), "tmin": min(tem), "pioggia_mm": round(sum(pio), 1) if pio else None,
-                       "raffica_max": max(raf) if raf else None, "codice": codici.get(d), "ore": len(idx)})
+                       "raffica_max": max(raf) if raf else None, "simbolo": (punto.get("simboli_giorno") or {}).get(d), "codice": codici.get(d), "ore": len(idx)})
     # serie oraria delle prossime 48 ore per il meteogramma della pagina regionale (solo valori ufficiali MeteoSvizzera)
     serie_48h = [{"t": _ms_tempo(t).astimezone(TZ).strftime("%Y-%m-%dT%H:%M"), "temperatura": g("temperatura", i),
                   "pioggia_mm": g("pioggia", i), "pioggia_alta_mm": g("pioggia_alta", i), "vento_kmh": g("vento", i),
                   "raffica_kmh": g("raffica", i), "raffica_alta_kmh": g("raffica_alta", i)} for t, i in futuri[:48]]
     out["serie_48h"] = serie_48h
     zero = [g("zero_termico", i) for _, i in futuri[:48] if g("zero_termico", i) is not None]
-    out.update(orario=orario, giorni=giorni, massimi_12h=massimi, ufficiale=True, corsa=ms.get("corsa_locale"),
+    simboli_ok = bool(giorni) and all(x["simbolo"] is not None for x in orario + giorni)
+    out.update(simboli_ufficiali=simboli_ok, orario=orario, giorni=giorni, massimi_12h=massimi, ufficiale=True, corsa=ms.get("corsa_locale"),
                fonte=f"MeteoSvizzera, previsione locale ufficiale (corsa del {ms.get('corsa_locale')})",
-               fonte_secondaria="tipo di tempo, umidità, luce e limite neve: Open-Meteo")
+               fonte_secondaria=("" if simboli_ok else "tipo di tempo, ") + "umidità, luce e limite neve: Open-Meteo")
     if zero and isinstance(out.get("neve_48h"), dict):
         out["neve_48h"].update(zero_termico_min=round(min(zero)), zero_termico_max=round(max(zero)), zero_termico_ora=round(zero[0]),
                                zero_termico_fonte="MeteoSvizzera")
@@ -889,7 +996,7 @@ def previsione(lat=None, lon=None, precedente=None, ms=None):
     try:
         if _applica_ms(out, punto, ms):
             if senza_om:
-                out["fonte_secondaria"] = "tipo di tempo, umidità, luce e limite neve non disponibili (Open-Meteo non risponde)"
+                out["fonte_secondaria"] = ("" if out.get("simboli_ufficiali") else "tipo di tempo, ") + "umidità, luce e limite neve non disponibili (Open-Meteo non risponde)"
             return out
     except Exception as e:
         log(f"MeteoSvizzera: applicazione non riuscita ({str(e)[:120]})")
@@ -1948,6 +2055,8 @@ def cantone(dati_regione, ms=None):
         d["oasi"] = [{**non_disp("OASI non raggiungibile in questo ciclo"), "nome": st["nome"], "luogo": st["luogo"],
                       "codice": st["codice"], "parametro": st["param"], "bacino": st.get("bacino"), "lat": st.get("lat"), "lon": st.get("lon")}
                      for st in C.get("oasi", {}).get("stazioni", [])]
+    d["pluviometri"] = pluviometri(C.get("pluviometri_meteosvizzera"), d["oasi"])
+    log("Quadro cantonale: pluviometri MeteoSvizzera letti")
     out = BASE / "sito" / "cantone.json"
     vecchio = _leggi_json(out)
     prev_vecchie = (vecchio or {}).get("previsioni") or {}
@@ -1990,6 +2099,7 @@ def main():
     log("Pegel letti")
     dati["oasi"] = [oasi(st) for st in CFG["oasi"]["stazioni"]]
     log("Rete cantonale OASI letta")
+    dati["pluviometri"] = pluviometri(CFG.get("pluviometri_meteosvizzera"), dati["oasi"])
     sito = BASE / "sito" / "dati.json"
     vecchio = _leggi_json(sito)
     try:
@@ -2028,6 +2138,8 @@ def main():
         cantone(dati, ms)
     except Exception as e:
         log(f"Quadro cantonale: errore {e}")
+
+    _mis_salva()
 
     t = ADESSO.astimezone(TZ)
     arch = BASE / "archivio" / t.strftime("%Y/%m/%d")
