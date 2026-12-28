@@ -11,7 +11,7 @@
       "_nota": "Raffiche MeteoSvizzera a 10 minuti. Soglie = gradi 2 e 3 delle allerte vento MeteoSvizzera per il Sud delle Alpi (sotto / da 1600 m). Salto brusco: aumento della raffica massima degli ultimi 30 minuti rispetto ai 60 minuti precedenti.",
       "dato_max_minuti": 40,
       "salto_kmh": 30,
-      "stazioni_quota_alta": ["GEN", "CIM", "ROE"],
+      "stazioni_quota_alta": ["GEN", "CIM", "ROE", "MTR", "SBE"],
       "pianura": {"rapida_kmh": 70, "critica_kmh": 90, "salto_minimo_kmh": 50},
       "quota_alta": {"rapida_kmh": 100, "critica_kmh": 130, "salto_minimo_kmh": 70}
     },
@@ -165,6 +165,10 @@
     }
   ],
   "meteosvizzera_smn_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/{id}/ogd-smn_{id}_t_now.csv",
+  "meteosvizzera_pluviometri_url": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn-precip/{id}/ogd-smn-precip_{id}_t_now.csv",
+  "pluviometri_meteosvizzera": [
+    {"id": "CTO", "nome": "Torricella / Crana", "luogo": "1002 m", "bacino": "Vedeggio", "lat": 46.0758, "lon": 8.8954}
+  ],
   "pegel": [
     {
       "id": "2321",
@@ -240,7 +244,9 @@
         "raffica_alta": "fu3q90h1",
         "vento": "fu3010h0",
         "zero_termico": "zprfr0hs",
-        "prob_pioggia_3h": "rp0003i0"
+        "prob_pioggia_3h": "rp0003i0",
+        "simbolo": "jww003i0",
+        "simbolo_giorno": "jp2000d0"
       },
       "punto_principale": 690000,
       "punti": {
