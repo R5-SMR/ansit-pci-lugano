@@ -136,6 +136,8 @@ def misure_smn(st):
 def allerte_comune(c, archivia=True):
     cfg = CFG["allerte_meteosvizzera"]
     url = cfg["url"].format(plz=c["plz"])
+    if len(str(c["plz"])) == 6:       # numero postale completo della cifra aggiuntiva (p. es. 678101 Bedretto): non si aggiunge «00»
+        url = cfg["url"].replace("{plz}00", "{plz}").format(plz=c["plz"])
     try:
         js = scarica(url, "json", accept_lang=cfg["lingua"])
     except Exception as e:
