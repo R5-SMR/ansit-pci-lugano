@@ -211,6 +211,8 @@
 
   // Posizioni non presenti nei dati (coordinate WGS84). Stazioni MeteoSvizzera e passi: punto della stazione o del valico.
   const STAZIONI = {LUG: [46.0042, 8.9603], OTL: [46.1725, 8.7874], MAG: [46.1600, 8.9336], SBO: [45.8434, 8.9322], COM: [46.4594, 8.9354], PIO: [46.5147, 8.6880], CEV: [46.3205, 8.6031], ROE: [46.4431, 8.5131], CIM: [46.2011, 8.7908], GEN: [45.9276, 9.0178]};
+  // Posizione delle stazioni UFAM: quando la fonte non risponde i dati arrivano senza coordinate, ma la stazione deve restare sulla carta come n/d.
+  const PEGEL = {"2020": [46.1966, 9.0094], "2494": [46.3519, 8.9457], "2086": [46.3765, 8.9695], "2420": [46.2317, 9.0474], "2605": [46.249, 8.8446], "2475": [46.3378, 8.6089], "2368": [46.1714, 8.7724], "2022": [46.1636, 8.8043], "2321": [46.0177, 8.9625], "2629": [46.0014, 8.9102], "2101": [45.9559, 8.9554], "2349": [45.8456, 9.0131]};
   const PASSI = {"San Gottardo": [46.5591, 8.5615], "Lucomagno": [46.5630, 8.8010], "Novena": [46.4775, 8.3870], "San Bernardino": [46.4955, 9.1705]};
   // Le notizie di traffico non hanno coordinate: il punto si ricava dal nome del luogo ed è solo indicativo.
   const LUOGHI = {
@@ -268,6 +270,7 @@
   async function carica() {
     try {
       const n = await primo(RAW + "sito/cantone.json?_=" + Date.now(), "cantone.json?_=" + Date.now());
+      for (const p of n.pegel || []) if (!p.lat && PEGEL[p.id]) [p.lat, p.lon] = PEGEL[p.id];
       dati = n; disegna();
     } catch (e) {
       if (dati) disegna(); else { $("stato").textContent = "Dati non raggiungibili"; $("banner").hidden = false; vuoti("Dati non raggiungibili."); }
@@ -336,7 +339,7 @@
     if (base) { mappa.removeLayer(base); base = null; } sfondoKo = false;
     if (vista.s !== "nessuno") {
       const [id, cls] = vista.s === "foto" ? ["ch.swisstopo.swissimage", ""] : ["ch.swisstopo.pixelkarte-grau", "sfondo-grigio"];
-      base = L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${id}/default/current/3857/{z}/{x}/{y}.jpeg`, {attribution: "© swisstopo", maxZoom: 17, className: cls});
+      base = L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${id}/default/current/3857/{z}/{x}/{y}.jpeg`, {attribution: "© swisstopo", maxZoom: 17, className: cls, opacity: vista.s === "grigio" ? .5 : 1});
       let ok = 0, ko = 0;
       base.on("tileload", () => { ok++; if (sfondoKo) { sfondoKo = false; sopra(); } }).on("tileerror", () => { if (++ko > 5 && !ok && !sfondoKo) { sfondoKo = true; sopra(); } });
       base.addTo(mappa);
@@ -470,7 +473,7 @@
   }
 
   function seguire() {
-    const r = [], manca = [];
+    const r = [], manca = [], uff = l => l * 12 + (l >= 3 ? 100 : 0);     // gradi ufficiali dal 3 in su sempre in testa (decisione del 28.12.2026)
     // 1. variazioni rapide
     for (const e of evidenze) { const [t, id] = e.chiave.split(":"); r.push([e.livello === "critica" ? 60 : 35, voce('<span class="liv ev">▲</span>', esc(e.testo), `variazione rapida, dalle ${ora(e.dal)}; soglie di prova`, t === "vento" ? "met:" + id : "peg:" + id)]); }
     // 2. allerte ufficiali, raggruppate per tipo e grado
@@ -480,13 +483,13 @@
     for (const {w, reg} of Object.values(g)) {
       let d = `${reg.map(esc).join(", ")}<br>${dataOra(w.dal)} – ${dataOra(w.al)}`;
       const v = dati.valanghe; if (/valangh/i.test(w.tipo) && v && v.disponibile && Date.parse(v.valido_fino_iso) > Date.now()) { const p = [...new Set(v.regioni.filter(x => x.grado === w.livello).flatMap(x => x.problemi || []))]; if (p.length) d += `<br>SLF: ${p.map(esc).join(", ")}`; }
-      r.push([w.livello * 12, voce(liv(w.livello), `${esc(w.tipo)}${w.preallerta ? " (preallerta)" : ""}`, d, "tipo:" + w.tipo)]);
+      r.push([uff(w.livello), voce(liv(w.livello), `${esc(w.tipo)}${w.preallerta ? " (preallerta)" : ""}`, d, "tipo:" + w.tipo)]);
     }
     // 3. corsi d'acqua: grado attuale o atteso
     if (!dati.pegel.some(p => p.disponibile)) manca.push("corsi d'acqua UFAM");
     for (const p of dati.pegel) if (p.disponibile) {
       const f = p.previsione && p.previsione.disponibile ? p.previsione.grado_peggiore_48h : null;
-      if (p.livello >= 2) r.push([p.livello * 12 + 1, voce(liv(p.livello), `${esc(p.nome)}, ${esc(p.luogo)}`, `${dec(p.valore, 1)} ${un(p.unita)}, ${esc(p.trend_8h || "")}`, "peg:" + p.id)]);
+      if (p.livello >= 2) r.push([uff(p.livello) + 1, voce(liv(p.livello), `${esc(p.nome)}, ${esc(p.luogo)}`, `${dec(p.valore, 1)} ${un(p.unita)}, ${esc(p.trend_8h || "")}`, "peg:" + p.id)]);
       else if (f >= 2) r.push([20, voce(altro("≈"), `${esc(p.nome)}, ${esc(p.luogo)}: grado ${f} possibile`, "scenario peggiore UFAM nelle prossime 48 ore", "peg:" + p.id)]);
     }
     // 4. pioggia misurata (soglie interne, senza grado)
@@ -497,7 +500,7 @@
     const via = pic("viabilita"); if (!via) manca.push("notizie di traffico"); else for (const v of [...via.eventi, ...via.cantieri]) if (v.stato === "in corso" && (v.gravita !== "disturbo")) r.push([v.gravita === "chiusura" ? (v.comprensorio ? 50 : 42) : (v.comprensorio ? 30 : 22), voce(altro(esc(v.strada)), `${esc(v.luogo)}: ${esc(v.situazione)}`, esc(v.direzione), puntoTraffico(v.luogo) ? "tra:" + v.id : null)]);
     const ter = pic("terremoti"); if (!ter) manca.push("terremoti"); else ter.eventi.forEach((e, i) => { if (e.naturale && e.magnitudo >= (ter.soglia_avvertibile || 2.5)) r.push([26 + e.magnitudo * 5, voce(altro("M"), `Terremoto ${dec(e.magnitudo, 1)}, ${esc(e.luogo)}`, esc(e.ora_locale), "ter:" + i)]); });
     const inc = pic("incendio"); if (!inc) manca.push("incendio di bosco"); else { const x = inc.regioni.filter(q => q.livello >= 2); if (x.length) r.push([23, voce(altro("🔥"), "Incendio di bosco: misure in vigore", x.map(q => `${esc(q.nome)}: ${esc(q.breve)}`).join("<br>"))]); }
-    const sic = pic("siccita"); if (!sic) manca.push("siccità"); else { const x = sic.regioni.filter(q => q.allerta >= 2); if (x.length) { const m = Math.max(...x.map(q => q.allerta)); r.push([m * 12 - 2, voce(liv(m), "Siccità", x.map(q => `${esc(q.nome)}: grado ${q.allerta}`).join(", "))]); } }
+    const sic = pic("siccita"); if (!sic) manca.push("siccità"); else { const x = sic.regioni.filter(q => q.allerta >= 2); if (x.length) { const m = Math.max(...x.map(q => q.allerta)); r.push([uff(m) - 2, voce(liv(m), "Siccità", x.map(q => `${esc(q.nome)}: grado ${q.allerta}`).join(", "))]); } }
     const rad = dati.picchetto && dati.picchetto.radioattivita; if (!rad || !rad.disponibile) manca.push("radioattività");
     r.sort((a, b) => b[0] - a[0]);
     $("s-seguire").textContent = r.length ? "dal più rilevante" : "";

@@ -327,8 +327,8 @@
   }
 
   async function caricaCarta() {
-    try { const r = await fetch("comuni_ti.geojson", {cache: "force-cache"}); if (r.ok) geo = await r.json(); } catch (e) { geo = null; }
-    try { const r = await fetch("carta_ti.json", {cache: "force-cache"}); if (r.ok) carta = await r.json(); } catch (e) { carta = null; }
+    try { const r = await fetch("comuni_ti.geojson?v=20261228", {cache: "force-cache"}); if (r.ok) geo = await r.json(); } catch (e) { geo = null; }
+    try { const r = await fetch("carta_ti.json?v=20261228", {cache: "force-cache"}); if (r.ok) carta = await r.json(); } catch (e) { carta = null; }
     if (!geo || typeof L === "undefined") { $("mappa-l").hidden = true; $("carta").hidden = false; return; }
     mappa = L.map("mappa-l", {zoomSnap: .25, zoomControl: false, dragging: true, scrollWheelZoom: false, doubleClickZoom: !fisso, touchZoom: true, keyboard: false});
     tileLayer = L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
