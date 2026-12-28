@@ -408,6 +408,8 @@
 
   // Variazioni rapide calcolate dal collettore: valgono solo con dati aggiornati e fino a durata_minuti dall'ultima conferma.
   let evidenze = [];
+  // allerta letta per il singolo Comune; se manca, vale quella dell'area
+  const allDi = (nome, area) => { const c = (dati.allerte_comuni || {})[nome]; return c && c.disponibile ? c : dati.allerte[area] || {}; };
   const evDi = (...chiavi) => {
     const l = evidenze.filter(e => chiavi.includes(e.chiave));
     if (!l.length) return null;
@@ -560,7 +562,7 @@
   function disegnaCarta(stantio) {
     if (mappa) {
       strato.eachLayer(l => {
-        const pr = l.feature.properties, a = dati.allerte[pr.regione] || {};
+        const pr = l.feature.properties, a = allDi(pr.nome, pr.regione);
         const nd = stantio || !a.disponibile, liv = a.disponibile ? livVis(a) : null;
         l.setStyle({fillColor: colore(liv, nd), fillOpacity: nd ? .2 : (liv >= 2 ? .6 : (sfondoAttivo() ? .28 : .12)), dashArray: nd ? "4 3" : null,
                     color: pr.comprensorio ? css("--testo") : (sfondoAttivo() ? css("--carta") : css("--muto")), weight: pr.comprensorio ? 2.2 : (sfondoAttivo() ? .6 : .8)});
@@ -606,7 +608,7 @@
     let s = `<svg viewBox="${carta.viewBox}" role="img" aria-label="Carta del Cantone Ticino con il livello di allerta per regione e i pegel">
       <defs><pattern id="tratteggio" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--l1)"/><rect width="4" height="8" fill="var(--linea)"/></pattern></defs>`;
     for (const [n, d] of Object.entries(carta.comuni)) {
-      const a = dati.allerte[carta.regione_di[n]] || {};
+      const a = allDi(n, carta.regione_di[n]);
       const cls = (stantio || !a.disponibile) ? "nd" : "l" + livVis(a);
       s += `<path class="com ${cls}" d="${d}"><title>${n} – ${carta.regione_di[n]}: ${a.disponibile ? "livello " + livVis(a) : "n/d"}</title></path>`;
     }

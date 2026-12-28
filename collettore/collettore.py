@@ -18,6 +18,8 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 
 BASE = Path(__file__).resolve().parent.parent
@@ -131,14 +133,15 @@ def misure_smn(st):
 
 
 # ---------------------------------------------------------------- MeteoSvizzera: allerte per Comune
-def allerte_comune(c):
+def allerte_comune(c, archivia=True):
     cfg = CFG["allerte_meteosvizzera"]
     url = cfg["url"].format(plz=c["plz"])
     try:
         js = scarica(url, "json", accept_lang=cfg["lingua"])
     except Exception as e:
         return non_disp(e)
-    GREZZI.setdefault("allerte", {})[c["nome"]] = js
+    if archivia:
+        GREZZI.setdefault("allerte", {})[c["nome"]] = js
     lista = js.get("warnings") or js.get("warningsOverview") or []
     out = []
     for w in lista:
@@ -1812,6 +1815,83 @@ def pru_cantone():
         log(f"Quadro cantonale: PRU del Ticino non letti ({str(e)[:100]})")
 
 
+# ---------------------------------------------------------------- allerte per singolo Comune del Cantone
+def _firma_allerte(voci):
+    """Impronta delle allerte in vigore: se cambia rispetto al ciclo precedente, l'elenco dei Comuni si rilegge subito."""
+    return {n: sorted([w.get("tipo"), w.get("livello"), w.get("dal"), w.get("al")] for w in a.get("allerte") or [])
+            for n, a in voci.items() if a.get("disponibile")}
+
+
+def _unisci_allerte(voci):
+    """Più letture (numeri postali di un Comune, o Comuni di un'area): per ogni tipo di pericolo resta il grado più alto."""
+    buone = [v for v in voci if v and v.get("disponibile")]
+    if not buone:
+        return None
+    per_tipo = {}
+    for w in (w for v in buone for w in v.get("allerte") or []):
+        if w["tipo"] not in per_tipo or (w.get("livello") or 0) > (per_tipo[w["tipo"]].get("livello") or 0):
+            per_tipo[w["tipo"]] = w
+    elenco = sorted(per_tipo.values(), key=lambda w: -(w.get("livello") or 0))
+    return {"disponibile": True, "livello_max": max([w.get("livello") or 1 for w in elenco], default=1), "allerte": elenco}
+
+
+def _in_vigore(a):
+    """Toglie da una lettura precedente le allerte nel frattempo scadute."""
+    def valida(w):
+        try:
+            return datetime.fromisoformat(w["al"]) > ADESSO
+        except (KeyError, TypeError, ValueError):
+            return True
+    el = [w for w in a.get("allerte") or [] if valida(w)]
+    return {**a, "allerte": el, "livello_max": max([w.get("livello") or 1 for w in el], default=1)}
+
+
+def allerte_comuni(cfg, aree, comprensorio, vecchio):
+    """Restituisce (comuni, stato). aree e comprensorio sono le letture già fatte in questo ciclo."""
+    vecchio = vecchio or {}
+    prima, stato = vecchio.get("allerte_comuni") or {}, vecchio.get("allerte_comuni_stato") or {}
+    firma = _firma_allerte({**{"area:" + n: a for n, a in aree.items()}, **comprensorio})
+    vecchia_firma = stato.get("firma") or {}
+    cambiata = any(k in vecchia_firma and vecchia_firma[k] != v for k, v in firma.items())
+    ultima = _tempo(stato.get("letto"))
+    eta = (ADESSO - ultima).total_seconds() / 60 if ultima else None
+    rileggi = eta is None or cambiata or eta >= cfg.get("intervallo_minuti", 30) - 3
+    letture, guasti = {}, []
+    if rileggi:
+        numeri = sorted({p for n, pp in cfg["comuni"].items() if n not in comprensorio for p in pp})
+
+        def leggi(p):
+            if len(guasti) >= 5:       # il servizio rifiuta o non risponde: non insistere
+                return p, None
+            a = allerte_comune({"nome": p, "plz": p}, archivia=False)
+            if not a.get("disponibile"):
+                guasti.append(p)
+                return p, None
+            return p, {**a, "allerte": [{k: v for k, v in w.items() if k != "testo"} for w in a["allerte"]]}
+        with ThreadPoolExecutor(max_workers=cfg.get("paralleli", 5)) as ex:
+            letture = dict(ex.map(leggi, numeri))
+        log(f"Allerte per Comune: letti {sum(1 for v in letture.values() if v)} numeri postali su {len(numeri)}" + (" (allerta cambiata)" if cambiata else ""))
+    adesso = ADESSO.isoformat(timespec="seconds")
+    out = {}
+    for n, pp in cfg["comuni"].items():
+        if n in comprensorio and comprensorio[n].get("disponibile"):
+            a = comprensorio[n]
+            out[n] = {"disponibile": True, "livello_max": a["livello_max"], "allerte": [{k: v for k, v in w.items() if k != "testo"} for w in a["allerte"]], "letto": adesso}
+            continue
+        # se manca anche una sola lettura del Comune si tiene quella precedente, per non abbassare il grado per errore
+        if letture and all(letture.get(p) for p in pp):
+            out[n] = {**_unisci_allerte([letture[p] for p in pp]), "letto": adesso}
+            continue
+        v = prima.get(n) or {}
+        t = _tempo(v.get("letto"))
+        if v.get("disponibile") and t and (ADESSO - t).total_seconds() / 60 <= cfg.get("valida_minuti", 90):
+            out[n] = _in_vigore(v)
+        else:
+            out[n] = {"disponibile": False}
+    completa = rileggi and len(guasti) < 5      # un singolo numero postale che non risponde non fa rileggere tutto a ogni ciclo
+    return out, {"letto": adesso if completa else stato.get("letto"), "firma": firma if completa or not rileggi else vecchia_firma, "intervallo_minuti": cfg.get("intervallo_minuti", 30)}
+
+
 # ---------------------------------------------------------------- quadro cantonale
 def cantone(dati_regione, ms=None):
     """Produce sito/cantone.json riusando le stesse funzioni, con la configurazione cantonale."""
@@ -1829,6 +1909,18 @@ def cantone(dati_regione, ms=None):
         a.update(regione=r["nome"], rappresentante=r["rappresentante"], lat=r["lat"], lon=r["lon"])
         d["allerte"][r["nome"]] = a
     log("Quadro cantonale: allerte per regione lette")
+    if C.get("allerte_comuni"):
+        try:
+            com, stato = allerte_comuni(C["allerte_comuni"], d["allerte"], dati_regione.get("allerte") or {}, _leggi_json(BASE / "sito" / "cantone.json"))
+            area_di = {f["properties"]["nome"]: f["properties"]["regione"] for f in (_leggi_json(BASE / "sito" / "comuni_ti.geojson") or {}).get("features", [])}
+            for n, a in d["allerte"].items():    # l'area mostra il grado più alto fra i suoi Comuni
+                u = _unisci_allerte([a] + [v for k, v in com.items() if area_di.get(k) == n])
+                if u:
+                    a.pop("motivo", None)
+                    a.update(u)
+            d["allerte_comuni"], d["allerte_comuni_stato"] = com, stato
+        except Exception as e:
+            log(f"Allerte per Comune: errore {str(e)[:120]}")
     d["pegel"] = [pegel(st) for st in C["pegel"]]
     log("Quadro cantonale: pegel letti")
     d["misure"] = {st["id"]: misure_smn(st) for st in C["stazioni_meteo"]}
