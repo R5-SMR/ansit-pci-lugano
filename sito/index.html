@@ -412,7 +412,7 @@
     <div class="scorri"><table class="tabella schede" id="oasi-pioggia"></table></div>
     <h3 style="font-size:14px;margin:12px 0 4px;color:var(--muto)">Portate e livelli a monte</h3>
     <div class="scorri"><table class="tabella schede" id="oasi"></table></div>
-    <p class="nota">Fonte: Cantone Ticino, Ufficio dei corsi d'acqua, tramite OASI. Per queste stazioni non esistono gradi di pericolo ufficiali: leggere valore e andamento.</p>
+    <p class="nota">Fonti: Cantone Ticino, Ufficio dei corsi d'acqua, tramite OASI; pluviometro di Torricella / Crana: MeteoSvizzera. «≥» = nelle ultime 24 ore mancano misure, la somma è un minimo. Per queste stazioni non esistono gradi di pericolo ufficiali: leggere valore e andamento.</p>
   </section>
 
   <footer>
@@ -429,6 +429,17 @@
   const alta = v => v != null ? `<small style="color:var(--muto);display:inline-block;min-width:3.4em;text-align:right">/ ${d1(v)}</small>` : "";
   const livHtml = (l, nd) => nd ? '<span class="liv nd">n/d</span>' : `<span class="liv l${l}">${l}</span>`;
   const CODICI = {0:"Sereno",1:"Poco nuvoloso",2:"Parz. nuvoloso",3:"Coperto",45:"Nebbia",48:"Nebbia",51:"Pioviggine",53:"Pioviggine",55:"Pioviggine",61:"Pioggia debole",63:"Pioggia",65:"Pioggia forte",56:"Pioviggine gelata",57:"Pioviggine gelata",66:"Pioggia gelata",67:"Pioggia gelata",71:"Neve debole",73:"Neve",75:"Neve forte",77:"Neve granulosa",80:"Rovesci",81:"Rovesci",82:"Rovesci forti",85:"Rovesci di neve",86:"Rovesci di neve forti",95:"Temporale",96:"Temporale con grandine",99:"Temporale con grandine"};
+  // Simboli del tempo MeteoSvizzera (numero ufficiale, previsione locale): descrizione abbreviata e pittogramma generico.
+  // I numeri della notte valgono 100 in più. I disegni di MeteoSvizzera sono protetti e non vengono usati.
+  const SIMBOLI = {1:["Soleggiato","☀️"],2:["Abbastanza soleggiato","🌤️"],3:["Parz. soleggiato","⛅"],4:["Nuvolosità variabile","🌥️"],5:["Coperto","☁️"],6:["Schiarite, rovesci isolati","🌦️"],7:["Schiarite, rovesci misti","🌦️"],8:["Schiarite, rovesci di neve","🌨️"],9:["Nuvoloso, qualche rovescio","🌧️"],10:["Nuvoloso, rovesci misti","🌧️"],11:["Nuvoloso, rovesci di neve","🌨️"],12:["Schiarite, possibili temporali","⛈️"],13:["Schiarite e temporali","⛈️"],14:["Pioggia debole","🌧️"],15:["Pioggia e neve deboli","🌨️"],16:["Neve debole","🌨️"],17:["Pioggia a tratti","🌧️"],18:["Pioggia e neve a tratti","🌨️"],19:["Neve a tratti","🌨️"],20:["Pioggia persistente","🌧️"],21:["Pioggia e neve persistenti","🌨️"],22:["Neve persistente","❄️"],23:["Coperto, possibili temporali","⛈️"],24:["Temporali","⛈️"],25:["Temporali forti","⛈️"],26:["Nubi alte","🌤️"],27:["Nebbia alta","🌫️"],28:["Nebbia","🌫️"],29:["Poco nuvoloso, rovesci sparsi","🌦️"],30:["Poco nuvoloso, neve debole","🌨️"],31:["Parz. soleggiato, rovesci misti","🌦️"],32:["Parz. soleggiato, rovesci","🌦️"],33:["Rovesci frequenti","🌧️"],34:["Rovesci di neve frequenti","🌨️"],35:["Coperto, asciutto","☁️"],36:["Parz. soleggiato, temporali","⛈️"],37:["Temporali con neve","⛈️"],38:["Temporali, rovesci frequenti","⛈️"],39:["Temporali, neve frequente","⛈️"],40:["Coperto, possibili temporali","⛈️"],41:["Nuvoloso, possibili temporali","⛈️"],42:["Temporali con neve","⛈️"]};
+  const NOTTE = {1:["Sereno","🌙"],2:["Poco nuvoloso","🌙"],3:["Parz. nuvoloso","☁️"],4:["Nuvolosità variabile","☁️"],26:["Nubi alte","🌙"],31:["Poco nuvoloso, rovesci misti","🌧️"],32:["Poco nuvoloso, rovesci","🌧️"],36:["Schiarite, temporali","⛈️"]};
+  const simbolo = n => n == null ? null : n > 100 ? NOTTE[n - 100] || SIMBOLI[n - 100] : SIMBOLI[n];
+  // tempo previsto: simbolo ufficiale; se manca, codice Open-Meteo
+  const descrTempo = o => { const s = simbolo(o.simbolo); return s ? s[0] : CODICI[o.codice] || t(o.codice); };
+  const disegnoTempo = o => { const s = simbolo(o.simbolo); return s ? s[1] : iconaTempo(o.codice); };
+  // reti di pioggia: stazioni cantonali OASI e pluviometri MeteoSvizzera
+  const pluviometri = () => (dati.oasi || []).filter(o => o.parametro === "Prec").concat(dati.pluviometri || []);
+  const almeno = o => o.pioggia_24h_incompleta && o.pioggia_24h != null ? "≥ " : "";   // mancano ore di misura: la somma è un minimo
   let eraStantio = null;
   let dati = null, carta = null;
   // spostamenti manuali delle etichette per i Comuni piccoli (dx, dy in unità della carta)
@@ -612,7 +623,7 @@
         L.marker([p.lat, p.lon], {icon: L.divIcon({className: "", html: `<div class="etichetta-peg ${cls}">${p.disponibile && p.livello != null ? p.livello : "·"}</div>`, iconSize: [22, 22], iconAnchor: [11, 11]})})
           .bindTooltip(`${p.nome} – ${p.luogo}: ${p.disponibile ? p.valore + " " + p.unita : "n/d"}`).addTo(stratoPunti);
       }
-      for (const o of (dati.oasi || [])) {
+      for (const o of (dati.oasi || []).concat(dati.pluviometri || [])) {
         if (!o.lat || !o.lon || !o.disponibile) continue;
         const testo = o.parametro === "Prec" ? `${o.pioggia_1h} mm/1h` : `${o.valore} ${o.unita}`;
         // schermo stretto: solo il valore (un punto se non piove); nome e dettagli al tocco
@@ -621,7 +632,7 @@
           : asciutto ? L.divIcon({className: "", html: `<div class="etichetta-oasi punto"></div>`, iconSize: [24, 24], iconAnchor: [5, 5]})
           : L.divIcon({className: "", html: `<div class="etichetta-oasi">${testo}</div>`, iconAnchor: [0, 10]});
         L.marker([o.lat, o.lon], {icon: icona})
-          .bindTooltip(stretto() ? `${o.nome} – ${o.luogo}: ${testo} (OASI, ${o.rilevamento})` : `${o.nome} – ${o.luogo} (OASI, ${o.rilevamento})`).addTo(stratoPunti);
+          .bindTooltip(stretto() ? `${o.nome} – ${o.luogo}: ${testo} (${o.rete || "OASI"}, ${o.rilevamento})` : `${o.nome} – ${o.luogo} (${o.rete || "OASI"}, ${o.rilevamento})`).addTo(stratoPunti);
       }
       disegnaRiferimenti(); disegnaCantieri();
       return;
@@ -818,10 +829,10 @@
     // riga supplementare visibile solo su schermo stretto: bacino e ora del rilevamento (in rosso se oltre 3 h)
     const rigaM = o => `<span class="solo-m blocco">${o.bacino ? o.bacino + " · " : ""}<span${o.eta_minuti > 180 ? ' class="vecchio-m"' : ""}>${o.rilevamento}, ${o.eta_minuti} min fa</span></span>`;
     const oa = (dati.oasi || []).filter(o => o.parametro !== "Prec");
-    const op = (dati.oasi || []).filter(o => o.parametro === "Prec");
+    const op = pluviometri();
     $("oasi-pioggia").innerHTML = `<tr><th>Stazione</th><th>Bacino</th><th class="num">1 h</th><th class="num">3 h</th><th class="num">6 h</th><th class="num">24 h</th><th>Rilevamento</th><th>Ultime 24 h</th></tr>` +
       op.map(o => o.disponibile
-        ? `<tr><td class="c-nome">${o.nome}<br><small style="color:var(--muto)">${o.luogo}${rigaM(o)}</small></td><td class="c-bac">${t(o.bacino)}</td><td class="num c-p" data-e="1 h">${t(o.pioggia_1h)} mm</td><td class="num c-p" data-e="3 h">${t(o.pioggia_3h)} mm</td><td class="num c-p" data-e="6 h">${t(o.pioggia_6h)} mm</td><td class="num c-p" data-e="24 h"><b>${t(o.pioggia_24h)} mm</b></td><td class="c-ril"${o.eta_minuti > 180 ? ' style="color:var(--allarme)"' : ""}>${o.rilevamento}<br><small style="color:var(--muto)">${o.eta_minuti} min fa</small></td><td class="c-and">${barre(o.orarie_24h || [])}</td></tr>`
+        ? `<tr><td class="c-nome">${o.nome}<br><small style="color:var(--muto)">${o.luogo}${rigaM(o)}</small></td><td class="c-bac">${t(o.bacino)}</td><td class="num c-p" data-e="1 h">${t(o.pioggia_1h)} mm</td><td class="num c-p" data-e="3 h">${t(o.pioggia_3h)} mm</td><td class="num c-p" data-e="6 h">${t(o.pioggia_6h)} mm</td><td class="num c-p" data-e="24 h"><b>${almeno(o)}${t(o.pioggia_24h)} mm</b></td><td class="c-ril"${o.eta_minuti > 180 ? ' style="color:var(--allarme)"' : ""}>${o.rilevamento}<br><small style="color:var(--muto)">${o.eta_minuti} min fa</small></td><td class="c-and">${barre(o.orarie_24h || [])}</td></tr>`
         : `<tr><td class="c-nome">${o.nome || o.codice}</td><td class="c-nd" colspan="7" style="color:var(--muto)">non disponibile – ${o.motivo}</td></tr>`).join("");
     $("oasi").innerHTML = `<tr><th>Stazione</th><th>Bacino</th><th>Misura</th><th class="num">Valore</th><th>Rilevamento</th><th>Andamento 8 h</th></tr>` +
       oa.map(o => o.disponibile
@@ -839,7 +850,7 @@
       const box = (v, u, l, e) => `<div class="misura${e ? e.classe : ""}"><b>${t(v)}${v == null ? "" : u}</b><span>${l}</span>${evTxt(e)}</div>`;
       $("misure").innerHTML = box(m.temperatura, " °C", "Temperatura") + box(m.umidita, " %", "Umidità") +
         box(m.vento_kmh, " km/h", "Vento medio") + box(m.raffica_kmh, " km/h", "Raffica", evDi("vento:" + m.stazione)) +
-        box(m.pioggia_1h, " mm", "Pioggia ultima ora") + box(m.pioggia_24h, " mm", "Pioggia 24 ore") + box(m.pressione, " hPa", "Pressione");
+        box(m.pioggia_1h, " mm", "Pioggia ultima ora") + box(m.pioggia_24h == null ? null : almeno(m) + m.pioggia_24h, " mm", "Pioggia 24 ore") + box(m.pressione, " hPa", "Pressione");
       const s24 = m.serie_24h || {};
       $("andamento").innerHTML =
         `<div class="misura"><span>Pioggia oraria, ultime 24 h</span>${barre(s24.pioggia_oraria || [])}</div>` +
@@ -863,18 +874,18 @@
         (nv.zero_termico_min != null ? `<div class="misura"><b>${nv.zero_termico_min}–${nv.zero_termico_max} m</b><span>Zero termico 48 h</span></div>${limiteNeve(nv)}` : "") +
         (lu.alba ? `<div class="misura"><b>${lu.alba} – ${lu.tramonto}</b><span>Luce oggi (crepuscolo ${lu.crepuscolo_mattino} / ${lu.crepuscolo_sera})</span></div>` : "");
       $("orario").innerHTML = `<tr><th>Ora</th><th>Tempo</th><th class="num">°C</th><th class="num"><span class="no-m">Pioggia</span><span class="solo-m">mm</span></th><th class="num"><span class="no-m">Prob.</span><span class="solo-m">%</span></th><th class="num c-vento">Vento</th><th class="num">Raffica${pv.ufficiale ? '<small style="font-weight:400;display:inline-block;min-width:3.4em;text-align:right">/ alta</small>' : ""}</th></tr>` +
-        pv.orario.map(o => `<tr><td>${o.ora}</td><td>${CODICI[o.codice] || t(o.codice)}</td><td class="num">${d1(o.temperatura)}</td><td class="num">${d1(o.pioggia_mm)}<span class="no-m"> mm</span></td><td class="num">${t(o.prob_pioggia)}<span class="no-m"> %</span></td><td class="num c-vento">${d1(o.vento_kmh)}</td><td class="num">${d1(o.raffica_kmh)}${alta(o.raffica_alta_kmh)}</td></tr>`).join("") +
+        pv.orario.map(o => `<tr><td>${o.ora}</td><td>${descrTempo(o)}</td><td class="num">${d1(o.temperatura)}</td><td class="num">${d1(o.pioggia_mm)}<span class="no-m"> mm</span></td><td class="num">${t(o.prob_pioggia)}<span class="no-m"> %</span></td><td class="num c-vento">${d1(o.vento_kmh)}</td><td class="num">${d1(o.raffica_kmh)}${alta(o.raffica_alta_kmh)}</td></tr>`).join("") +
         (pv.ufficiale ? `<tr><td colspan="7" style="color:var(--muto);font-size:12.5px">Fonte: MeteoSvizzera, previsione locale ufficiale per Lugano. «Alta» e «scenario alto»: valore superato solo in un caso su dieci. ${pv.fonte_secondaria ? pv.fonte_secondaria.charAt(0).toUpperCase() + pv.fonte_secondaria.slice(1) + "." : ""}</td></tr>` : "");
-      $("giorni").innerHTML = pv.giorni.map((g, i) => `<div class="giorno" title="${CODICI[g.codice] || ""}"><b>${i === 0 ? "Oggi" : new Date(g.data).toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"})}</b><span class="ic" aria-hidden="true">${iconaTempo(g.codice)}</span><span class="tt">${g.tmin == null ? "—" : Math.round(g.tmin)} / ${g.tmax == null ? "—" : Math.round(g.tmax)}°</span><small>${CODICI[g.codice] || "—"}</small><small>${d1(g.pioggia_mm)} mm</small><small>${g.raffica_max == null ? "—" : Math.round(g.raffica_max)} km/h</small></div>`).join("");
+      $("giorni").innerHTML = pv.giorni.map((g, i) => `<div class="giorno" title="${descrTempo(g)}"><b>${i === 0 ? "Oggi" : new Date(g.data).toLocaleDateString("it-CH", {weekday: "short", day: "numeric", month: "numeric"})}</b><span class="ic" aria-hidden="true">${disegnoTempo(g)}</span><span class="tt">${g.tmin == null ? "—" : Math.round(g.tmin)} / ${g.tmax == null ? "—" : Math.round(g.tmax)}°</span><small>${descrTempo(g)}</small><small>${d1(g.pioggia_mm)} mm</small><small>${g.raffica_max == null ? "—" : Math.round(g.raffica_max)} km/h</small></div>`).join("");
       meteogramma(pv);
-      $("meteo-nota").textContent = (pv.ufficiale ? "Previsione: MeteoSvizzera, previsione locale ufficiale per Lugano" + (pv.corsa ? " (corsa del " + pv.corsa + ")" : "") + ". Scenario alto: valore superato solo in un caso su dieci. Simbolo e descrizione del tempo: Open-Meteo." : "Previsione: " + (pv.fonte || "Open-Meteo (non ufficiale)") + ".") + " Giorni: minima / massima, pioggia, raffica massima.";
+      $("meteo-nota").textContent = (pv.ufficiale ? "Previsione: MeteoSvizzera, previsione locale ufficiale per Lugano" + (pv.corsa ? " (corsa del " + pv.corsa + ")" : "") + ". Scenario alto: valore superato solo in un caso su dieci." + (pv.simboli_ufficiali ? "" : " Simbolo e descrizione del tempo: in parte Open-Meteo.") : "Previsione: " + (pv.fonte || "Open-Meteo (non ufficiale)") + ".") + " Giorni: minima / massima, pioggia, raffica massima.";
     }
     sintesi(stantio);
   }
 
   // Colpo d'occhio (solo schermo stretto): quattro valori che rimandano alle sezioni.
   // Regola: un livello 1 viene mostrato solo se TUTTI i dati sono disponibili e aggiornati; altrimenti n/d.
-  // Simbolo del tipo di tempo (codice WMO, da Open-Meteo); sempre accompagnato dalla descrizione scritta
+  // Riserva: simbolo dal codice WMO di Open-Meteo, se manca quello di MeteoSvizzera; sempre accompagnato dalla descrizione scritta
   function iconaTempo(c) {
     if (c == null) return "·";
     if (c === 0) return "☀️"; if (c === 1) return "🌤️"; if (c === 2) return "⛅"; if (c === 3) return "☁️";
@@ -976,7 +987,7 @@
     const pg = massimo(dati.pegel.map(p => ({ok: !!p.disponibile, liv: p.livello})));
     const aw = dati.alertswiss, nAw = aw.disponibile && !stantio ? aw.notifiche.length : null;
     const m = Object.values(dati.misure)[0] || {};
-    const piogge = (dati.oasi || []).filter(o => o.parametro === "Prec" && o.disponibile && o.eta_minuti <= 180 && typeof o.pioggia_1h === "number").map(o => o.pioggia_1h);
+    const piogge = pluviometri().filter(o => o.disponibile && o.eta_minuti <= 180 && typeof o.pioggia_1h === "number").map(o => o.pioggia_1h);
     if (m.disponibile && typeof m.pioggia_1h === "number") piogge.push(m.pioggia_1h);
     const pMax = !stantio && piogge.length ? Math.max(...piogge) : null;
     const casella = (href, valore, etichetta, evidenza, viola) => `<a href="${href}" class="${evidenza ? "evidenza" : ""}${viola ? " ev" : ""}"><b>${valore}</b><span class="et">${etichetta}</span></a>`;

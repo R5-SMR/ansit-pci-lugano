@@ -141,7 +141,7 @@
   svg.spark line { stroke: var(--l3); stroke-width: 1; stroke-dasharray: 3 3; }
   #basso { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
   #prev th, #prev td { font-size: .76em; padding: .25em .25em; }
-  #misure th, #misure td { font-size: .84em; padding: .2em .35em; }
+  #misure th, #misure td { font-size: .82em; padding: .12em .35em; } #misure td:first-child { white-space: nowrap; }
   @media (max-width: 1000px), (orientation: portrait) {
     header { display: flex; }
     header .dx { margin-left: auto; }
@@ -531,10 +531,10 @@
     // misure
     const ms = Object.values(dati.misure);
     const prima = ms.find(m => m.disponibile);
-    $("mis-sub").textContent = prima ? `rilevamento ${t(prima.rilevamento)} UTC` : "non disponibili";
-    $("misure").innerHTML = `<tr><th>Stazione</th><th class="num">°C</th><th class="num">Raffica</th><th class="num">Pioggia 1 h</th><th class="num">Pioggia 24 h</th></tr>` +
+    $("mis-sub").textContent = prima ? `rilevamento ${t(prima.rilevamento)} UTC · raffica km/h, pioggia mm` : "non disponibili";
+    $("misure").innerHTML = `<tr><th>Stazione</th><th class="num">°C</th><th class="num">Raffica</th><th class="num">Pioggia 1 h</th><th class="num" title="≥ = nelle ultime 24 ore mancano misure, la somma è un minimo">24 h</th></tr>` +
       ms.map(m => { const e = evDi("vento:" + m.stazione); return m.disponibile
-        ? `<tr class="${e ? e.classe : ""}"><td>${m.nome}</td><td class="num">${d1(m.temperatura)}</td><td class="num${e && e.attiva ? " ev-val" : ""}">${e && e.attiva ? "▲ " : ""}${d1(m.raffica_kmh)} km/h${evTxt(e)}</td><td class="num">${d1(m.pioggia_1h)} mm</td><td class="num"${m.pioggia_24h >= 50 ? ' style="color:var(--allarme);font-weight:700"' : ""}>${d1(m.pioggia_24h)} mm</td></tr>`
+        ? `<tr class="${e ? e.classe : ""}"><td>${m.nome}</td><td class="num">${d1(m.temperatura)}</td><td class="num${e && e.attiva ? " ev-val" : ""}">${e && e.attiva ? "▲ " : ""}${d1(m.raffica_kmh)}${evTxt(e)}</td><td class="num">${d1(m.pioggia_1h)}</td><td class="num"${m.pioggia_24h >= 50 ? ' style="color:var(--allarme);font-weight:700"' : ""}>${m.pioggia_24h_incompleta && m.pioggia_24h != null ? "≥ " : ""}${d1(m.pioggia_24h)}</td></tr>`
         : `<tr><td>${m.nome || m.stazione || "?"}</td><td colspan="4" style="color:var(--muto)">n/d</td></tr>`; }).join("");
 
     // previsioni: massimi 12 h per località
@@ -586,9 +586,9 @@
       if (oasiAttivo()) {
         stratoOasi = L.layerGroup().addTo(mappa);
         let n = 0;
-        for (const o of (dati.oasi || [])) {
+        for (const o of (dati.oasi || []).concat(dati.pluviometri || [])) {
           if (!o.lat || !o.lon || !o.disponibile || stantio) continue;
-          n++;
+          if (!o.rete) n++;
           let cls = "", testo;
           if (o.parametro === "Prec") {
             const mm = o.pioggia_1h || 0;
@@ -596,7 +596,7 @@
             testo = `${o.pioggia_1h} mm`;
           } else testo = `${o.valore} ${o.unita}`;
           L.marker([o.lat, o.lon], {icon: L.divIcon({className: "", html: `<div class="etichetta-oasi ${cls}">${o.nome} ${testo}</div>`, iconAnchor: [0, 8]})})
-            .bindTooltip(o.parametro === "Prec" ? `${o.nome} (${o.luogo}): ${o.pioggia_1h} mm/1 h · ${o.pioggia_3h} mm/3 h · ${o.pioggia_24h} mm/24 h · ${o.rilevamento}` : `${o.nome} – ${o.luogo}: ${o.valore} ${o.unita}, ${o.trend_8h || ""} · ${o.rilevamento}`).addTo(stratoOasi);
+            .bindTooltip(o.parametro === "Prec" ? `${o.nome} (${o.luogo}): ${o.pioggia_1h} mm/1 h · ${o.pioggia_3h} mm/3 h · ${o.pioggia_24h_incompleta ? "≥ " : ""}${o.pioggia_24h} mm/24 h · ${o.rete || "OASI"}, ${o.rilevamento}` : `${o.nome} – ${o.luogo}: ${o.valore} ${o.unita}, ${o.trend_8h || ""} · ${o.rilevamento}`).addTo(stratoOasi);
         }
         if (!n) { // nessun dato OASI: lo dico una volta sola nel titolo del pannello
           document.querySelector("#mappa h2").textContent = "Allerte MeteoSvizzera per regione · pegel UFAM · OASI non disponibile";

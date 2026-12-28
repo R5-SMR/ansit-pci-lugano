@@ -210,9 +210,12 @@
   const liv = (l, nd) => nd || l == null ? '<span class="liv nd">n/d</span>' : `<span class="liv l${l}">${l}</span>`;
 
   // Posizioni non presenti nei dati (coordinate WGS84). Stazioni MeteoSvizzera e passi: punto della stazione o del valico.
-  const STAZIONI = {LUG: [46.0042, 8.9603], OTL: [46.1725, 8.7874], MAG: [46.1600, 8.9336], SBO: [45.8434, 8.9322], COM: [46.4594, 8.9354], PIO: [46.5147, 8.6880], CEV: [46.3205, 8.6031], ROE: [46.4431, 8.5131], CIM: [46.2011, 8.7908], GEN: [45.9276, 9.0178]};
+  const STAZIONI = {LUG: [46.0042, 8.9603], OTL: [46.1725, 8.7874], MAG: [46.1600, 8.9336], SBO: [45.8434, 8.9322], COM: [46.4594, 8.9354], PIO: [46.5147, 8.6880], CEV: [46.3205, 8.6031], ROE: [46.4431, 8.5131], CIM: [46.2011, 8.7908], GEN: [45.9276, 9.0178], BIA: [46.3361, 8.9782], MTR: [46.4101, 8.9247], SBE: [46.4635, 9.1847]};
   // Posizione delle stazioni UFAM: quando la fonte non risponde i dati arrivano senza coordinate, ma la stazione deve restare sulla carta come n/d.
   const PEGEL = {"2020": [46.1966, 9.0094], "2494": [46.3519, 8.9457], "2086": [46.3765, 8.9695], "2420": [46.2317, 9.0474], "2605": [46.249, 8.8446], "2475": [46.3378, 8.6089], "2368": [46.1714, 8.7724], "2022": [46.1636, 8.8043], "2321": [46.0177, 8.9625], "2629": [46.0014, 8.9102], "2101": [45.9559, 8.9554], "2349": [45.8456, 9.0131]};
+  // Reti di pioggia: stazioni cantonali OASI e pluviometri MeteoSvizzera.
+  const reti = () => dati ? (dati.oasi || []).concat(dati.pluviometri || []) : [];
+  const almeno = o => o.pioggia_24h_incompleta && num(o.pioggia_24h) ? "≥ " : "";   // mancano ore di misura: la somma è un minimo
   const PASSI = {"San Gottardo": [46.5591, 8.5615], "Lucomagno": [46.5630, 8.8010], "Novena": [46.4775, 8.3870], "San Bernardino": [46.4955, 9.1705]};
   // Le notizie di traffico non hanno coordinate: il punto si ricava dal nome del luogo ed è solo indicativo.
   const LUOGHI = {
@@ -237,7 +240,7 @@
 
   // ---- stato della vista: sta nell'indirizzo, così un collegamento apre sempre la stessa carta (utile per il proiettore)
   const LIV = [
-    ["Pericoli naturali", [["all", "Allerte MeteoSvizzera", '<i style="background:var(--l3);border-radius:2px"></i>'], ["peg", "Corsi d'acqua UFAM", '<i style="border:2px solid var(--testo);border-radius:50%">1</i>'], ["plu", "Pioggia, rete cantonale", '<i style="border:2px solid var(--acqua);border-radius:50%;transform:scale(.7)"></i>'], ["idr", "Riali e laghi, rete cantonale", '<i style="border:1.5px solid var(--acqua);border-radius:2px"></i>'], ["met", "Temperatura e vento", '<i style="border:1.5px solid var(--muto);border-radius:2px">°</i>'], ["ter", "Terremoti, 7 giorni", '<i style="border:2px dashed var(--testo);border-radius:50%"></i>']]],
+    ["Pericoli naturali", [["all", "Allerte MeteoSvizzera", '<i style="background:var(--l3);border-radius:2px"></i>'], ["peg", "Corsi d'acqua UFAM", '<i style="border:2px solid var(--testo);border-radius:50%">1</i>'], ["plu", "Pioggia misurata", '<i style="border:2px solid var(--acqua);border-radius:50%;transform:scale(.7)"></i>'], ["idr", "Riali e laghi, rete cantonale", '<i style="border:1.5px solid var(--acqua);border-radius:2px"></i>'], ["met", "Temperatura e vento", '<i style="border:1.5px solid var(--muto);border-radius:2px">°</i>'], ["ter", "Terremoti, 7 giorni", '<i style="border:2px dashed var(--testo);border-radius:50%"></i>']]],
     ["Viabilità", [["tra", "Notizie di traffico", '<i style="background:#1b1f1d;color:#fff;border-radius:3px">A</i>'], ["pas", "Meteo sui passi", '<i style="background:var(--testo);color:var(--carta);border-radius:3px">▲</i>']]],
     ["Protezione civile", [["pdl", "Piazze di lavoro", '<i style="background:var(--pci);color:var(--carta);border-radius:3px">1</i>'], ["imp", "Impianti", '<i style="border:2px solid var(--pci);transform:rotate(45deg) scale(.75)"></i>'], ["pru", "Punti di raccolta d\'urgenza", '<i style="background:var(--testo);border-radius:50%;transform:scale(.6)"></i>']]],
     ["Confini", [["reg", "Regioni PCi", '<i style="border-top:3px solid var(--pci);height:0"></i>'], ["dis", "Distretti", '<i style="border-top:2px dashed var(--testo);height:0"></i>']]]
@@ -420,16 +423,16 @@
           `<b class="t">${esc(p.nome)}, ${esc(p.luogo)}</b><br>` + (nd ? "Dato non disponibile" : `${dec(p.valore, 2)} ${un(p.unita)}, ${esc(p.trend_8h || "")}<br>${p.livello != null ? "Grado " + p.livello : "Grado n/d: soglie mancanti"}${p.soglie ? ` · grado 2 da ${p.soglie["2"]}, grado 3 da ${p.soglie["3"]}` : ""}${p.previsione && p.previsione.disponibile ? `<br>Previsione 48 h: mediana ${dec(p.previsione.mediana_48h, 1)}, scenario peggiore ${dec(p.previsione.peggiore_48h, 1)}` : ""}${e ? `<br><b style="color:var(--ev)">${esc(e.testo)}</b>` : ""}`) + '<br><span class="muto">Fonte: UFAM</span>', 700);
       }
       if (!stantio) {
-        for (const o of dati.oasi || []) {
+        for (const o of reti()) {
           if (!o.disponibile || !o.lat) continue;
           const v = o.eta_minuti > OASI_VECCHIO, r = o.parametro === "Prec", mm = o.pioggia_1h;
-          const coda = `<br>Rilevamento ${esc(o.rilevamento)}${v ? " – dato vecchio" : ""}${o.provvisorio ? ", provvisorio" : ""}<br><span class="muto">Fonte: OASI, ${esc(o.proprietario)}</span>`;
-          if (r) metti("plu", "oasi:" + o.codice, o.lat, o.lon, mm > 0 ? segno(`<div class="val ${v ? "vecchio" : mm >= PIOGGIA[2] ? "p3" : mm >= PIOGGIA[1] ? "p2" : mm >= PIOGGIA[0] ? "p1" : ""}">${dec(mm, 1)}</div>`) : segno('<div class="goccia"></div>', 9), `${o.nome}: ${dec(mm, 1)} mm/h`, `<b class="t">${esc(o.nome)}</b> (${esc(o.luogo)})<br>1 h: ${dec(mm, 1)} mm · 3 h: ${dec(o.pioggia_3h, 1)} mm · 24 h: ${dec(o.pioggia_24h, 1)} mm${coda}`, mm > 0 ? 400 : 0);
+          const coda = `<br>Rilevamento ${esc(o.rilevamento)}${v ? " – dato vecchio" : ""}${o.provvisorio ? ", provvisorio" : ""}<br><span class="muto">Fonte: ${o.rete ? esc(o.rete) : "OASI, " + esc(o.proprietario)}</span>`;
+          if (r) metti("plu", "oasi:" + o.codice, o.lat, o.lon, mm > 0 ? segno(`<div class="val ${v ? "vecchio" : mm >= PIOGGIA[2] ? "p3" : mm >= PIOGGIA[1] ? "p2" : mm >= PIOGGIA[0] ? "p1" : ""}">${dec(mm, 1)}</div>`) : segno('<div class="goccia"></div>', 9), `${o.nome}: ${dec(mm, 1)} mm/h`, `<b class="t">${esc(o.nome)}</b> (${esc(o.luogo)})<br>1 h: ${dec(mm, 1)} mm · 3 h: ${dec(o.pioggia_3h, 1)} mm · 24 h: ${almeno(o)}${dec(o.pioggia_24h, 1)} mm${coda}`, mm > 0 ? 400 : 0);
           else metti("idr", "oasi:" + o.codice, o.lat, o.lon, segno(`<div class="val ${v ? "vecchio" : ""}">${esc(o.nome)} ${dec(o.valore, 2)}</div>`), `${o.nome}, ${o.luogo}: ${dec(o.valore, 2)} ${un(o.unita)}`, `<b class="t">${esc(o.nome)}, ${esc(o.luogo)}</b><br>${dec(o.valore, 2)} ${un(o.unita)}, ${esc(o.trend_8h || "")}${coda}`, 200);
         }
         for (const [id, m] of Object.entries(dati.misure || {})) if (m.disponibile && STAZIONI[id]) {
           const e = evDi("vento:" + id);
-          metti("met", "met:" + id, ...STAZIONI[id], segno(`<div class="val meteo ${e ? "ev" : ""}">${dec(m.temperatura, 0)}° · ${dec(m.raffica_kmh, 0)} km/h</div>`), `${m.nome}: ${dec(m.temperatura, 1)} °C, raffica ${dec(m.raffica_kmh, 0)} km/h`, `<b class="t">${esc(m.nome)}</b><br>${dec(m.temperatura, 1)} °C · umidità ${dec(m.umidita, 0)} %<br>Vento ${dec(m.vento_kmh, 0)} km/h, raffica ${dec(m.raffica_kmh, 0)} km/h<br>Pioggia 1 h ${dec(m.pioggia_1h, 1)} mm, 24 h ${dec(m.pioggia_24h, 1)} mm<br><span class="muto">MeteoSvizzera, rilevamento ${esc(String(m.rilevamento || "").slice(-5))} UTC</span>`, 300);
+          metti("met", "met:" + id, ...STAZIONI[id], segno(`<div class="val meteo ${e ? "ev" : ""}">${dec(m.temperatura, 0)}° · ${dec(m.raffica_kmh, 0)} km/h</div>`), `${m.nome}: ${dec(m.temperatura, 1)} °C, raffica ${dec(m.raffica_kmh, 0)} km/h`, `<b class="t">${esc(m.nome)}</b><br>${dec(m.temperatura, 1)} °C · umidità ${dec(m.umidita, 0)} %<br>Vento ${dec(m.vento_kmh, 0)} km/h, raffica ${dec(m.raffica_kmh, 0)} km/h<br>Pioggia 1 h ${dec(m.pioggia_1h, 1)} mm, 24 h ${almeno(m)}${dec(m.pioggia_24h, 1)} mm<br><span class="muto">MeteoSvizzera, rilevamento ${esc(String(m.rilevamento || "").slice(-5))} UTC</span>`, 300);
         }
         if (dati.passi && dati.passi.disponibile) for (const p of dati.passi.punti || []) if (PASSI[p.nome]) metti("pas", "pas:" + p.nome, ...PASSI[p.nome], segno(`<div class="passo">${esc(p.nome)} ${dec(p.temperatura_ora, 0)}°</div>`), p.nome, `<b class="t">${esc(p.nome)}</b> (${p.quota} m)<br>Prossime 24 ore: ${dec(p.tmin, 0)} / ${dec(p.tmax, 0)} °C<br>Raffica massima ${dec(p.raffica_max, 0)} km/h, scenario alto ${dec(p.raffica_alta_max, 0)} km/h<br>Precipitazione ${dec(p.precipitazione_mm, 1)} mm<br><span class="muto">Previsione MeteoSvizzera. Non indica se il passo è aperto.</span>`, 500);
         const via = pic("viabilita");
@@ -452,7 +455,7 @@
 
   // ---- cassetto dei livelli
   function cassetto() {
-    const o = (dati && dati.oasi || []).filter(x => x.disponibile), via = pic("viabilita"), n = {
+    const o = reti().filter(x => x.disponibile), via = pic("viabilita"), n = {
       peg: dati && dati.pegel.filter(x => x.disponibile).length, plu: o.filter(x => x.parametro === "Prec").length, idr: o.filter(x => x.parametro !== "Prec").length, met: dati && Object.values(dati.misure).filter(x => x.disponibile).length,
       ter: pic("terremoti") ? pic("terremoti").eventi.length : "n/d", tra: via ? [...via.eventi, ...via.cantieri, ...via.lunga_durata].filter(v => v.stato !== "risolto").length : "n/d", pas: dati && dati.passi && dati.passi.disponibile ? dati.passi.punti.length : "n/d",
       pdl: cantieri === null ? "n/d" : pdlAttive().length, imp: impianti ? impianti.length : "n/d", pru: pru ? pru.length : "n/d"};
@@ -523,7 +526,7 @@
       else if (f >= 2) r.push([20, voce(altro("≈"), `${esc(p.nome)}, ${esc(p.luogo)}: grado ${f} possibile`, "scenario peggiore UFAM nelle prossime 48 ore", "peg:" + p.id)]);
     }
     // 4. pioggia misurata (soglie interne, senza grado)
-    const forte = (dati.oasi || []).filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && o.pioggia_1h >= PIOGGIA[1]).sort((a, b) => b.pioggia_1h - a.pioggia_1h);
+    const forte = reti().filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && o.pioggia_1h >= PIOGGIA[1]).sort((a, b) => b.pioggia_1h - a.pioggia_1h);
     if (forte.length) r.push([forte[0].pioggia_1h >= PIOGGIA[2] ? 30 : 21, voce(altro("mm"), `Pioggia intensa misurata, fino a ${dec(forte[0].pioggia_1h, 1)} mm/h`, forte.slice(0, 6).map(o => `${esc(o.nome)} ${dec(o.pioggia_1h, 1)}`).join(", ") + (forte.length > 6 ? ` e altre ${forte.length - 6} stazioni` : "") + `<br>soglia interna ${PIOGGIA[1]} mm/h`, "oasi:" + forte[0].codice)]);
     // 5. Alertswiss, viabilità, terremoti, incendio, siccità
     if (!dati.alertswiss || !dati.alertswiss.disponibile) manca.push("Alertswiss"); else for (const n of dati.alertswiss.notifiche) r.push([58, voce(altro("!"), esc(n.titolo), "Alertswiss" + (n.area ? " · " + esc(n.area) : ""))]);
@@ -543,7 +546,7 @@
     const via = pic("viabilita");
     $("regioni").innerHTML = `<table><tr><th>Regione</th><th>Allerte</th><th>Acque</th><th class="num">Pioggia<br>mm/h, max</th><th class="num">Traffico<br>in corso</th></tr>` + [...regioni.features].sort((a, b) => a.properties.sigla.localeCompare(b.properties.sigla)).map(f => {
       const s = f.properties.sigla, a = (geo ? geo.features : []).filter(c => comuneReg[c.properties.nome] === s).map(c => allCom(c.properties)), ok = a.filter(x => x.disponibile && x.livello_max != null);
-      const pg = dati.pegel.filter(p => p.disponibile && p.livello != null && dentroR(p, s)), pi = dati.oasi.filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && num(o.pioggia_1h) && dentroR(o, s));
+      const pg = dati.pegel.filter(p => p.disponibile && p.livello != null && dentroR(p, s)), pi = reti().filter(o => o.disponibile && o.parametro === "Prec" && o.eta_minuti <= OASI_VECCHIO && num(o.pioggia_1h) && dentroR(o, s));
       const tr = via ? via.eventi.filter(v => { if (v.stato !== "in corso") return false; const p = puntoTraffico(v.luogo); return p && regioneDi(...p) === s; }).length : null;
       return `<tr data-vai="reg:${s}" class="${s === "R5" ? "nostra" : ""}"><td><button type="button" class="nome-r">${s} ${esc(f.properties.nome)}</button></td><td>${liv(ok.length ? Math.max(...ok.map(x => x.livello_max)) : null)}${ok.length && ok.length < a.length ? "*" : ""}</td><td>${pg.length ? liv(Math.max(...pg.map(p => p.livello))) : '<span class="muto">n/d</span>'}</td><td class="num">${pi.length ? dec(Math.max(...pi.map(o => o.pioggia_1h)), 1) : "n/d"}</td><td class="num">${tr == null ? "n/d" : tr}</td></tr>`;
     }).join("") + "</table>";
