@@ -1,6 +1,6 @@
 {
- "generato": "2026-12-30T11:01:41+00:00",
- "generato_locale": "30.12.2026 12:01",
+ "generato": "2026-12-30T11:11:00+00:00",
+ "generato_locale": "30.12.2026 12:11",
  "regione": "Consorzio Protezione Civile Regione Lugano Città (R5)",
  "dati_stantii_minuti": 30,
  "comuni": [
@@ -25,7 +25,7 @@
    "disponibile": true,
    "stazione": "LUG",
    "nome": "Lugano",
-   "rilevamento": "30.12.2026 10:50",
+   "rilevamento": "30.12.2026 11:00",
    "eta_minuti": 11,
    "temperatura": null,
    "umidita": null,
@@ -39,7 +39,6 @@
    "pressione": null,
    "serie_24h": {
     "temperatura": [
-     6.8,
      7.0,
      7.4,
      7.4,
@@ -182,10 +181,10 @@
      5.1,
      5.2,
      5.4,
+     null,
      null
     ],
     "raffica_kmh": [
-     3.2,
      5.4,
      6.5,
      4.3,
@@ -328,6 +327,7 @@
      7.2,
      2.9,
      2.2,
+     null,
      null
     ],
     "pioggia_oraria": [
@@ -362,22 +362,20 @@
    "disponibile": true,
    "stazione": "GEN",
    "nome": "Monte Generoso",
-   "rilevamento": "30.12.2026 10:40",
-   "eta_minuti": 21,
-   "temperatura": 0.5,
-   "umidita": 99.2,
+   "rilevamento": "30.12.2026 11:00",
+   "eta_minuti": 11,
+   "temperatura": null,
+   "umidita": null,
    "pioggia_10min": 0.0,
-   "pioggia_1h": 0.0,
-   "pioggia_24h": 0.1,
+   "pioggia_1h": 0.2,
+   "pioggia_24h": 0.3,
    "pioggia_24h_incompleta": false,
-   "vento_kmh": 7.2,
-   "raffica_kmh": 11.5,
-   "direzione": 329.0,
-   "pressione": 840.6,
+   "vento_kmh": null,
+   "raffica_kmh": null,
+   "direzione": null,
+   "pressione": null,
    "serie_24h": {
     "temperatura": [
-     6.9,
-     6.8,
      6.5,
      6.2,
      5.9,
@@ -516,14 +514,14 @@
      0.2,
      0.5,
      0.5,
-     null,
+     0.5,
      0.5,
      0.6,
-     0.5
+     0.5,
+     null,
+     null
     ],
     "raffica_kmh": [
-     11.9,
-     13.0,
      16.2,
      16.6,
      16.2,
@@ -665,7 +663,9 @@
      null,
      12.2,
      11.5,
-     11.5
+     11.5,
+     null,
+     null
     ],
     "pioggia_oraria": [
      0.0,
@@ -691,7 +691,7 @@
      0.0,
      0.0,
      0.1,
-     0.0
+     0.2
     ]
    }
   }
@@ -699,213 +699,78 @@
  "allerte": {
   "Lugano": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Paradiso": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Massagno": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Savosa": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Vezia": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Porza": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Comano": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Canobbio": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Sorengo": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Muzzano": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Collina d'Oro": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Grancia": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Melide": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Morcote": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   },
   "Vico Morcote": {
    "disponibile": true,
-   "livello_max": 2,
-   "allerte": [
-    {
-     "tipo": "Incendio di bosco",
-     "livello": 2,
-     "dal": "2026-12-28T12:03+01:00",
-     "al": null,
-     "testo": "Per ulteriori informazioni sulle misure da adottare nei Cantoni si rimanda al sito Internet dell'UFAM.",
-     "preallerta": false
-    }
-   ]
+   "livello_max": 1,
+   "allerte": []
   }
  },
  "alertswiss": {
@@ -926,13 +791,14 @@
    "previsione": null,
    "ritmo": {
     "eta_minuti": 21,
-    "delta_1h": -0.226,
+    "delta_1h": 0.03,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 40.0,
-    "scala": 40.0
+    "scala": 40.0,
+    "ore_alla_soglia": 1273.47
    },
-   "valore": 1.72,
+   "valore": 1.8,
    "livello": 1,
    "soglie": {
     "2": 40,
@@ -944,8 +810,6 @@
    "lon": 8.9625,
    "trend_8h": "in calo",
    "serie_8h": [
-    1.93,
-    1.98,
     1.97,
     2.03,
     2.02,
@@ -991,7 +855,9 @@
     1.86,
     1.81,
     1.78,
-    1.72
+    1.72,
+    1.71,
+    1.8
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
@@ -1006,13 +872,13 @@
    "previsione": null,
    "ritmo": {
     "eta_minuti": 31,
-    "delta_1h": 0.0,
+    "delta_1h": -0.214,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 55.0,
     "scala": 55.0
    },
-   "valore": 2.88,
+   "valore": 2.79,
    "livello": 1,
    "soglie": {
     "2": 55,
@@ -1024,8 +890,6 @@
    "lon": 8.9102,
    "trend_8h": "in aumento",
    "serie_8h": [
-    2.63,
-    2.54,
     2.52,
     2.54,
     2.63,
@@ -1071,7 +935,9 @@
     2.84,
     3.0,
     2.81,
-    2.88
+    2.88,
+    2.98,
+    2.79
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
@@ -1161,9 +1027,8 @@
    },
    "lat": 45.9559,
    "lon": 8.9554,
-   "trend_8h": "in calo",
+   "trend_8h": "stabile",
    "serie_8h": [
-    270.57,
     270.57,
     270.57,
     270.57,
@@ -1210,6 +1075,7 @@
     270.57,
     270.57,
     270.57,
+    270.57,
     270.57
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2101_p_q_7days_it.json"
@@ -1225,7 +1091,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.1321,
@@ -1292,7 +1158,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.998,
@@ -1359,7 +1225,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9522,
@@ -1426,7 +1292,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9959,
@@ -1493,7 +1359,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9245,
@@ -1560,7 +1426,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0975,
@@ -1606,7 +1472,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0597,
@@ -1651,7 +1517,7 @@
    "bacino": "Vedeggio (alto)",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "30.12. 11:45",
+   "rilevamento": "30.12. 11:55",
    "eta_minuti": 16,
    "provvisorio": true,
    "proprietario": "UMAm",
@@ -1698,7 +1564,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9763,
@@ -1744,7 +1610,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "30.12. 11:05",
-   "eta_minuti": 56,
+   "eta_minuti": 66,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.008,
@@ -1795,7 +1661,7 @@
    "lon": 8.8954,
    "proprietario": "MeteoSvizzera",
    "rete": "MeteoSvizzera",
-   "rilevamento": "30.12. 11:30",
+   "rilevamento": "30.12. 11:40",
    "eta_minuti": 31,
    "provvisorio": false,
    "valore": 0.0,
@@ -1836,15 +1702,15 @@
   "disponibile": true,
   "motivo": null,
   "fonte": "MeteoSvizzera, CombiPrecip (radar e pluviometri)",
-  "ora": "2026-12-30T10:55Z",
-  "ora_locale": "30.12. 11:55",
+  "ora": "2026-12-30T11:05Z",
+  "ora_locale": "30.12. 12:05",
   "eta_minuti": 6,
   "bacini": [
    {
     "nome": "Cassarate",
     "area_km2": 76.2,
     "pioggia_1h": 0.2,
-    "massimo_1h": 0.4,
+    "massimo_1h": 0.3,
     "pioggia_3h": 0.2,
     "incompleta_3h": false,
     "pioggia_6h": 0.2,
@@ -1856,7 +1722,7 @@
     "nome": "Vedeggio",
     "area_km2": 102.8,
     "pioggia_1h": 0.1,
-    "massimo_1h": 0.4,
+    "massimo_1h": 0.2,
     "pioggia_3h": 0.1,
     "incompleta_3h": false,
     "pioggia_6h": 0.1,
@@ -1867,17 +1733,17 @@
    {
     "nome": "Scairolo",
     "area_km2": 9.5,
-    "pioggia_1h": 0.4,
+    "pioggia_1h": 0.3,
     "massimo_1h": 0.4,
-    "pioggia_3h": 0.4,
+    "pioggia_3h": 0.5,
     "incompleta_3h": false,
-    "pioggia_6h": 0.4,
+    "pioggia_6h": 0.5,
     "incompleta_6h": false,
-    "pioggia_24h": 0.4,
+    "pioggia_24h": 0.5,
     "incompleta_24h": false
    }
   ],
-  "carta_ora": "2026-12-30T11:00Z"
+  "carta_ora": "2026-12-30T11:10Z"
  },
  "meteosvizzera": {
   "disponibile": true,
@@ -2153,7 +2019,7 @@
     "crepuscolo_sera": "17:20"
    }
   ],
-  "letta": "2026-12-30T11:01:41+00:00",
+  "letta": "2026-12-30T11:11:00+00:00",
   "riutilizzata": false,
   "_serie": {
    "hourly": {
@@ -3952,12 +3818,189 @@
  },
  "variazioni": [
   {
-   "testo": "Nessuna variazione rispetto al ciclo precedente.",
-   "tipo": "info"
+   "testo": "Lugano: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Paradiso: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Massagno: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Savosa: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Vezia: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Porza: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Comano: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Canobbio: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Sorengo: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Muzzano: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Collina d'Oro: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Grancia: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Melide: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Morcote: livello di allerta da 2 a 1",
+   "tipo": "migliora"
+  },
+  {
+   "testo": "Vico Morcote: livello di allerta da 2 a 1",
+   "tipo": "migliora"
   }
  ],
  "evidenze": [],
- "cronologia": [],
+ "cronologia": [
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Lugano: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Paradiso: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Massagno: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Savosa: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Vezia: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Porza: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Comano: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Canobbio: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Sorengo: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Muzzano: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Collina d'Oro: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Grancia: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Melide: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Morcote: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  },
+  {
+   "ora": "2026-12-30T11:11:00+00:00",
+   "ora_locale": "12:11",
+   "testo": "Vico Morcote: livello di allerta da 2 a 1",
+   "tipo": "migliora",
+   "livello": null,
+   "chiave": null
+  }
+ ],
  "evidenza_durata_minuti": 60,
- "precedente": "2026-12-30T10:51:02+00:00"
+ "precedente": "2026-12-30T11:01:41+00:00"
 }
