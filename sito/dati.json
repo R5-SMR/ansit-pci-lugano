@@ -1,6 +1,6 @@
 {
- "generato": "2027-01-01T17:10:57+00:00",
- "generato_locale": "01.01.2027 18:10",
+ "generato": "2027-01-01T17:21:01+00:00",
+ "generato_locale": "01.01.2027 18:21",
  "regione": "Consorzio Protezione Civile Regione Lugano Città (R5)",
  "dati_stantii_minuti": 30,
  "comuni": [
@@ -25,21 +25,20 @@
    "disponibile": true,
    "stazione": "LUG",
    "nome": "Lugano",
-   "rilevamento": "01.01.2027 17:00",
-   "eta_minuti": 10,
+   "rilevamento": "01.01.2027 17:10",
+   "eta_minuti": 11,
    "temperatura": 5.7,
-   "umidita": 72.7,
+   "umidita": 66.3,
    "pioggia_10min": 0.0,
    "pioggia_1h": 0.0,
    "pioggia_24h": 0.0,
    "pioggia_24h_incompleta": false,
-   "vento_kmh": 4.3,
-   "raffica_kmh": 7.2,
-   "direzione": 220.0,
-   "pressione": 967.2,
+   "vento_kmh": 4.7,
+   "raffica_kmh": 8.3,
+   "direzione": 253.0,
+   "pressione": 967.1,
    "serie_24h": {
     "temperatura": [
-     5.8,
      5.6,
      5.4,
      5.4,
@@ -182,10 +181,10 @@
      5.1,
      6.0,
      6.1,
+     5.7,
      5.7
     ],
     "raffica_kmh": [
-     13.0,
      11.2,
      14.4,
      8.6,
@@ -328,7 +327,8 @@
      5.0,
      21.2,
      18.0,
-     7.2
+     7.2,
+     8.3
     ],
     "pioggia_oraria": [
      0.0,
@@ -362,21 +362,20 @@
    "disponibile": true,
    "stazione": "GEN",
    "nome": "Monte Generoso",
-   "rilevamento": "01.01.2027 17:00",
-   "eta_minuti": 10,
-   "temperatura": -3.2,
-   "umidita": 53.5,
+   "rilevamento": "01.01.2027 17:10",
+   "eta_minuti": 11,
+   "temperatura": -3.3,
+   "umidita": 55.5,
    "pioggia_10min": null,
    "pioggia_1h": 0.0,
    "pioggia_24h": 0.0,
    "pioggia_24h_incompleta": false,
-   "vento_kmh": 32.8,
-   "raffica_kmh": 42.8,
+   "vento_kmh": 33.5,
+   "raffica_kmh": 44.6,
    "direzione": 136.0,
-   "pressione": 823.0,
+   "pressione": 822.7,
    "serie_24h": {
     "temperatura": [
-     -3.9,
      -4.0,
      -4.1,
      -4.1,
@@ -519,10 +518,10 @@
      -3.2,
      -3.2,
      -3.2,
-     -3.2
+     -3.2,
+     -3.3
     ],
     "raffica_kmh": [
-     38.5,
      37.1,
      38.2,
      36.4,
@@ -665,7 +664,8 @@
      39.6,
      36.4,
      40.7,
-     42.8
+     42.8,
+     44.6
     ],
     "pioggia_oraria": [
      0.0,
@@ -925,15 +925,15 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 20,
-    "delta_1h": 0.091,
+    "eta_minuti": 21,
+    "delta_1h": 0.076,
     "in_salita": true,
     "grado_successivo": 2,
     "soglia_successiva": 40.0,
     "scala": 40.0,
-    "ore_alla_soglia": 418.99
+    "ore_alla_soglia": 501.88
    },
-   "valore": 1.87,
+   "valore": 1.86,
    "livello": 1,
    "soglie": {
     "2": 40,
@@ -945,8 +945,6 @@
    "lon": 8.9625,
    "trend_8h": "in aumento",
    "serie_8h": [
-    1.71,
-    1.75,
     1.8,
     1.81,
     1.81,
@@ -992,7 +990,9 @@
     1.81,
     1.8,
     1.83,
-    1.87
+    1.87,
+    1.9,
+    1.86
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2321_p_q_7days_it.json"
   },
@@ -1006,14 +1006,14 @@
    "unita": "m3/s",
    "previsione": null,
    "ritmo": {
-    "eta_minuti": 30,
-    "delta_1h": -0.023,
+    "eta_minuti": 21,
+    "delta_1h": -0.184,
     "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 55.0,
     "scala": 55.0
    },
-   "valore": 2.67,
+   "valore": 2.61,
    "livello": 1,
    "soglie": {
     "2": 55,
@@ -1025,10 +1025,6 @@
    "lon": 8.9102,
    "trend_8h": "in calo",
    "serie_8h": [
-    2.86,
-    2.84,
-    2.7,
-    2.77,
     2.93,
     2.79,
     2.98,
@@ -1072,7 +1068,11 @@
     2.74,
     2.72,
     2.67,
-    2.67
+    2.67,
+    2.65,
+    2.63,
+    2.58,
+    2.61
    ],
    "fonte": "https://www.hydrodaten.admin.ch/plots/p_q_7days/2629_p_q_7days_it.json"
   },
@@ -1145,13 +1145,12 @@
     "fonte": "UFAM, previsione d'insieme (21 corse)"
    },
    "ritmo": {
-    "eta_minuti": 20,
-    "delta_1h": 0.002,
-    "in_salita": true,
+    "eta_minuti": 21,
+    "delta_1h": 0.0,
+    "in_salita": false,
     "grado_successivo": 2,
     "soglia_successiva": 270.9,
-    "scala": 0.2,
-    "ore_alla_soglia": 167.5
+    "scala": 0.2
    },
    "valore": 270.56,
    "livello": 1,
@@ -1177,7 +1176,6 @@
     270.57,
     270.57,
     270.57,
-    270.57,
     270.56,
     270.57,
     270.57,
@@ -1194,6 +1192,7 @@
     270.56,
     270.57,
     270.57,
+    270.56,
     270.56,
     270.56,
     270.56,
@@ -1227,7 +1226,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "eta_minuti": 76,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.1321,
@@ -1294,7 +1293,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "eta_minuti": 76,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.998,
@@ -1361,7 +1360,7 @@
    "parametro": "Q",
    "unita": "m3/s",
    "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "eta_minuti": 76,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9522,
@@ -1428,7 +1427,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "eta_minuti": 76,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9959,
@@ -1495,7 +1494,7 @@
    "parametro": "WL",
    "unita": "m s.l.m.",
    "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "eta_minuti": 76,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9245,
@@ -1561,8 +1560,8 @@
    "bacino": "Cassarate (testata)",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "01.01. 16:55",
-   "eta_minuti": 75,
+   "rilevamento": "01.01. 17:35",
+   "eta_minuti": 46,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0975,
@@ -1607,8 +1606,8 @@
    "bacino": "Cassarate (medio)",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "01.01. 17:05",
-   "eta_minuti": 65,
+   "rilevamento": "01.01. 17:25",
+   "eta_minuti": 56,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.0597,
@@ -1653,8 +1652,8 @@
    "bacino": "Vedeggio (alto)",
    "parametro": "Prec",
    "unita": "mm",
-   "rilevamento": "01.01. 17:55",
-   "eta_minuti": 15,
+   "rilevamento": "01.01. 18:05",
+   "eta_minuti": 16,
    "provvisorio": true,
    "proprietario": "UMAm",
    "lat": 46.1038,
@@ -1700,7 +1699,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "01.01. 17:25",
-   "eta_minuti": 45,
+   "eta_minuti": 56,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 45.9763,
@@ -1746,7 +1745,7 @@
    "parametro": "Prec",
    "unita": "mm",
    "rilevamento": "01.01. 17:25",
-   "eta_minuti": 45,
+   "eta_minuti": 56,
    "provvisorio": true,
    "proprietario": "Cantone Ticino, Ufficio dei corsi d'acqua (UCA), via OASI",
    "lat": 46.008,
@@ -1797,8 +1796,8 @@
    "lon": 8.8954,
    "proprietario": "MeteoSvizzera",
    "rete": "MeteoSvizzera",
-   "rilevamento": "01.01. 17:50",
-   "eta_minuti": 20,
+   "rilevamento": "01.01. 18:00",
+   "eta_minuti": 21,
    "provvisorio": false,
    "valore": 0.0,
    "pioggia_1h": 0.0,
@@ -1838,9 +1837,9 @@
   "disponibile": true,
   "motivo": null,
   "fonte": "MeteoSvizzera, CombiPrecip (radar e pluviometri)",
-  "ora": "2027-01-01T17:05Z",
-  "ora_locale": "01.01. 18:05",
-  "eta_minuti": 5,
+  "ora": "2027-01-01T17:15Z",
+  "ora_locale": "01.01. 18:15",
+  "eta_minuti": 6,
   "bacini": [
    {
     "nome": "Cassarate",
@@ -1861,9 +1860,9 @@
     "massimo_1h": 0.2,
     "pioggia_3h": 0.2,
     "incompleta_3h": false,
-    "pioggia_6h": 0.2,
+    "pioggia_6h": 0.3,
     "incompleta_6h": false,
-    "pioggia_24h": 0.2,
+    "pioggia_24h": 0.3,
     "incompleta_24h": false
    },
    {
@@ -1879,7 +1878,7 @@
     "incompleta_24h": false
    }
   ],
-  "carta_ora": "2027-01-01T17:10Z"
+  "carta_ora": "2027-01-01T17:20Z"
  },
  "meteosvizzera": {
   "disponibile": true,
@@ -2155,7 +2154,7 @@
     "crepuscolo_sera": "17:22"
    }
   ],
-  "letta": "2027-01-01T17:10:57+00:00",
+  "letta": "2027-01-01T17:21:01+00:00",
   "riutilizzata": false,
   "_serie": {
    "hourly": {
@@ -3961,5 +3960,5 @@
  "evidenze": [],
  "cronologia": [],
  "evidenza_durata_minuti": 60,
- "precedente": "2027-01-01T17:01:31+00:00"
+ "precedente": "2027-01-01T17:10:57+00:00"
 }
